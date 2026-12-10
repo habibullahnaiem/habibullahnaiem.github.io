@@ -61,8 +61,8 @@
       #gate h1{font-size:clamp(1.7rem,5.4vw,2.6rem); font-weight:800}
       #gate p{margin:0; color:#6d3a3d; max-width:34ch}
       .gate-stage{position:relative; width:min(430px,88vw)}
-      .gate-couple{width:62%; margin:0 auto -6px; position:relative; z-index:1; animation:coupleBob 3s ease-in-out infinite alternate}
-      @keyframes coupleBob{from{transform:translateY(0)}to{transform:translateY(5px)}}
+      .gate-couple{width:62%; margin:0 auto -6px; position:relative; z-index:1; animation:coupleBob 4.4s ease-in-out infinite alternate}
+      @keyframes coupleBob{from{transform:translateY(0)}to{transform:translateY(3.5px)}}
       .envelope{
         position:relative; width:100%; aspect-ratio: 43/29;
         perspective:1200px; filter:drop-shadow(0 24px 34px rgba(74,18,22,.22));
@@ -278,7 +278,7 @@
       .float-fall{position:absolute; top:-52px; display:block; animation:fall linear infinite}
       .float-sway{display:block; width:100%; height:100%; animation:sway ease-in-out infinite alternate}
       @keyframes fall{to{transform:translateY(114vh)}}
-      @keyframes sway{from{transform:translateX(-16px) rotate(-26deg)}to{transform:translateX(16px) rotate(26deg)}}
+      @keyframes sway{from{transform:translateX(-11px) rotate(-14deg)}to{transform:translateX(11px) rotate(14deg)}}
 
       /* ---------- Scroll progress thread (left edge) ---------- */
       #threadProgress{position:fixed; left:10px; top:0; bottom:0; width:3px; z-index:40; pointer-events:none; opacity:0; transition:opacity .7s ease}
@@ -298,8 +298,8 @@
       .event.right .ev-img{animation-delay:-2.6s}
       .event.left .ev-img{animation-delay:-4.4s}
       @keyframes swaySoft{from{transform:rotate(-.55deg) translateY(0)}to{transform:rotate(.55deg) translateY(-5px)}}
-      .thread-divider svg{animation:dividerPulse 2.6s ease-in-out infinite; transform-origin:center}
-      @keyframes dividerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+      .thread-divider svg{animation:dividerPulse 3.8s ease-in-out infinite; transform-origin:center}
+      @keyframes dividerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
 
       /* ---------- Big interactive heart ---------- */
       .heart-sec{text-align:center}
@@ -309,7 +309,7 @@
       .big-heart svg{width:100%; height:100%; display:block; overflow:visible}
       .heart-line{fill:none; stroke:var(--thread-dark); stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round}
       .heart-fill{opacity:0}
-      .big-heart.beating .beat{animation:heartbeat 1.7s ease-in-out infinite}
+      .big-heart.beating .beat{animation:heartbeat 1.9s ease-in-out infinite}
       @keyframes heartbeat{0%,100%{transform:scale(1)}10%{transform:scale(1.08)}22%{transform:scale(1)}34%{transform:scale(1.055)}50%{transform:scale(1)}}
       .big-heart.burst .beat{animation:burstBeat .85s ease}
       @keyframes burstBeat{0%{transform:scale(1)}25%{transform:scale(1.22)}45%{transform:scale(.96)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
@@ -345,64 +345,66 @@
          Groom: beard, glasses, curly hair, cream panjabi, red scarf
          Bride: long black hair, red sari, gold jewellery
          ================================================================ */
-      .scn .bob{animation:scnBob 3.2s ease-in-out infinite alternate}
-      .scn .bob2{animation:scnBob 3.8s ease-in-out infinite alternate-reverse}
-      @keyframes scnBob{from{transform:translateY(0)}to{transform:translateY(4px)}}
-      .scn .headTilt{transform-box:fill-box; transform-origin:50% 85%; animation:headTilt 4s ease-in-out infinite alternate}
-      @keyframes headTilt{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
-      .scn .headTilt2{transform-box:fill-box; transform-origin:50% 85%; animation:headTilt 4.6s ease-in-out infinite alternate-reverse}
+      .scn .bob{animation:scnBob 4.2s ease-in-out infinite alternate}
+      .scn .bob2{animation:scnBob 4.8s ease-in-out infinite alternate-reverse}
+      @keyframes scnBob{from{transform:translateY(0)}to{transform:translateY(3px)}}
+      .scn .headTilt{transform-box:fill-box; transform-origin:50% 85%; animation:headTilt 5.2s ease-in-out infinite alternate}
+      @keyframes headTilt{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+      .scn .headTilt2{transform-box:fill-box; transform-origin:50% 85%; animation:headTilt 5.8s ease-in-out infinite alternate-reverse}
       .scn .blink{transform-box:fill-box; transform-origin:center; animation:blink 4.4s ease-in-out infinite}
       @keyframes blink{0%,91%,100%{transform:scaleY(1)}94%,97%{transform:scaleY(.08)}}
-      .scn .scarfWave{transform-box:fill-box; transform-origin:0% 50%; animation:scarfWave 1.7s ease-in-out infinite alternate}
-      @keyframes scarfWave{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(4deg) translateY(-4px)}}
-      .scn .scarfTail{transform-box:fill-box; transform-origin:0% 20%; animation:scarfTail 1.3s ease-in-out infinite alternate}
-      @keyframes scarfTail{from{transform:rotate(0deg)}to{transform:rotate(-9deg) translateY(-3px)}}
-      .scn .armApply{transform-box:fill-box; transform-origin:12% 12%; animation:armApply 1.6s ease-in-out infinite alternate}
-      @keyframes armApply{from{transform:rotate(0deg)}to{transform:rotate(-11deg) translate(-3px,3px)}}
-      .scn .armFeed{transform-box:fill-box; transform-origin:88% 12%; animation:armFeed 2s ease-in-out infinite alternate}
-      @keyframes armFeed{from{transform:rotate(0deg)}to{transform:rotate(8deg) translate(4px,-2px)}}
-      .scn .armWrite{transform-box:fill-box; transform-origin:15% 10%; animation:armWrite .55s ease-in-out infinite alternate}
-      @keyframes armWrite{from{transform:rotate(0deg) translate(0,0)}to{transform:rotate(-4deg) translate(4px,1px)}}
-      .scn .armPoint{transform-box:fill-box; transform-origin:10% 15%; animation:armPoint 2.2s ease-in-out infinite alternate}
-      @keyframes armPoint{from{transform:rotate(0deg)}to{transform:rotate(-6deg) translate(3px,-2px)}}
-      .scn .armServe{transform-box:fill-box; transform-origin:12% 10%; animation:armServe 2.1s ease-in-out infinite alternate}
-      @keyframes armServe{from{transform:rotate(0deg)}to{transform:rotate(-13deg) translate(-2px,4px)}}
-      .scn .armShow{transform-box:fill-box; transform-origin:85% 90%; animation:armShow 2.6s ease-in-out infinite alternate}
-      @keyframes armShow{from{transform:rotate(0deg)}to{transform:rotate(5deg) translateY(-3px)}}
-      .scn .steamP{opacity:0; animation:steamRise 2.6s ease-in-out infinite}
-      .scn .steamP.d1{animation-delay:.5s}
-      .scn .steamP.d2{animation-delay:1.1s}
-      .scn .steamP.d3{animation-delay:1.7s}
-      @keyframes steamRise{0%{opacity:0; transform:translateY(5px)}35%{opacity:.85}100%{opacity:0; transform:translateY(-13px)}}
-      .scn .heartThread{stroke-dasharray:7 6; animation:threadFlow 1.4s linear infinite, heartPulseS 2.4s ease-in-out infinite alternate}
+      .scn .scarfWave{transform-box:fill-box; transform-origin:0% 50%; animation:scarfWave 3.6s ease-in-out infinite alternate}
+      @keyframes scarfWave{from{transform:rotate(-1.5deg) translateY(0)}to{transform:rotate(2deg) translateY(-2px)}}
+      .scn .scarfTail{transform-box:fill-box; transform-origin:0% 20%; animation:scarfTail 2.6s ease-in-out infinite alternate}
+      @keyframes scarfTail{from{transform:rotate(0deg)}to{transform:rotate(-4.5deg) translateY(-2px)}}
+      .scn .armApply{transform-box:fill-box; transform-origin:8% 88%; animation:armApply 5s ease-in-out infinite alternate}
+      @keyframes armApply{from{transform:rotate(0deg)}to{transform:rotate(-2.2deg)}}
+      .scn .armFeed{transform-box:fill-box; transform-origin:10% 85%; animation:armFeed 5.4s ease-in-out infinite alternate}
+      @keyframes armFeed{from{transform:rotate(0deg)}to{transform:rotate(1.8deg) translate(1px,-1px)}}
+      .scn .armWrite{transform-box:fill-box; transform-origin:12% 10%; animation:armWrite 3s ease-in-out infinite alternate}
+      @keyframes armWrite{from{transform:rotate(0deg) translate(0,0)}to{transform:rotate(-1.4deg) translate(2.5px,.5px)}}
+      .scn .armPoint{transform-box:fill-box; transform-origin:12% 88%; animation:armPoint 4.4s ease-in-out infinite alternate}
+      @keyframes armPoint{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+      .scn .armPoint2{transform-box:fill-box; transform-origin:88% 92%; animation:armPoint2 5s ease-in-out infinite alternate}
+      @keyframes armPoint2{from{transform:rotate(0deg)}to{transform:rotate(1.8deg) translateY(-1px)}}
+      .scn .armServe{transform-box:fill-box; transform-origin:8% 10%; animation:armServe 5.2s ease-in-out infinite alternate}
+      @keyframes armServe{from{transform:rotate(0deg)}to{transform:rotate(-2.8deg) translate(-1px,1.5px)}}
+      .scn .armShow{transform-box:fill-box; transform-origin:88% 92%; animation:armShow 5.6s ease-in-out infinite alternate}
+      @keyframes armShow{from{transform:rotate(0deg)}to{transform:rotate(1.8deg) translateY(-1.5px)}}
+      .scn .steamP{opacity:0; transform-box:fill-box; transform-origin:50% 100%; animation:steamRise 3.6s ease-in-out infinite}
+      .scn .steamP.d1{animation-delay:1.2s}
+      .scn .steamP.d2{animation-delay:2.4s}
+      .scn .steamP.d3{animation-delay:.6s}
+      @keyframes steamRise{0%{opacity:0; transform:translateY(6px) scaleY(.92)}30%{opacity:.75}70%{opacity:.38}100%{opacity:0; transform:translateY(-16px) scaleY(1.05)}}
+      .scn .heartThread{transform-box:fill-box; transform-origin:center; stroke-dasharray:7 6; animation:threadFlow 3.2s linear infinite, heartPulseS 3.6s ease-in-out infinite alternate}
       @keyframes threadFlow{to{stroke-dashoffset:-26}}
-      @keyframes heartPulseS{from{transform:scale(1)}to{transform:scale(1.025)}}
-      .scn .heartFloat{animation:heartFloat 2.8s ease-in-out infinite alternate}
-      .scn .heartFloat.d1{animation-delay:.6s}
-      .scn .heartFloat.d2{animation-delay:1.2s}
-      @keyframes heartFloat{from{transform:translateY(0) scale(1); opacity:.75}to{transform:translateY(-9px) scale(1.12); opacity:1}}
-      .scn .peekMove{transform-box:fill-box; transform-origin:0% 60%; animation:peekMove 3s ease-in-out infinite alternate}
-      @keyframes peekMove{from{transform:rotate(0deg) translateX(0)}to{transform:rotate(-3deg) translateX(-6px)}}
-      .scn .curtainSway{transform-box:fill-box; transform-origin:50% 0%; animation:curtainSway 3.4s ease-in-out infinite alternate}
-      @keyframes curtainSway{from{transform:skewX(0deg)}to{transform:skewX(2.2deg)}}
-      .scn .letterIn{animation:letterIn 3.2s ease-in-out infinite}
-      @keyframes letterIn{0%,18%{transform:translate(0,0) rotate(-4deg); opacity:1}52%,86%{transform:translate(26px,7px) rotate(2deg) scale(.82); opacity:0}100%{transform:translate(0,0) rotate(-4deg); opacity:0}}
-      .scn .wheelSpin{transform-box:fill-box; transform-origin:center; animation:wheelSpin 1s linear infinite}
+      @keyframes heartPulseS{from{transform:scale(1)}to{transform:scale(1.012)}}
+      .scn .heartFloat{transform-box:fill-box; transform-origin:center; animation:heartFloat 3.8s ease-in-out infinite alternate}
+      .scn .heartFloat.d1{animation-delay:.8s}
+      .scn .heartFloat.d2{animation-delay:1.6s}
+      @keyframes heartFloat{from{transform:translateY(0) scale(1); opacity:.78}to{transform:translateY(-6px) scale(1.06); opacity:1}}
+      .scn .peekMove{transform-box:fill-box; transform-origin:0% 60%; animation:peekMove 5.2s ease-in-out infinite alternate}
+      @keyframes peekMove{from{transform:rotate(0deg) translateX(0)}to{transform:rotate(-1.4deg) translateX(-3px)}}
+      .scn .curtainSway{transform-box:fill-box; transform-origin:50% 0%; animation:curtainSway 4.8s ease-in-out infinite alternate}
+      @keyframes curtainSway{from{transform:skewX(0deg)}to{transform:skewX(1.1deg)}}
+      .scn .letterIn{transform-box:fill-box; transform-origin:center; animation:letterIn 4.6s ease-in-out infinite}
+      @keyframes letterIn{0%,16%{transform:translate(0,0) rotate(-4deg); opacity:1}42%{transform:translate(24px,7px) rotate(1.5deg) scale(.84); opacity:1}50%,84%{transform:translate(29px,8px) rotate(2deg) scale(.8); opacity:0}93%{transform:translate(0,0) rotate(-4deg); opacity:0}100%{transform:translate(0,0) rotate(-4deg); opacity:1}}
+      .scn .boxBounce{transform-box:fill-box; transform-origin:50% 100%; animation:boxBounce 4.6s ease-in-out infinite}
+      @keyframes boxBounce{0%,44%,60%,100%{transform:scale(1,1)}50%{transform:scale(1.018,.978)}55%{transform:scale(.996,1.006)}}
+      .scn .wheelSpin{transform-box:fill-box; transform-origin:center; animation:wheelSpin 2.6s linear infinite}
       @keyframes wheelSpin{to{transform:rotate(360deg)}}
-      .scn .rideMove{animation:rideMove 10s linear infinite}
-      @keyframes rideMove{0%{transform:translateX(-46px)}50%{transform:translateX(46px)}100%{transform:translateX(-46px)}}
-      .scn .pedalLeg{transform-box:fill-box; transform-origin:50% 8%; animation:pedalLeg .9s ease-in-out infinite alternate}
-      @keyframes pedalLeg{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
-      .scn .carrySway{animation:carrySway 1.8s ease-in-out infinite alternate}
-      @keyframes carrySway{from{transform:rotate(-1.6deg) translateY(0)}to{transform:rotate(1.6deg) translateY(3px)}}
-      .scn .watchArm{transform-box:fill-box; transform-origin:88% 88%; animation:watchArm 2.4s ease-in-out infinite alternate}
-      @keyframes watchArm{from{transform:rotate(0deg)}to{transform:rotate(-6deg) translateY(-3px)}}
-      .scn .laughShake{animation:laughShake .5s ease-in-out infinite alternate}
-      @keyframes laughShake{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg) translateY(1px)}}
-      .scn .flame{transform-box:fill-box; transform-origin:50% 100%; animation:flame 0.9s ease-in-out infinite alternate}
-      @keyframes flame{from{transform:scaleY(1) skewX(-2deg)}to{transform:scaleY(1.18) skewX(2.5deg)}}
-      .scn .swingLamp{transform-box:fill-box; transform-origin:50% 0%; animation:swingLamp 3.6s ease-in-out infinite alternate}
-      @keyframes swingLamp{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+      .scn .rideMove{animation:rideMove 2.6s ease-in-out infinite alternate}
+      @keyframes rideMove{from{transform:translateY(0)}to{transform:translateY(2.5px)}}
+      .scn .carrySway{animation:carrySway 3.4s ease-in-out infinite alternate}
+      @keyframes carrySway{from{transform:rotate(-.9deg) translateY(0)}to{transform:rotate(.9deg) translateY(2px)}}
+      .scn .watchArm{transform-box:fill-box; transform-origin:84% 12%; animation:watchArm 5.4s ease-in-out infinite alternate}
+      @keyframes watchArm{from{transform:rotate(0deg)}to{transform:rotate(-2deg) translateY(-1px)}}
+      .scn .laughShake{transform-box:fill-box; transform-origin:50% 90%; animation:laughShake 3.6s ease-in-out infinite alternate}
+      @keyframes laughShake{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg) translateY(1px)}}
+      .scn .flame{transform-box:fill-box; transform-origin:50% 100%; animation:flame 1.7s ease-in-out infinite alternate}
+      @keyframes flame{from{transform:scaleY(1) skewX(-1.2deg)}to{transform:scaleY(1.1) skewX(1.5deg)}}
+      .scn .swingLamp{animation:swingLamp 5.2s ease-in-out infinite alternate}
+      @keyframes swingLamp{from{transform:rotate(-2.1deg)}to{transform:rotate(2.1deg)}}
 
       @media (max-width:760px){
         .families{grid-template-columns:1fr}
@@ -999,7 +1001,7 @@
                     <circle cx="286" cy="110" r="2.8" fill="#c9a227"/><circle cx="350" cy="110" r="2.8" fill="#c9a227"/>
                   </g>
                   <!-- arm pointing the way, holding bouquet -->
-                  <g class="armPoint">
+                  <g class="armPoint2">
                     <path d="M302 182 C282 172 268 160 260 146" stroke="#a81e26" stroke-width="14" fill="none" stroke-linecap="round"/>
                     <circle cx="257" cy="142" r="7" fill="#d99e6b"/>
                     <g>
@@ -1280,7 +1282,7 @@
               <circle cx="296" cy="146" r="6.6" fill="#d99e6b"/>
             </g>
             <!-- red postbox -->
-            <g>
+            <g class="boxBounce">
               <path d="M318 268 L318 150 C318 122 336 104 362 104 C388 104 406 122 406 150 L406 268Z" fill="#c1272d"/>
               <path d="M318 150 C318 122 336 104 362 104 C388 104 406 122 406 150" fill="none" stroke="#9c1f24" stroke-width="4"/>
               <rect x="330" y="140" width="64" height="11" rx="5.5" fill="#3d0d10"/>
@@ -1456,7 +1458,11 @@
         var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
           entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
         }, {threshold:.12}) : null;
+        var revealSeen = new Map();
         document.querySelectorAll('.reveal').forEach(function(el){
+          var sibIdx = revealSeen.get(el.parentElement) || 0;
+          revealSeen.set(el.parentElement, sibIdx + 1);
+          el.style.transitionDelay = Math.min(sibIdx * 0.12, 0.36) + 's';
           if(io){ io.observe(el); } else { el.classList.add('in'); }
         });
 
