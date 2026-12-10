@@ -52,15 +52,19 @@
           radial-gradient(800px 400px at 50% 0%, rgba(201,162,39,.18), transparent 60%),
           var(--paper-2);
         display:flex; flex-direction:column; align-items:center; justify-content:center;
-        gap:1.4rem; padding:1.5rem; text-align:center;
+        gap:1.1rem; padding:1.5rem; text-align:center;
         transition:opacity .8s ease, visibility .8s;
+        overflow-y:auto;
       }
       #gate.opened{opacity:0; visibility:hidden; pointer-events:none}
       #gate .over{font-size:1rem; letter-spacing:.04em; color:var(--gold); font-family:"Noto Serif Bengali",serif}
       #gate h1{font-size:clamp(1.7rem,5.4vw,2.6rem); font-weight:800}
       #gate p{margin:0; color:#6d3a3d; max-width:34ch}
+      .gate-stage{position:relative; width:min(430px,88vw)}
+      .gate-couple{width:62%; margin:0 auto -6px; position:relative; z-index:1; animation:coupleBob 3s ease-in-out infinite alternate}
+      @keyframes coupleBob{from{transform:translateY(0)}to{transform:translateY(5px)}}
       .envelope{
-        position:relative; width:min(430px,88vw); aspect-ratio: 43/29;
+        position:relative; width:100%; aspect-ratio: 43/29;
         perspective:1200px; filter:drop-shadow(0 24px 34px rgba(74,18,22,.22));
       }
       .env-body{
@@ -72,6 +76,7 @@
       .env-body::before{
         content:""; position:absolute; inset:9px; border:2px dashed rgba(193,39,45,.55); border-radius:6px; pointer-events:none;
       }
+      .env-threadline{position:absolute; left:0; top:56%; width:100%; height:10px; z-index:2; pointer-events:none}
       .env-letter{
         position:absolute; left:6%; right:6%; top:10%; bottom:8%;
         background:#fffdf4; border-radius:6px; box-shadow:0 4px 14px rgba(74,18,22,.12);
@@ -106,7 +111,9 @@
         box-shadow:0 8px 20px rgba(61,13,16,.4), inset 0 0 0 3px rgba(255,233,176,.35), inset 0 0 0 7px rgba(0,0,0,.12);
         display:flex; align-items:center; justify-content:center; text-align:center; padding:.5rem;
         transition:transform .25s ease, filter .25s ease;
+        animation:sealPulse 1.9s ease-in-out infinite alternate;
       }
+      @keyframes sealPulse{from{box-shadow:0 8px 20px rgba(61,13,16,.4), inset 0 0 0 3px rgba(255,233,176,.35), 0 0 0 0 rgba(193,39,45,.35)}to{box-shadow:0 8px 20px rgba(61,13,16,.4), inset 0 0 0 3px rgba(255,233,176,.35), 0 0 0 13px rgba(193,39,45,0)}}
       .seal:hover{filter:brightness(1.12)}
       .seal:active{transform:translate(-50%,-50%) scale(.94)}
       .gate-hint{font-size:.92rem; color:#8a5a54}
@@ -124,8 +131,9 @@
       .hero-img{
         margin:1.8rem auto 0; width:min(760px,94vw);
         border-radius:18px; overflow:hidden; box-shadow:var(--shadow);
-        border:1px solid rgba(184,134,11,.35);
+        border:1px solid rgba(184,134,11,.35); background:#fdf3d0;
       }
+      .hero-img svg{width:100%; height:auto; display:block}
       .thread-divider{display:flex; justify-content:center; margin:1.6rem auto 0; width:min(520px,80vw)}
       .thread-divider svg{width:100%; height:36px}
 
@@ -137,6 +145,8 @@
       }
       .cd b{display:block; font-family:"Noto Serif Bengali",serif; font-size:1.7rem; color:var(--thread-dark); line-height:1.15}
       .cd span{font-size:.85rem; color:#8a5a54}
+      .cd-scene{width:min(430px,86vw); margin:1.4rem auto 0}
+      .cd-scene svg{width:100%; height:auto; display:block}
 
       .sec-head{text-align:center; margin-bottom:2rem}
       .sec-head .over{color:var(--gold); font-family:"Noto Serif Bengali",serif; font-size:.95rem}
@@ -144,6 +154,8 @@
       .sec-head p{color:#6d3a3d; max-width:56ch; margin:.5rem auto 0}
 
       /* families */
+      .fam-scene{width:min(680px,94vw); margin:0 auto 1.6rem}
+      .fam-scene svg{width:100%; height:auto; display:block}
       .families{display:grid; grid-template-columns:1fr auto 1fr; gap:1.2rem; align-items:stretch}
       .fam{
         background:var(--card); border:1px solid rgba(184,134,11,.4); border-radius:16px;
@@ -180,27 +192,16 @@
       .ev-card .when{font-family:"Noto Serif Bengali",serif; color:var(--thread-dark); font-weight:600}
       .ev-card p{margin:.3rem 0; color:#6d3a3d}
       .ev-card .venue{color:var(--ink)}
-      .map-link{
-        display:inline-flex; align-items:center; gap:.4rem; margin-top:.55rem;
-        color:var(--maroon); font-weight:600; text-decoration:none;
-        border:1.5px solid var(--gold-soft); border-radius:999px; padding:.42rem 1rem; min-height:2.25rem;
-        background:#fff8e1; transition:background .2s;
-      }
-      .map-link:hover{background:#fbeec3}
       .event.left .ev-card{grid-column:1; text-align:right}
       .event.left .ev-img{grid-column:3}
       .event.right .ev-card{grid-column:3}
       .event.right .ev-img{grid-column:1; grid-row:1}
-      .ev-img{border-radius:16px; overflow:hidden; box-shadow:var(--shadow); border:1px solid rgba(184,134,11,.35)}
-      .ev-img img{width:100%; height:100%; object-fit:cover; aspect-ratio:4/3}
-      .ev-plain{
-        display:flex; align-items:center; justify-content:center; text-align:center;
-        font-family:"Noto Serif Bengali",serif; color:var(--gold);
-        background:linear-gradient(150deg,#fff6da,#f7ecc9); border:1.5px dashed rgba(193,39,45,.4);
-        border-radius:16px; aspect-ratio:4/3; padding:1rem; font-size:1.05rem;
-      }
+      .ev-img{border-radius:16px; overflow:hidden; box-shadow:var(--shadow); border:1px solid rgba(184,134,11,.35); background:#fdf3d0}
+      .ev-img svg{width:100%; height:100%; display:block; aspect-ratio:4/3}
 
       /* story */
+      .story-scene{width:min(680px,94vw); margin:0 auto 1.6rem; border-radius:18px; overflow:hidden; box-shadow:var(--shadow); border:1px solid rgba(184,134,11,.35); background:#fdf3d0}
+      .story-scene svg{width:100%; height:auto; display:block}
       .story{
         background:var(--card); border:1px solid rgba(184,134,11,.4); border-radius:18px;
         box-shadow:0 12px 28px rgba(74,18,22,.08); padding:2rem clamp(1.2rem,4vw,2.6rem);
@@ -214,6 +215,8 @@
       }
 
       /* rsvp */
+      .rsvp-scene{width:min(460px,88vw); margin:0 auto 1.8rem}
+      .rsvp-scene svg{width:100%; height:auto; display:block}
       .rsvp-grid{display:grid; grid-template-columns:1fr 1fr; gap:1.6rem; align-items:start}
       form.rsvp{
         background:var(--card); border:1px solid rgba(184,134,11,.4); border-radius:18px;
@@ -255,8 +258,12 @@
       .wish p{margin:.2rem 0 0; color:#5d3437}
       .wish .st{font-size:.85rem; color:var(--gold); font-weight:600}
 
+      /* finale ride */
+      .ride-scene{width:min(860px,96vw); margin:2.6rem auto 0; overflow:hidden}
+      .ride-scene svg{width:100%; height:auto; display:block}
+
       footer{
-        margin-top:4.5rem; text-align:center; padding:3rem 1rem 2.4rem;
+        margin-top:1.5rem; text-align:center; padding:3rem 1rem 2.4rem;
         background:linear-gradient(180deg, transparent, var(--sand));
       }
       footer .big{font-family:"Noto Serif Bengali",serif; font-size:clamp(1.8rem,6vw,2.6rem); font-weight:800; color:var(--maroon)}
@@ -287,11 +294,10 @@
       @media (max-width:760px){ .thread-fill{left:22px} }
 
       /* ---------- Photo sway + parallax ---------- */
-      .hero-img, .ev-img{animation:swaySoft 7.5s ease-in-out infinite alternate}
+      .hero-img, .ev-img, .story-scene{animation:swaySoft 7.5s ease-in-out infinite alternate}
       .event.right .ev-img{animation-delay:-2.6s}
       .event.left .ev-img{animation-delay:-4.4s}
       @keyframes swaySoft{from{transform:rotate(-.55deg) translateY(0)}to{transform:rotate(.55deg) translateY(-5px)}}
-      .hero-img img, .ev-img img{will-change:transform}
       .thread-divider svg{animation:dividerPulse 2.6s ease-in-out infinite; transform-origin:center}
       @keyframes dividerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 
@@ -334,6 +340,70 @@
       .music-btn.playing{animation:ringPulse 2.2s ease-out infinite}
       @keyframes ringPulse{0%{box-shadow:0 12px 26px rgba(61,13,16,.35), 0 0 0 0 rgba(193,39,45,.35)}100%{box-shadow:0 12px 26px rgba(61,13,16,.35), 0 0 0 17px rgba(193,39,45,0)}}
 
+      /* ================================================================
+         ILLUSTRATION SCENE ANIMATIONS (hand-drawn SVG characters)
+         Groom: beard, glasses, curly hair, cream panjabi, red scarf
+         Bride: long black hair, red sari, gold jewellery
+         ================================================================ */
+      .scn .bob{animation:scnBob 3.2s ease-in-out infinite alternate}
+      .scn .bob2{animation:scnBob 3.8s ease-in-out infinite alternate-reverse}
+      @keyframes scnBob{from{transform:translateY(0)}to{transform:translateY(4px)}}
+      .scn .headTilt{transform-box:fill-box; transform-origin:50% 85%; animation:headTilt 4s ease-in-out infinite alternate}
+      @keyframes headTilt{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+      .scn .headTilt2{transform-box:fill-box; transform-origin:50% 85%; animation:headTilt 4.6s ease-in-out infinite alternate-reverse}
+      .scn .blink{transform-box:fill-box; transform-origin:center; animation:blink 4.4s ease-in-out infinite}
+      @keyframes blink{0%,91%,100%{transform:scaleY(1)}94%,97%{transform:scaleY(.08)}}
+      .scn .scarfWave{transform-box:fill-box; transform-origin:0% 50%; animation:scarfWave 1.7s ease-in-out infinite alternate}
+      @keyframes scarfWave{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(4deg) translateY(-4px)}}
+      .scn .scarfTail{transform-box:fill-box; transform-origin:0% 20%; animation:scarfTail 1.3s ease-in-out infinite alternate}
+      @keyframes scarfTail{from{transform:rotate(0deg)}to{transform:rotate(-9deg) translateY(-3px)}}
+      .scn .armApply{transform-box:fill-box; transform-origin:12% 12%; animation:armApply 1.6s ease-in-out infinite alternate}
+      @keyframes armApply{from{transform:rotate(0deg)}to{transform:rotate(-11deg) translate(-3px,3px)}}
+      .scn .armFeed{transform-box:fill-box; transform-origin:88% 12%; animation:armFeed 2s ease-in-out infinite alternate}
+      @keyframes armFeed{from{transform:rotate(0deg)}to{transform:rotate(8deg) translate(4px,-2px)}}
+      .scn .armWrite{transform-box:fill-box; transform-origin:15% 10%; animation:armWrite .55s ease-in-out infinite alternate}
+      @keyframes armWrite{from{transform:rotate(0deg) translate(0,0)}to{transform:rotate(-4deg) translate(4px,1px)}}
+      .scn .armPoint{transform-box:fill-box; transform-origin:10% 15%; animation:armPoint 2.2s ease-in-out infinite alternate}
+      @keyframes armPoint{from{transform:rotate(0deg)}to{transform:rotate(-6deg) translate(3px,-2px)}}
+      .scn .armServe{transform-box:fill-box; transform-origin:12% 10%; animation:armServe 2.1s ease-in-out infinite alternate}
+      @keyframes armServe{from{transform:rotate(0deg)}to{transform:rotate(-13deg) translate(-2px,4px)}}
+      .scn .armShow{transform-box:fill-box; transform-origin:85% 90%; animation:armShow 2.6s ease-in-out infinite alternate}
+      @keyframes armShow{from{transform:rotate(0deg)}to{transform:rotate(5deg) translateY(-3px)}}
+      .scn .steamP{opacity:0; animation:steamRise 2.6s ease-in-out infinite}
+      .scn .steamP.d1{animation-delay:.5s}
+      .scn .steamP.d2{animation-delay:1.1s}
+      .scn .steamP.d3{animation-delay:1.7s}
+      @keyframes steamRise{0%{opacity:0; transform:translateY(5px)}35%{opacity:.85}100%{opacity:0; transform:translateY(-13px)}}
+      .scn .heartThread{stroke-dasharray:7 6; animation:threadFlow 1.4s linear infinite, heartPulseS 2.4s ease-in-out infinite alternate}
+      @keyframes threadFlow{to{stroke-dashoffset:-26}}
+      @keyframes heartPulseS{from{transform:scale(1)}to{transform:scale(1.025)}}
+      .scn .heartFloat{animation:heartFloat 2.8s ease-in-out infinite alternate}
+      .scn .heartFloat.d1{animation-delay:.6s}
+      .scn .heartFloat.d2{animation-delay:1.2s}
+      @keyframes heartFloat{from{transform:translateY(0) scale(1); opacity:.75}to{transform:translateY(-9px) scale(1.12); opacity:1}}
+      .scn .peekMove{transform-box:fill-box; transform-origin:0% 60%; animation:peekMove 3s ease-in-out infinite alternate}
+      @keyframes peekMove{from{transform:rotate(0deg) translateX(0)}to{transform:rotate(-3deg) translateX(-6px)}}
+      .scn .curtainSway{transform-box:fill-box; transform-origin:50% 0%; animation:curtainSway 3.4s ease-in-out infinite alternate}
+      @keyframes curtainSway{from{transform:skewX(0deg)}to{transform:skewX(2.2deg)}}
+      .scn .letterIn{animation:letterIn 3.2s ease-in-out infinite}
+      @keyframes letterIn{0%,18%{transform:translate(0,0) rotate(-4deg); opacity:1}52%,86%{transform:translate(26px,7px) rotate(2deg) scale(.82); opacity:0}100%{transform:translate(0,0) rotate(-4deg); opacity:0}}
+      .scn .wheelSpin{transform-box:fill-box; transform-origin:center; animation:wheelSpin 1s linear infinite}
+      @keyframes wheelSpin{to{transform:rotate(360deg)}}
+      .scn .rideMove{animation:rideMove 10s linear infinite}
+      @keyframes rideMove{0%{transform:translateX(-46px)}50%{transform:translateX(46px)}100%{transform:translateX(-46px)}}
+      .scn .pedalLeg{transform-box:fill-box; transform-origin:50% 8%; animation:pedalLeg .9s ease-in-out infinite alternate}
+      @keyframes pedalLeg{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+      .scn .carrySway{animation:carrySway 1.8s ease-in-out infinite alternate}
+      @keyframes carrySway{from{transform:rotate(-1.6deg) translateY(0)}to{transform:rotate(1.6deg) translateY(3px)}}
+      .scn .watchArm{transform-box:fill-box; transform-origin:88% 88%; animation:watchArm 2.4s ease-in-out infinite alternate}
+      @keyframes watchArm{from{transform:rotate(0deg)}to{transform:rotate(-6deg) translateY(-3px)}}
+      .scn .laughShake{animation:laughShake .5s ease-in-out infinite alternate}
+      @keyframes laughShake{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg) translateY(1px)}}
+      .scn .flame{transform-box:fill-box; transform-origin:50% 100%; animation:flame 0.9s ease-in-out infinite alternate}
+      @keyframes flame{from{transform:scaleY(1) skewX(-2deg)}to{transform:scaleY(1.18) skewX(2.5deg)}}
+      .scn .swingLamp{transform-box:fill-box; transform-origin:50% 0%; animation:swingLamp 3.6s ease-in-out infinite alternate}
+      @keyframes swingLamp{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+
       @media (max-width:760px){
         .families{grid-template-columns:1fr}
         .knot{margin:0 auto; transform:rotate(90deg)}
@@ -371,14 +441,50 @@
         <h1>আঁচলের সুতো</h1>
         <p>একটা সেলাই করা খাম এসেছে আপনার নামে — ভেতরে দুজনের পুরো গল্প।</p>
       </div>
-      <div class="envelope" id="envelope">
-        <div class="env-body"></div>
-        <div class="env-letter">
-          <div class="mono">মো. হাবিবুল্লাহ নাঈম ও নিশাত তাসনিম উর্মি</div>
-          <div class="sub">২৫শে ডিসেম্বর ২০২৬ · বাদ জুমা</div>
+      <div class="gate-stage">
+        <!-- Couple peeking over the envelope -->
+        <svg class="gate-couple scn" viewBox="0 0 300 118" aria-hidden="true">
+          <!-- bride head (left) -->
+          <g class="headTilt">
+            <path d="M62 118 C58 74 60 40 84 26 C112 40 114 74 110 118 Z" fill="#241a1c"/>
+            <circle cx="86" cy="58" r="27" fill="#d99e6b"/>
+            <path d="M59 56 C59 36 70 25 86 25 C102 25 113 36 113 56 C106 42 98 38 86 38 C74 38 66 42 59 56Z" fill="#241a1c"/>
+            <circle cx="63" cy="34" r="4.5" fill="#fffdf4"/><circle cx="72" cy="28" r="4" fill="#fffdf4"/><circle cx="82" cy="25" r="4.2" fill="#fffdf4"/>
+            <circle cx="86" cy="47" r="3" fill="#c9a227"/>
+            <g class="blink"><circle cx="77" cy="58" r="2.6" fill="#2b1512"/><circle cx="95" cy="58" r="2.6" fill="#2b1512"/></g>
+            <path d="M79 70 Q86 76 93 70" stroke="#7c2d26" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <circle cx="68" cy="67" r="4.4" fill="#e8907c" opacity=".65"/><circle cx="104" cy="67" r="4.4" fill="#e8907c" opacity=".65"/>
+            <circle cx="59" cy="62" r="2.6" fill="#c9a227"/><circle cx="113" cy="62" r="2.6" fill="#c9a227"/>
+          </g>
+          <!-- groom head (right) -->
+          <g class="headTilt2">
+            <circle cx="212" cy="60" r="28" fill="#c98d5f"/>
+            <path d="M186 78 C188 96 198 106 212 106 C226 106 236 96 238 78 C232 88 224 92 212 92 C200 92 192 88 186 78Z" fill="#33231d"/>
+            <circle cx="190" cy="40" r="10" fill="#241a1c"/><circle cx="204" cy="32" r="11" fill="#241a1c"/><circle cx="219" cy="31" r="11" fill="#241a1c"/><circle cx="233" cy="39" r="10" fill="#241a1c"/><circle cx="197" cy="44" r="9" fill="#241a1c"/><circle cx="227" cy="44" r="9" fill="#241a1c"/>
+            <g fill="none" stroke="#3d0d10" stroke-width="2.6">
+              <circle cx="201" cy="62" r="9.5"/><circle cx="224" cy="62" r="9.5"/><path d="M210 60 Q212 57 214 60 M192 60 L184 57 M234 60 L241 57"/>
+            </g>
+            <g class="blink"><circle cx="201" cy="62" r="2.4" fill="#2b1512"/><circle cx="224" cy="62" r="2.4" fill="#2b1512"/></g>
+            <path d="M203 82 Q212 88 221 82" stroke="#5d3423" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <circle cx="192" cy="72" r="4.2" fill="#e8907c" opacity=".55"/><circle cx="232" cy="72" r="4.2" fill="#e8907c" opacity=".55"/>
+          </g>
+          <!-- little hands gripping the envelope top -->
+          <path d="M44 118 C44 106 58 102 64 110 L64 118Z" fill="#d99e6b"/>
+          <path d="M128 118 C128 106 114 102 108 110 L108 118Z" fill="#d99e6b"/>
+          <path d="M168 118 C168 105 182 101 188 110 L188 118Z" fill="#c98d5f"/>
+          <path d="M254 118 C254 105 240 101 234 110 L234 118Z" fill="#c98d5f"/>
+          <path class="heartFloat" d="M150 34 c-4-7-16-4-16 4 0 6 8 10 16 17 8-7 16-11 16-17 0-8-12-11-16-4z" fill="#c1272d"/>
+        </svg>
+        <div class="envelope" id="envelope">
+          <div class="env-body"></div>
+          <div class="env-letter">
+            <div class="mono">মো. হাবিবুল্লাহ নাঈম ও নিশাত তাসনিম উর্মি</div>
+            <div class="sub">২৫শে ডিসেম্বর ২০২৬ · বাদ জুমা</div>
+          </div>
+          <svg class="env-threadline" viewBox="0 0 430 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5 C 80 0, 150 10, 215 5 S 360 0, 428 5" stroke="#c1272d" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+          <div class="env-flap"></div>
+          <button class="seal" id="sealBtn" aria-label="সিল ছুঁয়ে খাম খুলুন">সিল<br />ছুঁয়ে<br />খুলুন</button>
         </div>
-        <div class="env-flap"></div>
-        <button class="seal" id="sealBtn" aria-label="সিল ছুঁয়ে খাম খুলুন">সিল<br />ছুঁয়ে<br />খুলুন</button>
       </div>
       <div class="gate-hint">লাল সিলটায় ছুঁলেই খাম খুলে যাবে</div>
     </div>
@@ -392,9 +498,120 @@
         <div class="names">মো. হাবিবুল্লাহ নাঈম <span class="amp">ও</span> নিশাত তাসনিম উর্মি</div>
         <div class="names-en">Md. Habibullah Naiem &amp; Nishat Tasnim Urmi</div>
         <p class="date">শুক্রবার, ২৫শে ডিসেম্বর ২০২৬ · ১০ই পৌষ ১৪৩৩ · বাদ জুমা</p>
+
+        <!-- HERO SCENE: bride pulling groom's red scarf, thread-heart behind -->
         <figure class="hero-img" style="margin-left:auto;margin-right:auto">
-          <div class="ev-plain" style="aspect-ratio:16/9; border:none; border-radius:0">বর ও কনের ছবি</div>
+          <svg class="scn" viewBox="0 0 800 450" role="img" aria-label="কনে বরের লাল স্কার্ফ ধরে টানছে, পেছনে সুতোর হার্ট">
+            <defs>
+              <linearGradient id="heroBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fdf6da"/><stop offset="1" stop-color="#f9e9bd"/>
+              </linearGradient>
+              <radialGradient id="heroSun" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="800" height="450" fill="url(#heroBg)"/>
+            <circle cx="400" cy="185" r="185" fill="url(#heroSun)"/>
+            <!-- arch -->
+            <path d="M110 420 L110 190 C110 80 250 30 400 30 C550 30 690 80 690 190 L690 420" fill="none" stroke="#c9a227" stroke-width="3" opacity=".45"/>
+            <path d="M135 420 L135 195 C135 100 262 55 400 55 C538 55 665 100 665 195 L665 420" fill="none" stroke="#c1272d" stroke-width="2" stroke-dasharray="3 9" opacity=".5"/>
+            <!-- thread heart behind the couple -->
+            <g style="transform-origin:400px 195px" class="heartThreadG">
+              <path class="heartThread" d="M400 330 C300 258 218 205 218 138 C218 88 258 58 302 58 C342 58 380 84 400 122 C420 84 458 58 498 58 C542 58 582 88 582 138 C582 205 500 258 400 330Z" fill="rgba(193,39,45,.08)" stroke="#c1272d" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <!-- hanging lamps -->
+            <g class="swingLamp" style="transform-origin:170px 60px"><line x1="170" y1="58" x2="170" y2="92" stroke="#8a5a54" stroke-width="2.4"/><path d="M158 92 h24 l-5 14 h-14 Z" fill="#c9a227"/><circle class="flame" cx="170" cy="112" r="5" fill="#ffb43a"/></g>
+            <g class="swingLamp" style="transform-origin:630px 60px"><line x1="630" y1="58" x2="630" y2="92" stroke="#8a5a54" stroke-width="2.4"/><path d="M618 92 h24 l-5 14 h-14 Z" fill="#c9a227"/><circle class="flame" cx="630" cy="112" r="5" fill="#ffb43a"/></g>
+            <!-- ground -->
+            <ellipse cx="400" cy="416" rx="330" ry="20" fill="#eed9a0"/>
+            <ellipse cx="262" cy="414" rx="90" ry="10" fill="#e2c98c"/>
+            <ellipse cx="548" cy="414" rx="95" ry="10" fill="#e2c98c"/>
+
+            <!-- ===== BRIDE (left) ===== -->
+            <g class="bob">
+              <!-- long hair behind -->
+              <path d="M196 118 C168 150 166 240 178 330 L196 336 C188 250 192 170 204 128Z" fill="#241a1c"/>
+              <!-- sari body -->
+              <path d="M238 208 C214 250 204 330 198 402 L292 402 C284 322 276 252 262 208Z" fill="#a81e26"/>
+              <path d="M238 208 C214 250 204 330 198 402 L292 402 C284 322 276 252 262 208Z" fill="none" stroke="#c9a227" stroke-width="4"/>
+              <path d="M204 372 L288 372" stroke="#c9a227" stroke-width="7"/>
+              <path d="M232 214 C250 236 268 240 282 226 L292 402 L262 402 C258 330 250 262 232 214Z" fill="#c1272d" opacity=".85"/>
+              <!-- blouse arm (back) -->
+              <path d="M236 226 C214 250 206 282 210 306" stroke="#a81e26" stroke-width="17" fill="none" stroke-linecap="round"/>
+              <circle cx="211" cy="310" r="8" fill="#d99e6b"/>
+              <!-- head -->
+              <g class="headTilt">
+                <circle cx="248" cy="152" r="42" fill="#d99e6b"/>
+                <path d="M206 148 C204 108 224 84 248 84 C272 84 292 108 290 148 C282 122 268 110 248 110 C228 110 214 122 206 148Z" fill="#241a1c"/>
+                <path d="M282 120 C296 170 294 250 284 316 L268 312 C276 250 276 176 270 128Z" fill="#241a1c"/>
+                <circle cx="228" cy="96" r="6" fill="#fffdf4"/><circle cx="242" cy="88" r="5.4" fill="#fffdf4"/><circle cx="256" cy="89" r="5" fill="#fffdf4"/>
+                <circle cx="248" cy="126" r="4" fill="#c9a227"/>
+                <path d="M232 128 Q248 120 264 130" stroke="#c9a227" stroke-width="2.6" fill="none"/>
+                <g class="blink"><circle cx="233" cy="152" r="3.8" fill="#2b1512"/><circle cx="263" cy="152" r="3.8" fill="#2b1512"/></g>
+                <path d="M230 146 Q233 142 237 146 M259 146 Q263 142 266 146" stroke="#2b1512" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path d="M238 172 Q248 181 258 172" stroke="#7c2d26" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                <circle cx="220" cy="166" r="6.4" fill="#e8907c" opacity=".65"/><circle cx="276" cy="166" r="6.4" fill="#e8907c" opacity=".65"/>
+                <circle cx="207" cy="158" r="3.6" fill="#c9a227"/><circle cx="289" cy="158" r="3.6" fill="#c9a227"/>
+                <path d="M238 190 Q248 196 258 190 L256 200 Q248 205 240 200Z" fill="#c9a227"/>
+              </g>
+              <!-- arm reaching out, holding the scarf -->
+              <path d="M262 232 C300 226 330 220 356 210" stroke="#a81e26" stroke-width="17" fill="none" stroke-linecap="round"/>
+              <circle cx="360" cy="209" r="9" fill="#d99e6b"/>
+              <circle cx="360" cy="196" r="4" fill="#c9a227"/>
+              <!-- feet -->
+              <path d="M216 402 h26 l4 10 h-32Z" fill="#7c1d22"/><path d="M256 402 h26 l4 10 h-32Z" fill="#7c1d22"/>
+            </g>
+
+            <!-- ===== THE RED SCARF stretched between them ===== -->
+            <g class="scarfWave">
+              <path d="M356 208 C400 188 440 214 478 198 C500 189 512 196 528 190 L532 214 C500 226 470 204 432 218 C402 229 378 224 360 220Z" fill="#c1272d"/>
+              <path d="M356 208 C400 188 440 214 478 198" fill="none" stroke="#9c1f24" stroke-width="3"/>
+              <path d="M362 214 l0 14 M380 206 l0 13 M402 200 l0 13" stroke="#e8b13a" stroke-width="3"/>
+            </g>
+
+            <!-- ===== GROOM (right, leaning back playfully) ===== -->
+            <g class="bob2">
+              <g transform="rotate(5 560 260)">
+                <!-- legs -->
+                <path d="M528 356 L516 402 M586 356 L600 400" stroke="#f3ead2" stroke-width="19" stroke-linecap="round"/>
+                <path d="M498 402 h34 l3 11 h-40Z" fill="#5e1a1e"/><path d="M586 400 h34 l5 11 h-40Z" fill="#5e1a1e"/>
+                <!-- cream panjabi -->
+                <path d="M520 206 C506 262 500 316 502 362 L614 362 C614 310 608 258 594 206 C570 192 544 192 520 206Z" fill="#f5e6c4"/>
+                <path d="M520 206 C506 262 500 316 502 362 L614 362 C614 310 608 258 594 206 C570 192 544 192 520 206Z" fill="none" stroke="#d9be7f" stroke-width="3"/>
+                <path d="M557 200 L557 356" stroke="#d9be7f" stroke-width="3"/>
+                <circle cx="557" cy="238" r="3.4" fill="#b8860b"/><circle cx="557" cy="266" r="3.4" fill="#b8860b"/><circle cx="557" cy="294" r="3.4" fill="#b8860b"/>
+                <!-- arm holding scarf at neck -->
+                <path d="M524 224 C506 240 498 258 500 276" stroke="#f5e6c4" stroke-width="18" fill="none" stroke-linecap="round"/>
+                <circle cx="501" cy="280" r="8.6" fill="#c98d5f"/>
+                <!-- other arm waving -->
+                <g class="armPoint"><path d="M592 222 C618 206 632 188 638 168" stroke="#f5e6c4" stroke-width="18" fill="none" stroke-linecap="round"/><circle cx="640" cy="164" r="9" fill="#c98d5f"/></g>
+                <!-- scarf around neck + flying tail -->
+                <path d="M524 196 C540 210 574 210 592 194 L596 216 C572 230 542 230 520 218Z" fill="#c1272d"/>
+                <g class="scarfTail"><path d="M592 200 C626 192 650 202 668 190 L674 214 C652 228 622 224 594 220Z" fill="#c1272d"/><path d="M660 196 l2 16 M646 200 l2 15" stroke="#e8b13a" stroke-width="3"/></g>
+                <!-- head -->
+                <g class="headTilt2">
+                  <circle cx="558" cy="142" r="44" fill="#c98d5f"/>
+                  <path d="M516 158 C518 184 534 200 558 200 C582 200 598 184 600 158 C592 176 578 184 558 184 C538 184 524 176 516 158Z" fill="#33231d"/>
+                  <circle cx="522" cy="112" r="15" fill="#241a1c"/><circle cx="540" cy="98" r="16" fill="#241a1c"/><circle cx="560" cy="95" r="16" fill="#241a1c"/><circle cx="580" cy="99" r="15" fill="#241a1c"/><circle cx="594" cy="112" r="14" fill="#241a1c"/><circle cx="532" cy="120" r="13" fill="#241a1c"/><circle cx="584" cy="120" r="13" fill="#241a1c"/>
+                  <g fill="none" stroke="#3d0d10" stroke-width="3.4">
+                    <circle cx="541" cy="146" r="13.5"/><circle cx="576" cy="146" r="13.5"/><path d="M554 143 Q558 139 562 143 M528 142 L514 137 M589 142 L602 137"/>
+                  </g>
+                  <g class="blink"><circle cx="541" cy="146" r="3.4" fill="#2b1512"/><circle cx="576" cy="146" r="3.4" fill="#2b1512"/></g>
+                  <path d="M544 172 Q558 184 572 172" stroke="#5d3423" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                  <circle cx="524" cy="164" r="6.2" fill="#e8907c" opacity=".55"/><circle cx="592" cy="164" r="6.2" fill="#e8907c" opacity=".55"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- flowers + floating hearts -->
+            <g fill="#e77a84"><circle cx="120" cy="404" r="7"/><circle cx="140" cy="410" r="5.4"/><circle cx="676" cy="404" r="7"/><circle cx="656" cy="410" r="5.4"/></g>
+            <g fill="#c9a227"><circle cx="130" cy="398" r="3.4"/><circle cx="666" cy="398" r="3.4"/></g>
+            <path class="heartFloat" d="M158 250 c-4-7-16-4-16 4 0 6 8 10 16 17 8-7 16-11 16-17 0-8-12-11-16-4z" fill="#c1272d"/>
+            <path class="heartFloat d1" d="M648 268 c-3.4-6-13.6-3.4-13.6 3.4 0 5.1 6.8 8.5 13.6 14.4 6.8-5.9 13.6-9.3 13.6-14.4 0-6.8-10.2-9.4-13.6-3.4z" fill="#e77a84"/>
+            <path class="heartFloat d2" d="M398 396 c-3-5.4-12-3-12 3 0 4.6 6 7.6 12 12.8 6-5.2 12-8.2 12-12.8 0-6-9-8.4-12-3z" fill="#c1272d"/>
+          </svg>
         </figure>
+
         <div class="thread-divider" aria-hidden="true">
           <svg viewBox="0 0 520 36" fill="none" preserveAspectRatio="none">
             <path d="M4 18 C 70 2, 120 34, 190 18 S 330 2, 390 18 S 480 30, 516 18" stroke="#c1272d" stroke-width="2.5" stroke-linecap="round"/>
@@ -408,6 +625,63 @@
           <div class="cd"><b data-cd="s">—</b><span>সেকেন্ড</span></div>
         </div>
         <p style="color:#8a5a54; margin-top:.6rem">বিয়ের দিন গুনছি — শুক্রবার, ২৫শে ডিসেম্বর ২০২৬, বাদ জুমা।</p>
+
+        <!-- COUNTDOWN SCENE: groom checking his watch, bride laughing -->
+        <div class="cd-scene reveal">
+          <svg class="scn" viewBox="0 0 460 250" role="img" aria-label="বর ঘড়ি দেখছে, কনে হাসছে">
+            <rect x="6" y="6" width="448" height="238" rx="18" fill="#fdf3d0"/>
+            <ellipse cx="230" cy="224" rx="180" ry="12" fill="#eed9a0"/>
+            <path class="heartThread" d="M230 66 C206 44 178 32 178 16" fill="none" stroke="#c1272d" stroke-width="2.6"/>
+            <!-- groom -->
+            <g class="bob2">
+              <path d="M96 224 L104 168 M138 224 L132 168" stroke="#f3ead2" stroke-width="14" stroke-linecap="round"/>
+              <path d="M84 224 h24 M126 224 h24" stroke="#5e1a1e" stroke-width="7" stroke-linecap="round"/>
+              <path d="M92 108 C86 140 84 160 85 176 L152 176 C152 158 150 136 144 108 C128 98 108 98 92 108Z" fill="#f5e6c4" stroke="#d9be7f" stroke-width="2.4"/>
+              <path d="M96 108 C112 118 128 118 142 106 L146 124 C128 134 110 134 94 126Z" fill="#c1272d"/>
+              <g class="watchArm">
+                <path d="M96 118 C76 132 66 148 68 162" stroke="#f5e6c4" stroke-width="14" fill="none" stroke-linecap="round"/>
+                <circle cx="69" cy="166" r="7" fill="#c98d5f"/>
+                <circle cx="69" cy="160" r="8.6" fill="#c9a227"/><circle cx="69" cy="160" r="6" fill="#fffdf4"/>
+                <path d="M69 160 L69 155 M69 160 L73 162" stroke="#5e1a1e" stroke-width="1.8" stroke-linecap="round"/>
+              </g>
+              <path d="M144 116 C158 126 164 138 165 150" stroke="#f5e6c4" stroke-width="14" fill="none" stroke-linecap="round"/>
+              <g class="headTilt2">
+                <circle cx="119" cy="72" r="30" fill="#c98d5f"/>
+                <path d="M91 84 C93 100 103 110 119 110 C135 110 145 100 147 84 C141 96 132 101 119 101 C106 101 97 96 91 84Z" fill="#33231d"/>
+                <circle cx="96" cy="52" r="10" fill="#241a1c"/><circle cx="109" cy="44" r="11" fill="#241a1c"/><circle cx="123" cy="43" r="11" fill="#241a1c"/><circle cx="136" cy="50" r="10" fill="#241a1c"/><circle cx="103" cy="58" r="9" fill="#241a1c"/><circle cx="130" cy="58" r="9" fill="#241a1c"/>
+                <g fill="none" stroke="#3d0d10" stroke-width="2.6"><circle cx="109" cy="74" r="9.4"/><circle cx="130" cy="74" r="9.4"/><path d="M118 72 Q119 70 121 72 M100 72 L91 69 M139 72 L148 69"/></g>
+                <g class="blink"><circle cx="109" cy="74" r="2.4" fill="#2b1512"/><circle cx="130" cy="74" r="2.4" fill="#2b1512"/></g>
+                <path d="M110 92 Q119 87 128 92" stroke="#5d3423" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              </g>
+              <!-- tick marks of impatience -->
+              <path d="M60 96 l-8-6 M56 116 l-10-2" stroke="#c9a227" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+            <!-- bride laughing -->
+            <g class="bob">
+              <path d="M322 130 C306 168 300 196 298 224 L366 224 C362 190 356 158 346 130 C338 122 330 122 322 130Z" fill="#a81e26"/>
+              <path d="M322 130 C306 168 300 196 298 224 L366 224 C362 190 356 158 346 130 C338 122 330 122 322 130Z" fill="none" stroke="#c9a227" stroke-width="3"/>
+              <path d="M302 206 L362 206" stroke="#c9a227" stroke-width="5"/>
+              <path d="M318 138 C306 152 300 168 301 182" stroke="#a81e26" stroke-width="13" fill="none" stroke-linecap="round"/>
+              <g class="laughShake">
+                <path d="M300 96 C296 130 298 168 304 200 L314 202 C308 160 308 124 312 100Z" fill="#241a1c"/>
+                <circle cx="334" cy="92" r="31" fill="#d99e6b"/>
+                <path d="M303 90 C303 64 316 50 334 50 C352 50 365 64 365 90 C359 70 348 62 334 62 C320 62 309 70 303 90Z" fill="#241a1c"/>
+                <path d="M360 74 C368 104 367 140 361 172 L352 170 C357 138 357 106 354 80Z" fill="#241a1c"/>
+                <circle cx="322" cy="56" r="4.4" fill="#fffdf4"/><circle cx="334" cy="52" r="4" fill="#fffdf4"/><circle cx="346" cy="56" r="3.8" fill="#fffdf4"/>
+                <path d="M322 84 Q326 80 330 84 M340 84 Q344 80 348 84" stroke="#2b1512" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                <path d="M324 102 Q334 112 344 102 Q334 107 324 102Z" fill="#7c2d26"/>
+                <path d="M322 100 Q334 110 346 100" stroke="#7c2d26" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                <circle cx="312" cy="97" r="5" fill="#e8907c" opacity=".7"/><circle cx="356" cy="97" r="5" fill="#e8907c" opacity=".7"/>
+                <circle cx="303" cy="94" r="2.8" fill="#c9a227"/><circle cx="365" cy="94" r="2.8" fill="#c9a227"/>
+                <!-- hand at mouth, giggling -->
+                <circle cx="346" cy="112" r="7.4" fill="#d99e6b"/>
+              </g>
+              <path d="M196 150 q6-8 12 0 M214 132 q6-8 12 0" stroke="#e77a84" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path class="heartFloat" d="M238 108 c-3.4-6-13.6-3.4-13.6 3.4 0 5.1 6.8 8.5 13.6 14.4 6.8-5.9 13.6-9.3 13.6-14.4 0-6.8-10.2-9.4-13.6-3.4z" fill="#c1272d"/>
+              <path class="heartFloat d1" d="M262 138 c-2.6-4.6-10.4-2.6-10.4 2.6 0 3.9 5.2 6.5 10.4 11 5.2-4.5 10.4-7.1 10.4-11 0-5.2-7.8-7.2-10.4-2.6z" fill="#e77a84"/>
+            </g>
+          </svg>
+        </div>
       </div>
 
       <!-- Families -->
@@ -415,6 +689,64 @@
         <div class="sec-head reveal">
           <div class="over">দুই পরিবারের পক্ষ থেকে</div>
           <h2>সাদর আমন্ত্রণ</h2>
+        </div>
+        <!-- FAMILY SCENE: the couple seated side by side -->
+        <div class="fam-scene reveal">
+          <svg class="scn" viewBox="0 0 680 330" role="img" aria-label="বর ও কনে পাশাপাশি বসে আছে">
+            <rect x="6" y="6" width="668" height="318" rx="20" fill="#fdf3d0"/>
+            <path d="M60 300 L60 120 C60 60 180 34 340 34 C500 34 620 60 620 120 L620 300" fill="none" stroke="#c9a227" stroke-width="3" opacity=".5"/>
+            <ellipse cx="340" cy="298" rx="250" ry="14" fill="#eed9a0"/>
+            <!-- sofa -->
+            <path d="M168 218 C168 178 190 158 226 158 L454 158 C490 158 512 178 512 218 L512 268 C512 282 502 290 488 290 L192 290 C178 290 168 282 168 268Z" fill="#7c2a30"/>
+            <path d="M168 218 C168 178 190 158 226 158 L454 158 C490 158 512 178 512 218 L512 236 L168 236Z" fill="#8e343a"/>
+            <path d="M186 244 h308" stroke="#c9a227" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+            <rect x="150" y="216" width="34" height="66" rx="14" fill="#5e1a1e"/>
+            <rect x="496" y="216" width="34" height="66" rx="14" fill="#5e1a1e"/>
+            <!-- bride seated (left) -->
+            <g class="bob">
+              <path d="M238 190 C222 224 214 252 212 284 L292 284 C290 250 284 218 272 190 C260 182 250 182 238 190Z" fill="#a81e26"/>
+              <path d="M238 190 C222 224 214 252 212 284 L292 284 C290 250 284 218 272 190 C260 182 250 182 238 190Z" fill="none" stroke="#c9a227" stroke-width="3"/>
+              <path d="M216 264 L288 264" stroke="#c9a227" stroke-width="5"/>
+              <path d="M272 198 C288 210 296 224 298 238" stroke="#a81e26" stroke-width="13" fill="none" stroke-linecap="round"/>
+              <circle cx="299" cy="242" r="6.6" fill="#d99e6b"/>
+              <path d="M212 128 C206 170 208 224 214 272 L226 274 C220 220 220 168 224 132Z" fill="#241a1c"/>
+              <g class="headTilt">
+                <circle cx="256" cy="118" r="34" fill="#d99e6b"/>
+                <path d="M222 114 C222 84 236 66 256 66 C276 66 290 84 290 114 C284 90 272 80 256 80 C240 80 228 90 222 114Z" fill="#241a1c"/>
+                <path d="M284 92 C292 126 291 168 285 206 L276 204 C281 164 281 124 278 96Z" fill="#241a1c"/>
+                <circle cx="242" cy="72" r="4.8" fill="#fffdf4"/><circle cx="255" cy="68" r="4.4" fill="#fffdf4"/><circle cx="267" cy="72" r="4.2" fill="#fffdf4"/>
+                <circle cx="256" cy="94" r="3.2" fill="#c9a227"/>
+                <g class="blink"><circle cx="244" cy="118" r="3" fill="#2b1512"/><circle cx="268" cy="118" r="3" fill="#2b1512"/></g>
+                <path d="M247 136 Q256 143 265 136" stroke="#7c2d26" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                <circle cx="230" cy="130" r="5.2" fill="#e8907c" opacity=".65"/><circle cx="282" cy="130" r="5.2" fill="#e8907c" opacity=".65"/>
+                <circle cx="222" cy="122" r="3" fill="#c9a227"/><circle cx="290" cy="122" r="3" fill="#c9a227"/>
+              </g>
+            </g>
+            <!-- joined hands + knot -->
+            <circle cx="312" cy="238" r="7" fill="#d99e6b"/><circle cx="326" cy="240" r="7" fill="#c98d5f"/>
+            <path d="M300 226 C310 214 330 214 338 226 C330 236 310 236 300 226Z" fill="none" stroke="#c1272d" stroke-width="3"/>
+            <!-- groom seated (right) -->
+            <g class="bob2">
+              <path d="M368 192 C360 224 356 254 356 284 L438 284 C436 250 430 218 420 192 C402 182 384 182 368 192Z" fill="#f5e6c4" stroke="#d9be7f" stroke-width="2.6"/>
+              <path d="M394 188 L394 282" stroke="#d9be7f" stroke-width="2.6"/>
+              <path d="M372 196 C356 206 348 220 346 234" stroke="#f5e6c4" stroke-width="14" fill="none" stroke-linecap="round"/>
+              <path d="M366 190 C382 200 404 200 422 188 L426 206 C404 218 380 218 364 208Z" fill="#c1272d"/>
+              <path d="M352 284 L346 306 M428 284 L436 306" stroke="#f3ead2" stroke-width="13" stroke-linecap="round"/>
+              <path d="M334 306 h24 M426 306 h24" stroke="#5e1a1e" stroke-width="7" stroke-linecap="round"/>
+              <g class="headTilt2">
+                <circle cx="394" cy="116" r="35" fill="#c98d5f"/>
+                <path d="M361 132 C363 152 375 164 394 164 C413 164 425 152 427 132 C420 148 409 155 394 155 C379 155 368 148 361 132Z" fill="#33231d"/>
+                <circle cx="366" cy="90" r="12" fill="#241a1c"/><circle cx="380" cy="80" r="13" fill="#241a1c"/><circle cx="395" cy="78" r="13" fill="#241a1c"/><circle cx="410" cy="81" r="12" fill="#241a1c"/><circle cx="420" cy="92" r="11" fill="#241a1c"/><circle cx="374" cy="98" r="10" fill="#241a1c"/><circle cx="414" cy="98" r="10" fill="#241a1c"/>
+                <g fill="none" stroke="#3d0d10" stroke-width="2.8"><circle cx="382" cy="118" r="10.6"/><circle cx="406" cy="118" r="10.6"/><path d="M392 115 Q394 112 396 115 M371 114 L360 110 M417 114 L428 110"/></g>
+                <g class="blink"><circle cx="382" cy="118" r="2.7" fill="#2b1512"/><circle cx="406" cy="118" r="2.7" fill="#2b1512"/></g>
+                <path d="M384 140 Q394 148 404 140" stroke="#5d3423" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                <circle cx="368" cy="134" r="5" fill="#e8907c" opacity=".55"/><circle cx="420" cy="134" r="5" fill="#e8907c" opacity=".55"/>
+              </g>
+            </g>
+            <path class="heartFloat" d="M340 66 c-4-7-16-4-16 4 0 6 8 10 16 17 8-7 16-11 16-17 0-8-12-11-16-4z" fill="#c1272d"/>
+            <path class="heartFloat d2" d="M120 120 c-3-5.4-12-3-12 3 0 4.6 6 7.6 12 12.8 6-5.2 12-8.2 12-12.8 0-6-9-8.4-12-3z" fill="#e77a84"/>
+            <path class="heartFloat d1" d="M556 108 c-3-5.4-12-3-12 3 0 4.6 6 7.6 12 12.8 6-5.2 12-8.2 12-12.8 0-6-9-8.4-12-3z" fill="#e77a84"/>
+          </svg>
         </div>
         <div class="families reveal">
           <div class="fam">
@@ -446,6 +778,8 @@
         </div>
         <div class="thread-zone">
           <div class="thread-fill" id="threadFill" aria-hidden="true"></div>
+
+          <!-- HOLUD: bride applying turmeric to groom's cheek -->
           <article class="event left reveal">
             <div class="ev-card">
               <h3>গায়ে হলুদ</h3>
@@ -454,11 +788,118 @@
               <p>হলুদ, গান আর গাঁদা ফুলের সন্ধ্যা। হলুদ রঙের পোশাকে এলে ছবিতে দারুণ মানাবে!</p>
             </div>
             <div class="dot" aria-hidden="true"></div>
-            <div class="ev-img"><div class="ev-plain">হলুদ, গান আর<br />গাঁদা ফুলের সন্ধ্যা</div></div>
+            <div class="ev-img">
+              <svg class="scn" viewBox="0 0 400 300" role="img" aria-label="কনে বরের গালে হলুদ লাগাচ্ছে">
+                <rect width="400" height="300" fill="#fdf3d0"/>
+                <!-- marigold garland -->
+                <path d="M10 8 C 110 44, 290 44, 390 8" fill="none" stroke="#e8a13a" stroke-width="3" stroke-dasharray="1 14" stroke-linecap="round"/>
+                <path d="M10 26 C 110 60, 290 60, 390 26" fill="none" stroke="#e77a3a" stroke-width="3" stroke-dasharray="1 14" stroke-linecap="round"/>
+                <ellipse cx="200" cy="284" rx="160" ry="10" fill="#eed9a0"/>
+                <!-- groom seated right, yellow kurta -->
+                <g class="bob2">
+                  <path d="M252 168 C244 204 240 238 240 268 L322 268 C320 232 316 198 306 168 C288 158 268 158 252 168Z" fill="#f2b53a"/>
+                  <path d="M252 168 C244 204 240 238 240 268 L322 268 C320 232 316 198 306 168 C288 158 268 158 252 168Z" fill="none" stroke="#d99a26" stroke-width="2.4"/>
+                  <path d="M250 166 C266 178 292 178 308 164 L312 182 C292 194 268 194 248 184Z" fill="#f7d774"/>
+                  <g class="headTilt2">
+                    <circle cx="280" cy="106" r="36" fill="#c98d5f"/>
+                    <path d="M246 122 C248 144 260 156 280 156 C300 156 312 144 314 122 C307 138 295 146 280 146 C265 146 253 138 246 122Z" fill="#33231d"/>
+                    <circle cx="252" cy="80" r="12" fill="#241a1c"/><circle cx="266" cy="70" r="13" fill="#241a1c"/><circle cx="281" cy="68" r="13" fill="#241a1c"/><circle cx="296" cy="71" r="12" fill="#241a1c"/><circle cx="306" cy="82" r="11" fill="#241a1c"/><circle cx="260" cy="88" r="10" fill="#241a1c"/><circle cx="300" cy="88" r="10" fill="#241a1c"/>
+                    <g fill="none" stroke="#3d0d10" stroke-width="2.8"><circle cx="268" cy="108" r="10.6"/><circle cx="293" cy="108" r="10.6"/><path d="M278 105 Q280 102 283 105 M257 104 L246 100 M304 104 L314 100"/></g>
+                    <g class="blink"><circle cx="268" cy="108" r="2.7" fill="#2b1512"/><circle cx="293" cy="108" r="2.7" fill="#2b1512"/></g>
+                    <!-- turmeric smear on cheek -->
+                    <ellipse cx="252" cy="128" rx="7" ry="9" fill="#f2b53a" opacity=".9"/>
+                    <path d="M266 132 Q280 140 294 132" stroke="#5d3423" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                    <circle cx="308" cy="126" r="5" fill="#e8907c" opacity=".55"/>
+                  </g>
+                </g>
+                <!-- bride left, yellow-green sari, arm applying -->
+                <g class="bob">
+                  <path d="M104 176 C92 208 86 240 84 268 L158 268 C156 234 150 202 140 176 C128 168 116 168 104 176Z" fill="#d9a41f"/>
+                  <path d="M104 176 C92 208 86 240 84 268 L158 268 C156 234 150 202 140 176 C128 168 116 168 104 176Z" fill="none" stroke="#7a9a2e" stroke-width="3"/>
+                  <path d="M88 248 L154 248" stroke="#7a9a2e" stroke-width="5"/>
+                  <path d="M96 130 C92 162 94 200 98 236 L108 238 C104 198 104 162 106 134Z" fill="#241a1c"/>
+                  <g class="headTilt">
+                    <circle cx="124" cy="112" r="33" fill="#d99e6b"/>
+                    <path d="M91 108 C91 80 104 62 124 62 C144 62 157 80 157 108 C151 86 140 76 124 76 C108 76 97 86 91 108Z" fill="#241a1c"/>
+                    <path d="M150 88 C158 118 157 154 152 190 L144 188 C148 154 148 120 146 92Z" fill="#241a1c"/>
+                    <circle cx="110" cy="68" r="4.6" fill="#fffdf4"/><circle cx="123" cy="64" r="4.2" fill="#fffdf4"/><circle cx="135" cy="68" r="4" fill="#fffdf4"/>
+                    <g class="blink"><circle cx="113" cy="112" r="2.9" fill="#2b1512"/><circle cx="135" cy="112" r="2.9" fill="#2b1512"/></g>
+                    <path d="M116 130 Q124 137 132 130" stroke="#7c2d26" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                    <circle cx="99" cy="124" r="5" fill="#e8907c" opacity=".65"/><circle cx="149" cy="124" r="5" fill="#e8907c" opacity=".65"/>
+                    <circle cx="91" cy="116" r="2.9" fill="#c9a227"/><circle cx="157" cy="116" r="2.9" fill="#c9a227"/>
+                  </g>
+                  <!-- applying arm: moves toward groom's cheek -->
+                  <g class="armApply">
+                    <path d="M140 188 C172 168 204 148 232 132" stroke="#d9a41f" stroke-width="15" fill="none" stroke-linecap="round"/>
+                    <circle cx="238" cy="129" r="9" fill="#d99e6b"/>
+                    <circle cx="244" cy="124" r="5.4" fill="#f2b53a"/>
+                  </g>
+                  <!-- turmeric bowl -->
+                  <path d="M52 268 h64 l-8 16 H60Z" fill="#c9a227"/><ellipse cx="84" cy="268" rx="32" ry="6" fill="#f2b53a"/>
+                </g>
+                <path class="heartFloat" d="M196 84 c-3-5.4-12-3-12 3 0 4.6 6 7.6 12 12.8 6-5.2 12-8.2 12-12.8 0-6-9-8.4-12-3z" fill="#e8a13a"/>
+              </svg>
+            </div>
           </article>
 
+          <!-- MEHEDI: bride shows mehndi hand, groom feeds a sweet -->
           <article class="event right reveal">
-            <div class="ev-img"><div class="ev-plain">মেহেদির রঙে<br />রাঙা হাতের আসর</div></div>
+            <div class="ev-img">
+              <svg class="scn" viewBox="0 0 400 300" role="img" aria-label="কনে মেহেদি-রাঙা হাত দেখাচ্ছে, বর মিষ্টি খাওয়াচ্ছে">
+                <rect width="400" height="300" fill="#fdf3d0"/>
+                <path d="M10 8 C 110 40, 290 40, 390 8" fill="none" stroke="#7a9a2e" stroke-width="3" stroke-dasharray="1 13" stroke-linecap="round"/>
+                <ellipse cx="200" cy="284" rx="160" ry="10" fill="#eed9a0"/>
+                <!-- groom left feeding -->
+                <g class="bob2">
+                  <path d="M66 172 C58 206 54 238 54 268 L132 268 C130 234 126 202 116 172 C100 162 82 162 66 172Z" fill="#f5e6c4" stroke="#d9be7f" stroke-width="2.4"/>
+                  <path d="M64 170 C80 182 104 182 118 168 L122 186 C102 198 82 198 62 188Z" fill="#c1272d"/>
+                  <g class="headTilt2">
+                    <circle cx="92" cy="108" r="34" fill="#c98d5f"/>
+                    <path d="M60 124 C62 144 72 156 92 156 C112 156 122 144 124 124 C117 140 106 147 92 147 C78 147 67 140 60 124Z" fill="#33231d"/>
+                    <circle cx="65" cy="82" r="11" fill="#241a1c"/><circle cx="79" cy="73" r="12" fill="#241a1c"/><circle cx="93" cy="71" r="12" fill="#241a1c"/><circle cx="107" cy="74" r="11" fill="#241a1c"/><circle cx="116" cy="84" r="10" fill="#241a1c"/><circle cx="73" cy="90" r="9" fill="#241a1c"/><circle cx="111" cy="90" r="9" fill="#241a1c"/>
+                    <g fill="none" stroke="#3d0d10" stroke-width="2.7"><circle cx="81" cy="110" r="10"/><circle cx="104" cy="110" r="10"/><path d="M91 107 Q92 105 94 107 M71 106 L61 102 M114 106 L124 102"/></g>
+                    <g class="blink"><circle cx="81" cy="110" r="2.6" fill="#2b1512"/><circle cx="104" cy="110" r="2.6" fill="#2b1512"/></g>
+                    <path d="M80 132 Q92 140 104 132" stroke="#5d3423" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+                    <circle cx="66" cy="126" r="4.8" fill="#e8907c" opacity=".55"/><circle cx="118" cy="126" r="4.8" fill="#e8907c" opacity=".55"/>
+                  </g>
+                  <!-- feeding arm with laddu -->
+                  <g class="armFeed">
+                    <path d="M112 186 C138 178 158 168 172 156" stroke="#f5e6c4" stroke-width="15" fill="none" stroke-linecap="round"/>
+                    <circle cx="176" cy="153" r="8" fill="#c98d5f"/>
+                    <circle cx="186" cy="146" r="8.6" fill="#e8a13a"/><circle cx="183" cy="143" r="2.2" fill="#fff3cf"/>
+                  </g>
+                </g>
+                <!-- bride right -->
+                <g class="bob">
+                  <path d="M262 176 C250 208 244 240 242 268 L322 268 C320 234 314 202 304 176 C290 167 276 167 262 176Z" fill="#a81e26"/>
+                  <path d="M262 176 C250 208 244 240 242 268 L322 268 C320 234 314 202 304 176 C290 167 276 167 262 176Z" fill="none" stroke="#c9a227" stroke-width="3"/>
+                  <path d="M246 248 L318 248" stroke="#c9a227" stroke-width="5"/>
+                  <path d="M254 128 C250 162 252 200 256 238 L266 240 C262 198 262 162 264 134Z" fill="#241a1c"/>
+                  <g class="headTilt">
+                    <circle cx="284" cy="112" r="33" fill="#d99e6b"/>
+                    <path d="M251 108 C251 80 264 62 284 62 C304 62 317 80 317 108 C311 86 300 76 284 76 C268 76 257 86 251 108Z" fill="#241a1c"/>
+                    <path d="M310 88 C318 118 317 154 312 190 L304 188 C308 154 308 120 306 92Z" fill="#241a1c"/>
+                    <circle cx="270" cy="68" r="4.6" fill="#fffdf4"/><circle cx="283" cy="64" r="4.2" fill="#fffdf4"/><circle cx="295" cy="68" r="4" fill="#fffdf4"/>
+                    <g class="blink"><circle cx="273" cy="112" r="2.9" fill="#2b1512"/><circle cx="295" cy="112" r="2.9" fill="#2b1512"/></g>
+                    <path d="M274 128 Q284 138 294 128 Q284 133 274 128Z" fill="#7c2d26"/>
+                    <circle cx="259" cy="124" r="5" fill="#e8907c" opacity=".65"/><circle cx="309" cy="124" r="5" fill="#e8907c" opacity=".65"/>
+                    <circle cx="251" cy="116" r="2.9" fill="#c9a227"/><circle cx="317" cy="116" r="2.9" fill="#c9a227"/>
+                  </g>
+                  <!-- raised hand showing mehndi palm -->
+                  <g class="armShow">
+                    <path d="M262 190 C240 176 226 160 218 140" stroke="#a81e26" stroke-width="14" fill="none" stroke-linecap="round"/>
+                    <g transform="rotate(-14 214 118)">
+                      <path d="M200 138 C196 112 198 92 206 84 C210 92 211 100 211 108 L213 82 C218 80 221 84 221 92 L222 108 L226 84 C231 83 234 88 233 96 L232 112 L238 92 C243 92 245 98 242 106 L236 124 C240 138 232 150 220 150 C208 150 202 146 200 138Z" fill="#d99e6b"/>
+                      <circle cx="219" cy="126" r="9" fill="none" stroke="#8e3b1f" stroke-width="2.6"/>
+                      <circle cx="219" cy="126" r="3.4" fill="#8e3b1f"/>
+                      <path d="M206 140 q6-5 12 0 M214 106 q3 4 0 8 M226 108 q3 4 0 8" stroke="#8e3b1f" stroke-width="2" fill="none" stroke-linecap="round"/>
+                      <circle cx="207" cy="118" r="2" fill="#8e3b1f"/><circle cx="231" cy="118" r="2" fill="#8e3b1f"/>
+                    </g>
+                  </g>
+                </g>
+                <path class="heartFloat d1" d="M196 66 c-3-5.4-12-3-12 3 0 4.6 6 7.6 12 12.8 6-5.2 12-8.2 12-12.8 0-6-9-8.4-12-3z" fill="#c1272d"/>
+              </svg>
+            </div>
             <div class="dot" aria-hidden="true"></div>
             <div class="ev-card">
               <h3>মেহেদি</h3>
@@ -468,6 +909,7 @@
             </div>
           </article>
 
+          <!-- AKD: groom signing the register, bride peeking from behind a curtain -->
           <article class="event left reveal">
             <div class="ev-card">
               <h3>আকদ</h3>
@@ -476,11 +918,123 @@
               <p>আকদ ও নৈশভোজ। এই আসরেই গাঁটছড়া বাঁধা হবে — সুতোটা এখানেই পাকা হবে।</p>
             </div>
             <div class="dot" aria-hidden="true"></div>
-            <div class="ev-img"><div class="ev-plain">আকদের আসরে<br />দুই পরিবার এক হবে</div></div>
+            <div class="ev-img">
+              <svg class="scn" viewBox="0 0 400 300" role="img" aria-label="বর রেজিস্টারে সই করছে, কনে পর্দার আড়াল থেকে উঁকি দিচ্ছে">
+                <rect width="400" height="300" fill="#fdf3d0"/>
+                <ellipse cx="170" cy="284" rx="150" ry="10" fill="#eed9a0"/>
+                <!-- groom seated at table, signing -->
+                <g class="bob2">
+                  <path d="M70 160 C62 194 58 226 58 254 L138 254 C136 222 132 190 122 160 C106 150 86 150 70 160Z" fill="#f5e6c4" stroke="#d9be7f" stroke-width="2.4"/>
+                  <path d="M68 158 C84 170 106 170 120 156 L124 174 C104 186 84 186 66 176Z" fill="#c1272d"/>
+                  <g class="headTilt2">
+                    <circle cx="96" cy="98" r="34" fill="#c98d5f"/>
+                    <path d="M64 114 C66 134 76 146 96 146 C116 146 126 134 128 114 C121 130 110 137 96 137 C82 137 71 130 64 114Z" fill="#33231d"/>
+                    <circle cx="69" cy="72" r="11" fill="#241a1c"/><circle cx="83" cy="63" r="12" fill="#241a1c"/><circle cx="97" cy="61" r="12" fill="#241a1c"/><circle cx="111" cy="64" r="11" fill="#241a1c"/><circle cx="120" cy="74" r="10" fill="#241a1c"/><circle cx="77" cy="80" r="9" fill="#241a1c"/><circle cx="115" cy="80" r="9" fill="#241a1c"/>
+                    <g fill="none" stroke="#3d0d10" stroke-width="2.7"><circle cx="85" cy="100" r="10"/><circle cx="108" cy="100" r="10"/><path d="M95 97 Q96 95 98 97 M75 96 L65 92 M118 96 L128 92"/></g>
+                    <g class="blink"><circle cx="85" cy="100" r="2.6" fill="#2b1512"/><circle cx="108" cy="100" r="2.6" fill="#2b1512"/></g>
+                    <path d="M86 122 Q96 118 106 122" stroke="#5d3423" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+                  </g>
+                  <!-- writing arm -->
+                  <g class="armWrite">
+                    <path d="M118 176 C138 190 152 204 160 218" stroke="#f5e6c4" stroke-width="14" fill="none" stroke-linecap="round"/>
+                    <circle cx="163" cy="221" r="7.4" fill="#c98d5f"/>
+                    <path d="M166 214 L184 232 L178 238 L161 224Z" fill="#5e1a1e"/>
+                    <path d="M184 232 l6 2-4 4Z" fill="#c9a227"/>
+                  </g>
+                </g>
+                <!-- table + register -->
+                <path d="M96 236 L238 236 L230 252 L104 252Z" fill="#8a5a3a"/>
+                <path d="M112 252 L112 282 M216 252 L216 282" stroke="#8a5a3a" stroke-width="7"/>
+                <g transform="rotate(-3 168 230)">
+                  <rect x="126" y="216" width="86" height="26" rx="3" fill="#fffdf4" stroke="#c9a227" stroke-width="2"/>
+                  <path d="M169 216 L169 242" stroke="#e3d3a0" stroke-width="2"/>
+                  <path d="M134 226 h26 M134 233 h26 M178 226 h26" stroke="#b9a05e" stroke-width="2"/>
+                  <path d="M178 234 q6-4 10 0 q5 4 10-1" stroke="#5e1a1e" stroke-width="2" fill="none" stroke-linecap="round"/>
+                </g>
+                <!-- curtain on the right -->
+                <g class="curtainSway">
+                  <path d="M318 0 C306 70 312 150 300 226 C296 254 300 282 306 300 L400 300 L400 0Z" fill="#8e2f33"/>
+                  <path d="M336 0 C328 80 332 190 326 300 M362 0 C356 90 358 200 354 300" stroke="#7c1d22" stroke-width="7" fill="none" opacity=".6"/>
+                  <path d="M318 0 C306 70 312 150 300 226" fill="none" stroke="#c9a227" stroke-width="4"/>
+                </g>
+                <!-- bride peeking from behind curtain -->
+                <g class="peekMove">
+                  <circle cx="308" cy="128" r="27" fill="#d99e6b"/>
+                  <path d="M281 124 C281 102 292 88 308 88 C324 88 335 102 335 124 C330 106 321 98 308 98 C295 98 286 106 281 124Z" fill="#241a1c"/>
+                  <path d="M332 104 C338 128 337 152 332 174 L325 172 C329 148 329 126 327 106Z" fill="#241a1c"/>
+                  <circle cx="297" cy="92" r="3.8" fill="#fffdf4"/><circle cx="308" cy="89" r="3.5" fill="#fffdf4"/><circle cx="318" cy="92" r="3.3" fill="#fffdf4"/>
+                  <g class="blink"><circle cx="299" cy="126" r="2.6" fill="#2b1512"/><circle cx="318" cy="126" r="2.6" fill="#2b1512"/></g>
+                  <path d="M300 142 Q308 148 316 142" stroke="#7c2d26" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                  <circle cx="289" cy="137" r="4.4" fill="#e8907c" opacity=".65"/>
+                  <circle cx="281" cy="130" r="2.5" fill="#c9a227"/>
+                  <!-- hand gripping curtain edge -->
+                  <circle cx="300" cy="168" r="7" fill="#d99e6b"/>
+                </g>
+                <path class="heartFloat" d="M252 70 c-3.4-6-13.6-3.4-13.6 3.4 0 5.1 6.8 8.5 13.6 14.4 6.8-5.9 13.6-9.3 13.6-14.4 0-6.8-10.2-9.4-13.6-3.4z" fill="#c1272d"/>
+              </svg>
+            </div>
           </article>
 
+          <!-- RECEPTION: groom carrying a stack of gift dalas, bride leading with a bouquet -->
           <article class="event right reveal">
-            <div class="ev-img"><div class="ev-plain">ছবি, ভোজ আর<br />অনেক অনেক আশীর্বাদ</div></div>
+            <div class="ev-img">
+              <svg class="scn" viewBox="0 0 400 300" role="img" aria-label="বর লাল-সোনালি ডালার স্তূপ বইছে, কনে ফুলের তোড়া হাতে পথ দেখাচ্ছে">
+                <rect width="400" height="300" fill="#fdf3d0"/>
+                <path d="M10 8 C 110 40, 290 40, 390 8" fill="none" stroke="#c9a227" stroke-width="3" stroke-dasharray="1 13" stroke-linecap="round"/>
+                <ellipse cx="200" cy="284" rx="165" ry="10" fill="#eed9a0"/>
+                <!-- bride leading (right) -->
+                <g class="bob">
+                  <path d="M300 168 C288 202 282 236 280 268 L352 268 C350 232 345 198 335 168 C324 160 311 160 300 168Z" fill="#a81e26"/>
+                  <path d="M300 168 C288 202 282 236 280 268 L352 268 C350 232 345 198 335 168 C324 160 311 160 300 168Z" fill="none" stroke="#c9a227" stroke-width="3"/>
+                  <path d="M284 248 L348 248" stroke="#c9a227" stroke-width="5"/>
+                  <path d="M292 124 C288 158 290 196 294 234 L304 236 C300 194 300 158 302 130Z" fill="#241a1c"/>
+                  <g class="headTilt">
+                    <circle cx="318" cy="106" r="32" fill="#d99e6b"/>
+                    <path d="M286 102 C286 76 298 58 318 58 C338 58 350 76 350 102 C344 81 334 71 318 71 C302 71 292 81 286 102Z" fill="#241a1c"/>
+                    <path d="M344 82 C352 110 351 144 346 178 L339 176 C343 144 343 112 341 86Z" fill="#241a1c"/>
+                    <circle cx="305" cy="62" r="4.4" fill="#fffdf4"/><circle cx="317" cy="58" r="4" fill="#fffdf4"/><circle cx="329" cy="62" r="3.8" fill="#fffdf4"/>
+                    <g class="blink"><circle cx="308" cy="106" r="2.8" fill="#2b1512"/><circle cx="329" cy="106" r="2.8" fill="#2b1512"/></g>
+                    <path d="M310 124 Q318 131 327 124" stroke="#7c2d26" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+                    <circle cx="295" cy="118" r="4.8" fill="#e8907c" opacity=".65"/><circle cx="342" cy="118" r="4.8" fill="#e8907c" opacity=".65"/>
+                    <circle cx="286" cy="110" r="2.8" fill="#c9a227"/><circle cx="350" cy="110" r="2.8" fill="#c9a227"/>
+                  </g>
+                  <!-- arm pointing the way, holding bouquet -->
+                  <g class="armPoint">
+                    <path d="M302 182 C282 172 268 160 260 146" stroke="#a81e26" stroke-width="14" fill="none" stroke-linecap="round"/>
+                    <circle cx="257" cy="142" r="7" fill="#d99e6b"/>
+                    <g>
+                      <path d="M244 148 L256 122 L268 148 C262 154 250 154 244 148Z" fill="#7a9a2e"/>
+                      <circle cx="248" cy="120" r="8" fill="#e77a84"/><circle cx="262" cy="114" r="8.6" fill="#c1272d"/><circle cx="270" cy="124" r="7.4" fill="#e8a13a"/><circle cx="256" cy="126" r="6.6" fill="#fffdf4"/>
+                    </g>
+                  </g>
+                </g>
+                <!-- groom carrying stacked dalas (left) -->
+                <g class="carrySway" style="transform-origin:130px 270px">
+                  <path d="M96 268 L104 214 M156 268 L148 214" stroke="#f3ead2" stroke-width="14" stroke-linecap="round"/>
+                  <path d="M84 272 h26 M142 272 h26" stroke="#5e1a1e" stroke-width="7" stroke-linecap="round"/>
+                  <path d="M92 158 C86 190 84 214 84 232 L172 232 C172 212 169 186 162 158 C140 148 114 148 92 158Z" fill="#f5e6c4" stroke="#d9be7f" stroke-width="2.4"/>
+                  <!-- arms up supporting the stack -->
+                  <path d="M96 168 C84 152 78 138 78 124 M160 168 C172 152 178 138 178 124" stroke="#f5e6c4" stroke-width="14" fill="none" stroke-linecap="round"/>
+                  <!-- stack of red-gold dala boxes -->
+                  <g>
+                    <rect x="66" y="102" width="124" height="24" rx="5" fill="#a81e26"/><rect x="66" y="102" width="124" height="24" rx="5" fill="none" stroke="#c9a227" stroke-width="2.6"/><path d="M66 114 h124" stroke="#c9a227" stroke-width="2.4"/><circle cx="128" cy="114" r="5" fill="#c9a227"/>
+                    <rect x="76" y="78" width="104" height="24" rx="5" fill="#c1272d"/><rect x="76" y="78" width="104" height="24" rx="5" fill="none" stroke="#e8b13a" stroke-width="2.6"/><path d="M76 90 h104" stroke="#e8b13a" stroke-width="2.4"/><circle cx="128" cy="90" r="5" fill="#e8b13a"/>
+                    <rect x="88" y="54" width="80" height="24" rx="5" fill="#8e2f33"/><rect x="88" y="54" width="80" height="24" rx="5" fill="none" stroke="#c9a227" stroke-width="2.6"/><path d="M118 54 C118 40 138 40 138 54" fill="none" stroke="#c1272d" stroke-width="4"/>
+                    <path d="M128 30 c-3-5.4-12-3-12 3 0 4.6 6 7.6 12 12.8 6-5.2 12-8.2 12-12.8 0-6-9-8.4-12-3z" fill="#c1272d"/>
+                  </g>
+                  <!-- groom face peeking beside the stack -->
+                  <g class="headTilt2">
+                    <circle cx="196" cy="168" r="27" fill="#c98d5f"/>
+                    <path d="M171 180 C173 194 181 202 196 202 C211 202 219 194 221 180 C215 192 207 197 196 197 C185 197 177 192 171 180Z" fill="#33231d"/>
+                    <circle cx="175" cy="152" r="9" fill="#241a1c"/><circle cx="187" cy="144" r="10" fill="#241a1c"/><circle cx="199" cy="143" r="10" fill="#241a1c"/><circle cx="211" cy="147" r="9" fill="#241a1c"/><circle cx="182" cy="158" r="8" fill="#241a1c"/><circle cx="208" cy="158" r="8" fill="#241a1c"/>
+                    <g fill="none" stroke="#3d0d10" stroke-width="2.3"><circle cx="187" cy="170" r="8.4"/><circle cx="206" cy="170" r="8.4"/><path d="M195 168 Q196 166 198 168"/></g>
+                    <g class="blink"><circle cx="187" cy="170" r="2.2" fill="#2b1512"/><circle cx="206" cy="170" r="2.2" fill="#2b1512"/></g>
+                    <path d="M188 188 Q196 184 204 188" stroke="#5d3423" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                  </g>
+                </g>
+                <path class="heartFloat d2" d="M238 96 c-3-5.4-12-3-12 3 0 4.6 6 7.6 12 12.8 6-5.2 12-8.2 12-12.8 0-6-9-8.4-12-3z" fill="#c1272d"/>
+              </svg>
+            </div>
             <div class="dot" aria-hidden="true"></div>
             <div class="ev-card">
               <h3>রিসেপশন</h3>
@@ -490,6 +1044,7 @@
             </div>
           </article>
 
+          <!-- BOU BHAT: groom before a great biryani platter, bride serving, steam rising -->
           <article class="event left reveal">
             <div class="ev-card">
               <h3>বউভাত</h3>
@@ -498,7 +1053,66 @@
               <p>বরের বাড়িতে বউভাতের ভোজ — দেখা হবে সবার সঙ্গে!</p>
             </div>
             <div class="dot" aria-hidden="true"></div>
-            <div class="ev-img"><div class="ev-plain">বউভাতের ভোজে<br />সবার সঙ্গে দেখা</div></div>
+            <div class="ev-img">
+              <svg class="scn" viewBox="0 0 400 300" role="img" aria-label="বিরিয়ানির বড় থালা থেকে ধোঁয়া উঠছে, কনে পরিবেশন করছে">
+                <rect width="400" height="300" fill="#fdf3d0"/>
+                <ellipse cx="200" cy="284" rx="165" ry="10" fill="#eed9a0"/>
+                <!-- bride serving (left) -->
+                <g class="bob">
+                  <path d="M62 164 C52 198 47 232 46 262 L118 262 C116 230 111 196 101 164 C88 156 75 156 62 164Z" fill="#a81e26"/>
+                  <path d="M62 164 C52 198 47 232 46 262 L118 262 C116 230 111 196 101 164 C88 156 75 156 62 164Z" fill="none" stroke="#c9a227" stroke-width="3"/>
+                  <path d="M50 242 L114 242" stroke="#c9a227" stroke-width="5"/>
+                  <path d="M56 118 C52 150 54 188 58 224 L68 226 C64 186 64 150 66 122Z" fill="#241a1c"/>
+                  <g class="headTilt">
+                    <circle cx="84" cy="102" r="31" fill="#d99e6b"/>
+                    <path d="M53 98 C53 72 65 55 84 55 C103 55 115 72 115 98 C109 78 99 68 84 68 C69 68 59 78 53 98Z" fill="#241a1c"/>
+                    <path d="M108 80 C116 108 115 140 110 174 L103 172 C107 142 107 112 105 84Z" fill="#241a1c"/>
+                    <circle cx="71" cy="60" r="4.3" fill="#fffdf4"/><circle cx="83" cy="56" r="3.9" fill="#fffdf4"/><circle cx="94" cy="60" r="3.7" fill="#fffdf4"/>
+                    <g class="blink"><circle cx="74" cy="102" r="2.7" fill="#2b1512"/><circle cx="94" cy="102" r="2.7" fill="#2b1512"/></g>
+                    <path d="M76 119 Q84 126 92 119" stroke="#7c2d26" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                    <circle cx="61" cy="113" r="4.6" fill="#e8907c" opacity=".65"/><circle cx="107" cy="113" r="4.6" fill="#e8907c" opacity=".65"/>
+                    <circle cx="53" cy="105" r="2.7" fill="#c9a227"/><circle cx="115" cy="105" r="2.7" fill="#c9a227"/>
+                  </g>
+                  <!-- serving arm with spoon -->
+                  <g class="armServe">
+                    <path d="M98 176 C122 186 142 200 154 214" stroke="#a81e26" stroke-width="14" fill="none" stroke-linecap="round"/>
+                    <circle cx="157" cy="217" r="7" fill="#d99e6b"/>
+                    <path d="M160 210 L182 226" stroke="#8a5a3a" stroke-width="4.4" stroke-linecap="round"/>
+                    <ellipse cx="188" cy="230" rx="9" ry="5.4" fill="#c9a227"/>
+                  </g>
+                </g>
+                <!-- big biryani platter (centre) -->
+                <g>
+                  <path class="steamP" d="M168 196 C162 182 174 174 168 160" fill="none" stroke="#b9a05e" stroke-width="4" stroke-linecap="round"/>
+                  <path class="steamP d1" d="M204 192 C198 176 210 168 204 152" fill="none" stroke="#b9a05e" stroke-width="4" stroke-linecap="round"/>
+                  <path class="steamP d2" d="M240 196 C234 182 246 174 240 160" fill="none" stroke="#b9a05e" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M118 238 C150 224 258 224 290 238 L278 262 C240 272 168 272 130 262Z" fill="#b8860b"/>
+                  <path d="M118 238 C150 224 258 224 290 238" fill="none" stroke="#8a5f06" stroke-width="3"/>
+                  <ellipse cx="204" cy="234" rx="84" ry="15" fill="#f7d774"/>
+                  <g fill="#e8a13a"><ellipse cx="168" cy="230" rx="13" ry="5"/><ellipse cx="206" cy="238" rx="14" ry="5"/><ellipse cx="242" cy="229" rx="12" ry="5"/></g>
+                  <g fill="#c1272d"><circle cx="186" cy="226" r="4"/><circle cx="224" cy="233" r="4"/><circle cx="252" cy="236" r="3.4"/></g>
+                  <g fill="#7a9a2e"><ellipse cx="196" cy="231" rx="6" ry="2.6"/><ellipse cx="232" cy="226" rx="6" ry="2.6"/></g>
+                  <ellipse cx="204" cy="222" rx="10" ry="6" fill="#fff3cf"/>
+                  <path d="M150 262 h108 l6 12 H144Z" fill="#8a5f06"/>
+                </g>
+                <!-- groom seated right, eager, plate in hand -->
+                <g class="bob2">
+                  <path d="M300 168 C292 200 288 230 288 258 L362 258 C360 228 356 196 346 168 C332 159 314 159 300 168Z" fill="#f5e6c4" stroke="#d9be7f" stroke-width="2.4"/>
+                  <path d="M298 166 C314 178 336 178 348 164 L352 182 C332 194 312 194 296 184Z" fill="#c1272d"/>
+                  <path d="M296 182 C282 196 272 210 268 224" stroke="#f5e6c4" stroke-width="14" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="262" cy="232" rx="17" ry="6" fill="#fffdf4" stroke="#c9a227" stroke-width="2"/>
+                  <g class="headTilt2">
+                    <circle cx="324" cy="104" r="33" fill="#c98d5f"/>
+                    <path d="M292 119 C294 139 304 151 324 151 C344 151 354 139 356 119 C349 135 338 142 324 142 C310 142 299 135 292 119Z" fill="#33231d"/>
+                    <circle cx="297" cy="79" r="11" fill="#241a1c"/><circle cx="311" cy="70" r="12" fill="#241a1c"/><circle cx="325" cy="68" r="12" fill="#241a1c"/><circle cx="339" cy="71" r="11" fill="#241a1c"/><circle cx="348" cy="81" r="10" fill="#241a1c"/><circle cx="305" cy="87" r="9" fill="#241a1c"/><circle cx="343" cy="87" r="9" fill="#241a1c"/>
+                    <g fill="none" stroke="#3d0d10" stroke-width="2.7"><circle cx="313" cy="106" r="10"/><circle cx="336" cy="106" r="10"/><path d="M323 103 Q324 101 326 103 M303 102 L293 98 M346 102 L356 98"/></g>
+                    <g class="blink"><circle cx="313" cy="106" r="2.6" fill="#2b1512"/><circle cx="336" cy="106" r="2.6" fill="#2b1512"/></g>
+                    <ellipse cx="324" cy="128" rx="6.4" ry="4.6" fill="#5d3423"/>
+                    <circle cx="298" cy="121" r="4.8" fill="#e8907c" opacity=".55"/><circle cx="350" cy="121" r="4.8" fill="#e8907c" opacity=".55"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
           </article>
         </div>
       </section>
@@ -508,6 +1122,75 @@
         <div class="sec-head reveal">
           <div class="over">আপনাদের গল্প</div>
           <h2>সুতোটা যেভাবে জড়াল</h2>
+        </div>
+        <!-- STORY SCENE: tea-stall bench, steaming tea -->
+        <div class="story-scene reveal">
+          <svg class="scn" viewBox="0 0 680 330" role="img" aria-label="চায়ের দোকানের বেঞ্চে বসে দুজনে চা খাচ্ছে">
+            <rect width="680" height="330" fill="#fdf3d0"/>
+            <!-- stall canopy -->
+            <path d="M70 22 L610 22 L586 62 L94 62Z" fill="#a81e26"/>
+            <path d="M70 22 L610 22 L586 62 L94 62Z" fill="none" stroke="#c9a227" stroke-width="3"/>
+            <path d="M130 22 L124 62 M230 22 L228 62 M340 22 L340 62 M450 22 L452 62 M550 22 L556 62" stroke="#c9a227" stroke-width="3" opacity=".6"/>
+            <g class="swingLamp" style="transform-origin:340px 62px"><line x1="340" y1="62" x2="340" y2="88" stroke="#8a5a54" stroke-width="2.4"/><circle class="flame" cx="340" cy="96" r="6" fill="#ffb43a"/></g>
+            <ellipse cx="340" cy="306" rx="260" ry="13" fill="#eed9a0"/>
+            <!-- bench -->
+            <path d="M170 236 h340" stroke="#8a5a3a" stroke-width="13" stroke-linecap="round"/>
+            <path d="M196 242 L188 292 M484 242 L492 292" stroke="#8a5a3a" stroke-width="10" stroke-linecap="round"/>
+            <!-- bride on bench (left) -->
+            <g class="bob">
+              <path d="M238 168 C226 196 220 218 218 240 L282 240 C280 214 275 190 266 168 C257 161 247 161 238 168Z" fill="#a81e26"/>
+              <path d="M238 168 C226 196 220 218 218 240 L282 240 C280 214 275 190 266 168 C257 161 247 161 238 168Z" fill="none" stroke="#c9a227" stroke-width="3"/>
+              <path d="M266 178 C280 188 288 200 290 212" stroke="#a81e26" stroke-width="12" fill="none" stroke-linecap="round"/>
+              <circle cx="291" cy="216" r="6" fill="#d99e6b"/>
+              <path d="M214 116 C210 150 212 190 216 228 L226 230 C222 188 222 150 224 120Z" fill="#241a1c"/>
+              <g class="headTilt">
+                <circle cx="254" cy="106" r="31" fill="#d99e6b"/>
+                <path d="M223 102 C223 76 235 59 254 59 C273 59 285 76 285 102 C279 80 269 70 254 70 C239 70 229 80 223 102Z" fill="#241a1c"/>
+                <path d="M279 82 C286 108 285 138 281 168 L274 166 C278 138 278 110 276 86Z" fill="#241a1c"/>
+                <circle cx="241" cy="63" r="4.3" fill="#fffdf4"/><circle cx="253" cy="59" r="3.9" fill="#fffdf4"/><circle cx="264" cy="63" r="3.7" fill="#fffdf4"/>
+                <g class="blink"><circle cx="244" cy="106" r="2.7" fill="#2b1512"/><circle cx="264" cy="106" r="2.7" fill="#2b1512"/></g>
+                <path d="M246 122 Q254 129 262 122" stroke="#7c2d26" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                <circle cx="231" cy="117" r="4.7" fill="#e8907c" opacity=".65"/><circle cx="277" cy="117" r="4.7" fill="#e8907c" opacity=".65"/>
+                <circle cx="223" cy="109" r="2.7" fill="#c9a227"/><circle cx="285" cy="109" r="2.7" fill="#c9a227"/>
+              </g>
+              <!-- tea glass in her hand -->
+              <path class="steamP d1" d="M296 196 C292 186 298 180 295 170" fill="none" stroke="#b9a05e" stroke-width="3" stroke-linecap="round"/>
+              <path d="M290 214 h14 l-2 14 h-10Z" fill="#ffe9a8" stroke="#c9a227" stroke-width="1.8"/>
+              <path d="M291 220 h12" stroke="#b5651d" stroke-width="4"/>
+            </g>
+            <!-- kettle between them -->
+            <g>
+              <path class="steamP" d="M338 168 C333 154 342 146 337 132" fill="none" stroke="#b9a05e" stroke-width="3.6" stroke-linecap="round"/>
+              <path class="steamP d2" d="M356 170 C352 158 359 150 355 138" fill="none" stroke="#b9a05e" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M318 196 C318 178 330 168 346 168 C362 168 374 178 374 196 C374 210 362 218 346 218 C330 218 318 210 318 196Z" fill="#9aa3a8"/>
+              <path d="M318 190 C306 186 300 178 302 170 L314 176 C312 182 314 186 318 190Z" fill="#7d868c"/>
+              <path d="M374 188 C386 182 390 174 388 166" fill="none" stroke="#7d868c" stroke-width="6" stroke-linecap="round"/>
+              <path d="M330 168 C332 156 360 156 362 168" fill="none" stroke="#7d868c" stroke-width="5"/>
+              <circle cx="346" cy="152" r="5" fill="#5e1a1e"/>
+            </g>
+            <!-- groom on bench (right) -->
+            <g class="bob2">
+              <path d="M404 168 C396 196 392 218 392 240 L462 240 C460 214 455 190 446 168 C432 160 418 160 404 168Z" fill="#f5e6c4" stroke="#d9be7f" stroke-width="2.4"/>
+              <path d="M402 166 C418 178 438 178 448 164 L452 182 C434 194 416 194 400 184Z" fill="#c1272d"/>
+              <path d="M406 180 C394 190 388 202 387 214" stroke="#f5e6c4" stroke-width="13" fill="none" stroke-linecap="round"/>
+              <path class="steamP d3" d="M392 196 C388 186 394 180 391 170" fill="none" stroke="#b9a05e" stroke-width="3" stroke-linecap="round"/>
+              <path d="M384 214 h14 l-2 14 h-10Z" fill="#ffe9a8" stroke="#c9a227" stroke-width="1.8"/>
+              <path d="M385 220 h12" stroke="#b5651d" stroke-width="4"/>
+              <g class="headTilt2">
+                <circle cx="426" cy="104" r="32" fill="#c98d5f"/>
+                <path d="M396 118 C398 137 407 149 426 149 C445 149 454 137 456 118 C449 134 439 141 426 141 C413 141 403 134 396 118Z" fill="#33231d"/>
+                <circle cx="400" cy="79" r="11" fill="#241a1c"/><circle cx="413" cy="70" r="12" fill="#241a1c"/><circle cx="427" cy="68" r="12" fill="#241a1c"/><circle cx="441" cy="71" r="11" fill="#241a1c"/><circle cx="450" cy="81" r="10" fill="#241a1c"/><circle cx="407" cy="86" r="9" fill="#241a1c"/><circle cx="445" cy="86" r="9" fill="#241a1c"/>
+                <g fill="none" stroke="#3d0d10" stroke-width="2.7"><circle cx="415" cy="106" r="10"/><circle cx="438" cy="106" r="10"/><path d="M425 103 Q426 101 428 103 M405 102 L395 98 M448 102 L458 98"/></g>
+                <g class="blink"><circle cx="415" cy="106" r="2.6" fill="#2b1512"/><circle cx="438" cy="106" r="2.6" fill="#2b1512"/></g>
+                <path d="M416 126 Q426 133 436 126" stroke="#5d3423" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+                <circle cx="402" cy="120" r="4.8" fill="#e8907c" opacity=".55"/><circle cx="450" cy="120" r="4.8" fill="#e8907c" opacity=".55"/>
+              </g>
+            </g>
+            <path class="heartFloat" d="M340 116 c-3.4-6-13.6-3.4-13.6 3.4 0 5.1 6.8 8.5 13.6 14.4 6.8-5.9 13.6-9.3 13.6-14.4 0-6.8-10.2-9.4-13.6-3.4z" fill="#c1272d"/>
+            <!-- hanging cups -->
+            <path d="M120 62 v14 M118 76 h10 l-2 10 h-6Z" fill="#fffdf4" stroke="#c9a227" stroke-width="1.6"/>
+            <path d="M540 62 v14 M538 76 h10 l-2 10 h-6Z" fill="#fffdf4" stroke="#c9a227" stroke-width="1.6"/>
+          </svg>
         </div>
         <div class="story reveal">
           <p class="drop">এই জায়গায় বর ও কনের নিজের গল্প থাকবে — প্রথম দেখা থেকে শুরু করে আজ পর্যন্ত পথচলার কথা।</p>
@@ -550,6 +1233,66 @@
           <h2>আপনি কি আসছেন?</h2>
           <p>উত্তরটা জানালে আয়োজনটা আমাদের জন্য সহজ হয়। সঙ্গে একটা শুভকামনাও লিখে যেতে পারেন — সবগুলো আমরা একসাথে পড়ব।</p>
         </div>
+        <!-- RSVP SCENE: bride posting a letter, groom peeking over her shoulder -->
+        <div class="rsvp-scene reveal">
+          <svg class="scn" viewBox="0 0 460 300" role="img" aria-label="কনে লাল পোস্টবাক্সে চিঠি ফেলছে, বর কাঁধের উপর দিয়ে উঁকি দিচ্ছে">
+            <rect x="6" y="6" width="448" height="288" rx="18" fill="#fdf3d0"/>
+            <ellipse cx="230" cy="278" rx="185" ry="11" fill="#eed9a0"/>
+            <!-- groom peeking behind bride -->
+            <g class="peekMove">
+              <path d="M96 178 C90 210 88 240 88 268 L150 268 C149 236 146 206 138 178 C124 169 110 169 96 178Z" fill="#f5e6c4" stroke="#d9be7f" stroke-width="2.4"/>
+              <path d="M94 176 C108 187 128 187 140 174 L144 190 C126 201 108 201 92 192Z" fill="#c1272d"/>
+              <g class="headTilt2">
+                <circle cx="118" cy="118" r="31" fill="#c98d5f"/>
+                <path d="M89 132 C91 150 100 161 118 161 C136 161 145 150 147 132 C141 146 131 152 118 152 C105 152 95 146 89 132Z" fill="#33231d"/>
+                <circle cx="93" cy="94" r="10" fill="#241a1c"/><circle cx="106" cy="86" r="11" fill="#241a1c"/><circle cx="119" cy="85" r="11" fill="#241a1c"/><circle cx="132" cy="88" r="10" fill="#241a1c"/><circle cx="140" cy="97" r="9" fill="#241a1c"/><circle cx="100" cy="101" r="8" fill="#241a1c"/><circle cx="135" cy="101" r="8" fill="#241a1c"/>
+                <g fill="none" stroke="#3d0d10" stroke-width="2.5"><circle cx="108" cy="120" r="9.4"/><circle cx="129" cy="120" r="9.4"/><path d="M117 117 Q118 115 120 117 M99 116 L90 113 M138 116 L147 113"/></g>
+                <g class="blink"><circle cx="108" cy="120" r="2.3" fill="#2b1512"/><circle cx="129" cy="120" r="2.3" fill="#2b1512"/></g>
+                <path d="M108 140 Q118 147 128 140" stroke="#5d3423" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              </g>
+            </g>
+            <!-- bride posting the letter -->
+            <g class="bob">
+              <path d="M196 172 C185 206 180 238 179 268 L253 268 C251 234 246 200 236 172 C222 163 209 163 196 172Z" fill="#a81e26"/>
+              <path d="M196 172 C185 206 180 238 179 268 L253 268 C251 234 246 200 236 172 C222 163 209 163 196 172Z" fill="none" stroke="#c9a227" stroke-width="3"/>
+              <path d="M183 248 L249 248" stroke="#c9a227" stroke-width="5"/>
+              <path d="M188 122 C184 156 186 196 190 234 L200 236 C196 194 196 156 198 126Z" fill="#241a1c"/>
+              <g class="headTilt">
+                <circle cx="217" cy="110" r="32" fill="#d99e6b"/>
+                <path d="M185 106 C185 79 197 61 217 61 C237 61 249 79 249 106 C243 84 232 74 217 74 C202 74 191 84 185 106Z" fill="#241a1c"/>
+                <path d="M242 86 C250 114 249 146 244 178 L237 176 C241 146 241 116 239 90Z" fill="#241a1c"/>
+                <circle cx="204" cy="65" r="4.4" fill="#fffdf4"/><circle cx="216" cy="61" r="4" fill="#fffdf4"/><circle cx="228" cy="65" r="3.8" fill="#fffdf4"/>
+                <g class="blink"><circle cx="207" cy="110" r="2.8" fill="#2b1512"/><circle cx="228" cy="110" r="2.8" fill="#2b1512"/></g>
+                <path d="M209 127 Q217 134 226 127" stroke="#7c2d26" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+                <circle cx="194" cy="121" r="4.9" fill="#e8907c" opacity=".65"/><circle cx="240" cy="121" r="4.9" fill="#e8907c" opacity=".65"/>
+                <circle cx="185" cy="113" r="2.8" fill="#c9a227"/><circle cx="249" cy="113" r="2.8" fill="#c9a227"/>
+              </g>
+              <!-- arm reaching to the postbox slot -->
+              <path d="M234 184 C258 172 278 160 292 148" stroke="#a81e26" stroke-width="14" fill="none" stroke-linecap="round"/>
+              <!-- the letter, sliding into the slot -->
+              <g class="letterIn">
+                <g transform="translate(292 138)">
+                  <rect x="-4" y="-13" width="34" height="24" rx="2.4" fill="#fffdf4" stroke="#c9a227" stroke-width="1.8"/>
+                  <path d="M-4 -13 L13 2 L30 -13" fill="none" stroke="#c1272d" stroke-width="1.8"/>
+                  <path d="M8 4 c-1.6-2.8-6.6-1.6-6.6 1.6 0 2.4 3.2 4 6.6 6.8 3.4-2.8 6.6-4.4 6.6-6.8 0-3.2-5-4.4-6.6-1.6z" fill="#c1272d" transform="translate(5 -1) scale(.8)"/>
+                </g>
+              </g>
+              <circle cx="296" cy="146" r="6.6" fill="#d99e6b"/>
+            </g>
+            <!-- red postbox -->
+            <g>
+              <path d="M318 268 L318 150 C318 122 336 104 362 104 C388 104 406 122 406 150 L406 268Z" fill="#c1272d"/>
+              <path d="M318 150 C318 122 336 104 362 104 C388 104 406 122 406 150" fill="none" stroke="#9c1f24" stroke-width="4"/>
+              <rect x="330" y="140" width="64" height="11" rx="5.5" fill="#3d0d10"/>
+              <rect x="330" y="140" width="64" height="11" rx="5.5" fill="none" stroke="#e8b13a" stroke-width="1.8"/>
+              <rect x="338" y="168" width="48" height="40" rx="4" fill="#a81e26" stroke="#e8b13a" stroke-width="2"/>
+              <path d="M362 178 c-3.4-6-13.6-3.4-13.6 3.4 0 5.1 6.8 8.5 13.6 14.4 6.8-5.9 13.6-9.3 13.6-14.4 0-6.8-10.2-9.4-13.6-3.4z" fill="#ffe9b0"/>
+              <path d="M310 268 h104 l4 10 H306Z" fill="#7c1d22"/>
+              <path d="M336 118 q26-10 52 0" stroke="#ffe9b0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+            </g>
+            <path class="heartFloat d1" d="M160 60 c-3-5.4-12-3-12 3 0 4.6 6 7.6 12 12.8 6-5.2 12-8.2 12-12.8 0-6-9-8.4-12-3z" fill="#c1272d"/>
+          </svg>
+        </div>
         <div class="rsvp-grid">
           <form class="rsvp reveal" id="rsvpForm">
             <label for="fName">আপনার নাম</label>
@@ -580,6 +1323,72 @@
           </div>
         </div>
       </section>
+
+      <!-- FINALE SCENE: groom cycling away with the bride, scarf flying, wheels spinning -->
+      <div class="ride-scene reveal">
+        <svg class="scn" viewBox="0 0 860 300" role="img" aria-label="বর সাইকেল চালিয়ে যাচ্ছে, কনে পেছনে বসা, স্কার্ফ উড়ছে">
+          <rect width="860" height="300" fill="none"/>
+          <circle cx="770" cy="52" r="26" fill="#ffd968"/><g stroke="#ffd968" stroke-width="3" stroke-linecap="round"><path d="M770 12 v-8 M770 92 v8 M730 52 h-8 M810 52 h8 M742 24 l-6-6 M798 24 l6-6 M742 80 l-6 6 M798 80 l6 6"/></g>
+          <path d="M60 60 q14-12 28 0 q14-12 28 0 M640 96 q12-10 24 0 q12-10 24 0" stroke="#d9c48a" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M0 268 C 200 258, 420 276, 860 264 L860 300 L0 300Z" fill="#eed9a0"/>
+          <path d="M0 268 C 200 258, 420 276, 860 264" fill="none" stroke="#c9a227" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+          <g fill="#7a9a2e"><path d="M60 262 q4-14 10 0 M120 266 q4-12 9 0 M716 260 q4-14 10 0 M786 264 q4-12 9 0"/></g>
+          <g class="rideMove">
+            <!-- bicycle -->
+            <g stroke="#5e1a1e" stroke-width="5" fill="none" stroke-linecap="round">
+              <path d="M330 238 L392 176 L452 238 M392 176 L446 176 M452 238 L420 176 M330 238 L372 196"/>
+            </g>
+            <path d="M404 168 h34" stroke="#3d0d10" stroke-width="7" stroke-linecap="round"/>
+            <path d="M438 168 q16-4 20 8" stroke="#3d0d10" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <g class="wheelSpin"><circle cx="330" cy="238" r="34" fill="none" stroke="#3d0d10" stroke-width="4.4"/><path d="M330 204 v68 M296 238 h68 M306 214 l48 48 M354 214 l-48 48" stroke="#8a5a54" stroke-width="2.2"/></g>
+            <g class="wheelSpin"><circle cx="452" cy="238" r="34" fill="none" stroke="#3d0d10" stroke-width="4.4"/><path d="M452 204 v68 M418 238 h68 M428 214 l48 48 M476 214 l-48 48" stroke="#8a5a54" stroke-width="2.2"/></g>
+            <circle cx="392" cy="238" r="7" fill="#c9a227"/>
+            <!-- bride side-saddle on rear rack -->
+            <g class="bob">
+              <path d="M452 150 C466 176 472 200 474 226 L428 226 C430 198 436 172 444 150Z" fill="#a81e26"/>
+              <path d="M452 150 C466 176 472 200 474 226 L428 226 C430 198 436 172 444 150Z" fill="none" stroke="#c9a227" stroke-width="2.6"/>
+              <path d="M462 158 C476 168 484 180 486 192" stroke="#a81e26" stroke-width="11" fill="none" stroke-linecap="round"/>
+              <circle cx="487" cy="196" r="5.6" fill="#d99e6b"/>
+              <path d="M470 226 q14 10 10 24 M446 226 q-4 14 -12 20" stroke="#a81e26" stroke-width="9" fill="none" stroke-linecap="round"/>
+              <g class="headTilt">
+                <circle cx="452" cy="112" r="27" fill="#d99e6b"/>
+                <path d="M425 108 C425 86 435 71 452 71 C469 71 479 86 479 108 C474 90 466 82 452 82 C438 82 430 90 425 108Z" fill="#241a1c"/>
+                <path d="M474 92 C484 122 486 160 484 200 L474 198 C476 160 474 124 470 96Z" fill="#241a1c"/>
+                <circle cx="441" cy="76" r="3.9" fill="#fffdf4"/><circle cx="452" cy="73" r="3.6" fill="#fffdf4"/><circle cx="462" cy="76" r="3.4" fill="#fffdf4"/>
+                <g class="blink"><circle cx="443" cy="112" r="2.5" fill="#2b1512"/><circle cx="461" cy="112" r="2.5" fill="#2b1512"/></g>
+                <path d="M445 127 Q452 133 459 127" stroke="#7c2d26" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <circle cx="432" cy="121" r="4.3" fill="#e8907c" opacity=".65"/><circle cx="472" cy="121" r="4.3" fill="#e8907c" opacity=".65"/>
+              </g>
+            </g>
+            <!-- groom pedalling -->
+            <g class="bob2">
+              <path d="M368 128 C360 152 356 168 356 182 L404 182 C404 164 400 146 394 128 C385 121 376 121 368 128Z" fill="#f5e6c4" stroke="#d9be7f" stroke-width="2.2"/>
+              <path d="M366 126 C378 135 392 135 396 124 L400 138 C388 147 376 147 364 140Z" fill="#c1272d"/>
+              <g class="scarfTail"><path d="M366 132 C338 124 314 132 296 120 L292 142 C314 156 342 152 368 148Z" fill="#c1272d"/><path d="M302 126 l1 15 M316 130 l1 14" stroke="#e8b13a" stroke-width="2.6"/></g>
+              <path d="M398 140 C414 150 428 158 440 162" stroke="#f5e6c4" stroke-width="13" fill="none" stroke-linecap="round"/>
+              <circle cx="443" cy="163" r="6.4" fill="#c98d5f"/>
+              <path d="M362 142 C350 154 344 166 344 176" stroke="#f5e6c4" stroke-width="13" fill="none" stroke-linecap="round"/>
+              <circle cx="344" cy="179" r="6.2" fill="#c98d5f"/>
+              <!-- pedalling legs -->
+              <g class="pedalLeg"><path d="M372 182 L386 224 L398 240" stroke="#f3ead2" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M392 242 h20" stroke="#5e1a1e" stroke-width="7" stroke-linecap="round"/></g>
+              <g class="pedalLeg" style="animation-delay:-.45s"><path d="M392 182 L384 218 L376 234" stroke="#e9dcba" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M364 236 h20" stroke="#5e1a1e" stroke-width="7" stroke-linecap="round"/></g>
+              <g class="headTilt2">
+                <circle cx="382" cy="88" r="29" fill="#c98d5f"/>
+                <path d="M355 102 C357 119 366 129 382 129 C398 129 407 119 409 102 C403 116 394 122 382 122 C370 122 361 116 355 102Z" fill="#33231d"/>
+                <circle cx="359" cy="66" r="10" fill="#241a1c"/><circle cx="371" cy="58" r="11" fill="#241a1c"/><circle cx="384" cy="57" r="11" fill="#241a1c"/><circle cx="397" cy="59" r="10" fill="#241a1c"/><circle cx="405" cy="68" r="9" fill="#241a1c"/><circle cx="366" cy="74" r="8" fill="#241a1c"/><circle cx="399" cy="74" r="8" fill="#241a1c"/>
+                <g fill="none" stroke="#3d0d10" stroke-width="2.5"><circle cx="373" cy="90" r="9.2"/><circle cx="392" cy="90" r="9.2"/><path d="M382 87 Q382 85 384 87 M364 86 L355 83 M401 86 L410 83"/></g>
+                <g class="blink"><circle cx="373" cy="90" r="2.3" fill="#2b1512"/><circle cx="392" cy="90" r="2.3" fill="#2b1512"/></g>
+                <path d="M373 109 Q382 116 391 109" stroke="#5d3423" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <circle cx="359" cy="102" r="4.3" fill="#e8907c" opacity=".55"/><circle cx="405" cy="102" r="4.3" fill="#e8907c" opacity=".55"/>
+              </g>
+            </g>
+            <!-- speed lines + hearts -->
+            <path d="M238 150 h34 M222 182 h40 M244 214 h28" stroke="#d9c48a" stroke-width="4" stroke-linecap="round"/>
+            <path class="heartFloat" d="M520 120 c-3.4-6-13.6-3.4-13.6 3.4 0 5.1 6.8 8.5 13.6 14.4 6.8-5.9 13.6-9.3 13.6-14.4 0-6.8-10.2-9.4-13.6-3.4z" fill="#c1272d"/>
+            <path class="heartFloat d1" d="M262 84 c-2.6-4.6-10.4-2.6-10.4 2.6 0 3.9 5.2 6.5 10.4 11 5.2-4.5 10.4-7.1 10.4-11 0-5.2-7.8-7.2-10.4-2.6z" fill="#e77a84"/>
+          </g>
+        </svg>
+      </div>
 
       <footer>
         <div class="big">দেখা হবে!</div>
@@ -701,7 +1510,7 @@
           }
         }
 
-        /* ---------- Scroll engine: progress thread, event thread, heart draw, parallax ---------- */
+        /* ---------- Scroll engine: progress thread, event thread, heart draw ---------- */
         var threadFill = document.getElementById('threadFill');
         var threadZone = document.querySelector('.thread-zone');
         var progFill = document.querySelector('#threadProgress .fill');
@@ -715,7 +1524,6 @@
           heartLine.style.strokeDasharray = heartLen;
           heartLine.style.strokeDashoffset = heartLen;
         }
-        var pxImgs = Array.prototype.slice.call(document.querySelectorAll('.hero-img img, .ev-img img'));
         var scrollTicking = false;
         function onScroll(){
           scrollTicking = false;
@@ -735,16 +1543,6 @@
             heartLine.style.strokeDashoffset = String(heartLen * (1 - hp));
             heartFill.style.opacity = hp > 0.7 ? String(Math.min(0.95, (hp - 0.7) / 0.3 * 0.95)) : '0';
             if(hp > 0.95){ heartBtn.classList.add('beating'); }
-          }
-          if(!reduceMotion){
-            for(var pi=0; pi<pxImgs.length; pi++){
-              var img = pxImgs[pi];
-              var r = img.parentElement.getBoundingClientRect();
-              if(r.bottom < -60 || r.top > vh + 60){ continue; }
-              var off = (r.top + r.height/2 - vh/2) / vh;
-              var y = Math.max(-16, Math.min(16, off * -28));
-              img.style.transform = 'translateY(' + y.toFixed(1) + 'px) scale(1.14)';
-            }
           }
         }
         window.addEventListener('scroll', function(){
@@ -910,7 +1708,6 @@
         if(musicBtn){
           musicBtn.addEventListener('click', function(){
             if(!document.body.classList.contains('revealed')){
-              /* Envelope still closed: this tap opens it, and the music starts with the opening */
               document.getElementById('sealBtn').click();
               return;
             }
