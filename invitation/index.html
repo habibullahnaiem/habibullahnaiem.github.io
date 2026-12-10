@@ -118,6 +118,7 @@
       .hero .over{color:var(--gold); font-family:"Noto Serif Bengali",serif; letter-spacing:.05em}
       .hero h2{font-size:clamp(2.1rem,7vw,3.4rem); font-weight:800; margin:.4rem 0 .2rem}
       .hero .names{font-size:clamp(1.5rem,5.4vw,2.3rem); font-weight:700; color:var(--maroon-deep)}
+      .hero .names-en{font-size:.92rem; letter-spacing:.06em; color:#8a5a54; margin-top:.15rem}
       .hero .amp{color:var(--thread); padding:0 .25rem}
       .hero .date{margin-top:.4rem; font-size:1.08rem; color:#6d3a3d}
       .hero-img{
@@ -306,7 +307,7 @@
       @keyframes heartbeat{0%,100%{transform:scale(1)}10%{transform:scale(1.08)}22%{transform:scale(1)}34%{transform:scale(1.055)}50%{transform:scale(1)}}
       .big-heart.burst .beat{animation:burstBeat .85s ease}
       @keyframes burstBeat{0%{transform:scale(1)}25%{transform:scale(1.22)}45%{transform:scale(.96)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
-      .heart-names{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.05rem; padding-bottom:13%; pointer-events:none; color:#fff3cf; font-family:"Noto Serif Bengali",serif; font-weight:700; font-size:clamp(1.15rem,4.6vw,1.55rem); line-height:1.45; text-shadow:0 1px 8px rgba(61,13,16,.6)}
+      .heart-names{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.05rem; padding:0 .8rem 13%; pointer-events:none; color:#fff3cf; font-family:"Noto Serif Bengali",serif; font-weight:700; font-size:clamp(.98rem,3.9vw,1.3rem); line-height:1.45; text-shadow:0 1px 8px rgba(61,13,16,.6)}
       .heart-names .amp{color:#ffd9a0; font-size:.85em}
       .heart-hint{color:#8a5a54; margin-top:.5rem}
       .p-particle{position:absolute; left:50%; top:42%; display:block; pointer-events:none; animation:flyOut .95s ease-out forwards}
@@ -373,8 +374,8 @@
       <div class="envelope" id="envelope">
         <div class="env-body"></div>
         <div class="env-letter">
-          <div class="mono">বরের নাম ও কনের নাম</div>
-          <div class="sub">তারিখ · ভেন্যু</div>
+          <div class="mono">মো. হাবিবুল্লাহ নাঈম ও নিশাত তাসনিম উর্মি</div>
+          <div class="sub">২৫শে ডিসেম্বর ২০২৬ · বাদ জুমা</div>
         </div>
         <div class="env-flap"></div>
         <button class="seal" id="sealBtn" aria-label="সিল ছুঁয়ে খাম খুলুন">সিল<br />ছুঁয়ে<br />খুলুন</button>
@@ -388,8 +389,9 @@
       <div class="wrap hero">
         <div class="over">বিসমিল্লাহির রাহমানির রাহিম</div>
         <h2>আমরা বিয়ে করছি!</h2>
-        <div class="names">বরের নাম <span class="amp">ও</span> কনের নাম</div>
-        <p class="date">তারিখ · সময় · ভেন্যু</p>
+        <div class="names">মো. হাবিবুল্লাহ নাঈম <span class="amp">ও</span> নিশাত তাসনিম উর্মি</div>
+        <div class="names-en">Md. Habibullah Naiem &amp; Nishat Tasnim Urmi</div>
+        <p class="date">শুক্রবার, ২৫শে ডিসেম্বর ২০২৬ · ১০ই পৌষ ১৪৩৩ · বাদ জুমা</p>
         <figure class="hero-img" style="margin-left:auto;margin-right:auto">
           <div class="ev-plain" style="aspect-ratio:16/9; border:none; border-radius:0">বর ও কনের ছবি</div>
         </figure>
@@ -405,7 +407,7 @@
           <div class="cd"><b data-cd="m">—</b><span>মিনিট</span></div>
           <div class="cd"><b data-cd="s">—</b><span>সেকেন্ড</span></div>
         </div>
-        <p style="color:#8a5a54; margin-top:.6rem">তারিখ ঠিক হলেই এখানে কাউন্টডাউন শুরু হবে।</p>
+        <p style="color:#8a5a54; margin-top:.6rem">বিয়ের দিন গুনছি — শুক্রবার, ২৫শে ডিসেম্বর ২০২৬, বাদ জুমা।</p>
       </div>
 
       <!-- Families -->
@@ -417,10 +419,9 @@
         <div class="families reveal">
           <div class="fam">
             <h3>কনের বাড়ি</h3>
-            <p class="who">কনের নাম</p>
-            <p>পিতা: পিতার নাম</p>
-            <p>মাতা: মাতার নাম</p>
-            <p>ঠিকানা</p>
+            <p class="who">নিশাত তাসনিম উর্মি</p>
+            <p>পিতা: মো. আনারুল ইসলাম</p>
+            <p>মাতা: আকলিমা খাতুন</p>
           </div>
           <svg class="knot" viewBox="0 0 52 52" aria-hidden="true">
             <path d="M6 26 C 16 6, 36 6, 46 26 C 36 46, 16 46, 6 26 Z" fill="none" stroke="#c1272d" stroke-width="3"/>
@@ -428,10 +429,9 @@
           </svg>
           <div class="fam">
             <h3>বরের বাড়ি</h3>
-            <p class="who">বরের নাম</p>
-            <p>পিতা: পিতার নাম</p>
-            <p>মাতা: মাতার নাম</p>
-            <p>ঠিকানা</p>
+            <p class="who">মো. হাবিবুল্লাহ নাঈম</p>
+            <p>পিতা: হাফেজ মো. বেলাল হোসেন</p>
+            <p>মাতা: নুরজাহান খাতুন</p>
           </div>
         </div>
         <p class="invite-line reveal">দুই পরিবারের সবার পক্ষ থেকে আপনাদের সপরিবারে উপস্থিতি ও দোয়া কামনা করছি। আপনার আসাটাই আমাদের সবচেয়ে বড় উপহার।</p>
@@ -442,14 +442,14 @@
         <div class="sec-head reveal">
           <div class="over">হলুদ থেকে বউভাত</div>
           <h2>আয়োজনের সূচি</h2>
-          <p>একটা লাল সুতোয় গাঁথা চারটে আয়োজন — প্রতিটার দিন, সময় আর ঠিকানা আলাদা করে দেওয়া হলো।</p>
+          <p>একটা লাল সুতোয় গাঁথা পাঁচটা আয়োজন — প্রতিটার দিন, সময় আর ঠিকানা আলাদা করে দেওয়া হলো।</p>
         </div>
         <div class="thread-zone">
           <div class="thread-fill" id="threadFill" aria-hidden="true"></div>
           <article class="event left reveal">
             <div class="ev-card">
               <h3>গায়ে হলুদ</h3>
-              <div class="when">তারিখ · সময়</div>
+              <div class="when">বৃহস্পতিবার, ২৪শে ডিসেম্বর ২০২৬ · সময়</div>
               <p class="venue">ভেন্যু</p>
               <p>হলুদ, গান আর গাঁদা ফুলের সন্ধ্যা। হলুদ রঙের পোশাকে এলে ছবিতে দারুণ মানাবে!</p>
             </div>
@@ -458,36 +458,47 @@
           </article>
 
           <article class="event right reveal">
-            <div class="ev-img"><div class="ev-plain">আকদের আসরে<br />দুই পরিবার এক হবে</div></div>
+            <div class="ev-img"><div class="ev-plain">মেহেদির রঙে<br />রাঙা হাতের আসর</div></div>
             <div class="dot" aria-hidden="true"></div>
             <div class="ev-card">
-              <h3>আকদ</h3>
-              <div class="when">তারিখ · সময়</div>
+              <h3>মেহেদি</h3>
+              <div class="when">শুক্রবার, ২৫শে ডিসেম্বর ২০২৬ · সময়</div>
               <p class="venue">ভেন্যু</p>
-              <p>আকদ ও নৈশভোজ। এই সন্ধ্যাতেই গাঁটছড়া বাঁধা হবে — সুতোটা এখানেই পাকা হবে।</p>
+              <p>মেহেদির রঙ, গান আর আনন্দের আসর — হাতে মেহেদি, মনে উৎসব।</p>
             </div>
           </article>
 
           <article class="event left reveal">
             <div class="ev-card">
-              <h3>রিসেপশন</h3>
-              <div class="when">তারিখ · সময়</div>
+              <h3>আকদ</h3>
+              <div class="when">শুক্রবার, ২৫শে ডিসেম্বর ২০২৬ · বাদ জুমা</div>
               <p class="venue">ভেন্যু</p>
-              <p>সবার সঙ্গে দেখা, ছবি তোলা আর জমজমাট ভোজ — নতুন জুটিকে আশীর্বাদ করার আসর।</p>
+              <p>আকদ ও নৈশভোজ। এই আসরেই গাঁটছড়া বাঁধা হবে — সুতোটা এখানেই পাকা হবে।</p>
             </div>
             <div class="dot" aria-hidden="true"></div>
-            <div class="ev-img"><div class="ev-plain">ছবি, ভোজ আর<br />অনেক অনেক আশীর্বাদ</div></div>
+            <div class="ev-img"><div class="ev-plain">আকদের আসরে<br />দুই পরিবার এক হবে</div></div>
           </article>
 
           <article class="event right reveal">
-            <div class="ev-img"><div class="ev-plain">বউভাতের ভোজে<br />সবার সঙ্গে দেখা</div></div>
+            <div class="ev-img"><div class="ev-plain">ছবি, ভোজ আর<br />অনেক অনেক আশীর্বাদ</div></div>
             <div class="dot" aria-hidden="true"></div>
             <div class="ev-card">
+              <h3>রিসেপশন</h3>
+              <div class="when">শুক্রবার, ২৫শে ডিসেম্বর ২০২৬ · সময়</div>
+              <p class="venue">ভেন্যু</p>
+              <p>সবার সঙ্গে দেখা, ছবি তোলা আর জমজমাট ভোজ — নতুন জুটিকে আশীর্বাদ করার আসর।</p>
+            </div>
+          </article>
+
+          <article class="event left reveal">
+            <div class="ev-card">
               <h3>বউভাত</h3>
-              <div class="when">তারিখ · সময়</div>
+              <div class="when">শুক্রবার, ২৫শে ডিসেম্বর ২০২৬ · সময়</div>
               <p class="venue">ভেন্যু</p>
               <p>বরের বাড়িতে বউভাতের ভোজ — দেখা হবে সবার সঙ্গে!</p>
             </div>
+            <div class="dot" aria-hidden="true"></div>
+            <div class="ev-img"><div class="ev-plain">বউভাতের ভোজে<br />সবার সঙ্গে দেখা</div></div>
           </article>
         </div>
       </section>
@@ -526,7 +537,7 @@
                 <path class="heart-line" id="heartLine" d="M100 172 C42 132 14 96 14 59 C14 29 37 11 63 11 C82 11 96 22 100 37 C104 22 118 11 137 11 C163 11 186 29 186 59 C186 96 158 132 100 172 Z" />
               </svg>
             </span>
-            <span class="heart-names">বরের নাম<span class="amp">♥</span>কনের নাম</span>
+            <span class="heart-names">মো. হাবিবুল্লাহ নাঈম<span class="amp">♥</span>নিশাত তাসনিম উর্মি</span>
           </button>
           <p class="heart-hint">হার্টটায় একবার ছুঁয়ে দেখুন — ধড়ফড়ানি টের পাবেন!</p>
         </div>
@@ -572,8 +583,8 @@
 
       <footer>
         <div class="big">দেখা হবে!</div>
-        <p>তারিখ · ভেন্যু</p>
-        <div class="sign">ভালোবাসা ও দোয়ার অপেক্ষায় — বরের নাম ও কনের নাম</div>
+        <p>শুক্রবার, ২৫শে ডিসেম্বর ২০২৬ · বাদ জুমা</p>
+        <div class="sign">ভালোবাসা ও দোয়ার অপেক্ষায় — মো. হাবিবুল্লাহ নাঈম ও নিশাত তাসনিম উর্মি</div>
       </footer>
     </main>
 
@@ -608,7 +619,29 @@
           }, 1050);
         });
 
-        /* Countdown: no date is set, so the four boxes keep their placeholder marks */
+        /* Countdown to the wedding: Friday 25 December 2026, 3:00 PM Dhaka time (after Jumu'ah) */
+        var cdTarget = new Date('2026-12-25T15:00:00+06:00').getTime();
+        var cdD = document.querySelector('[data-cd="d"]');
+        var cdH = document.querySelector('[data-cd="h"]');
+        var cdM = document.querySelector('[data-cd="m"]');
+        var cdS = document.querySelector('[data-cd="s"]');
+        function cdTick(){
+          var diff = cdTarget - Date.now();
+          if(diff <= 0){
+            cdD.textContent = bn(0); cdH.textContent = bn('00'); cdM.textContent = bn('00'); cdS.textContent = bn('00');
+            return;
+          }
+          var d = Math.floor(diff / 86400000);
+          var h = Math.floor(diff % 86400000 / 3600000);
+          var m = Math.floor(diff % 3600000 / 60000);
+          var s = Math.floor(diff % 60000 / 1000);
+          cdD.textContent = bn(d);
+          cdH.textContent = bn(pad(h));
+          cdM.textContent = bn(pad(m));
+          cdS.textContent = bn(pad(s));
+        }
+        cdTick();
+        setInterval(cdTick, 1000);
 
         /* Scroll reveal */
         var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
