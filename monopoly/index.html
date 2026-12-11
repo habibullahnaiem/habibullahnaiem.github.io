@@ -54,31 +54,34 @@
       .board-wrap{ grid-column:2; grid-row:1; position:relative; display:grid; place-items:center; min-height:0; min-width:0; width:100%; height:100%; container-type:size; }
       /* বোর্ডের বক্সটা স্কয়ার নয় — আগের চেয়ে আরেকটু লম্বা (উঁচু) ও চিকন (সরু): প্রস্থ উচ্চতার ৮৮%, তাই উপর/নিচের ঘরগুলো লম্বা-চিকন হয়; দুই পাশের কলাম/সারির fr-অনুপাত ও সাইড প্যানেল আগের মতোই রাখা হয়েছে, শুধু বাইরের আকারটা বদলেছে */
       .board{ --bw:min(100cqw, 88cqh); --bh:calc(var(--bw) / .88); position:relative; width:var(--bw); height:var(--bh); display:grid; grid-template-columns:1.6fr repeat(9,1fr) 1.6fr; grid-template-rows:1.6fr repeat(9,1fr) 1.6fr; gap:2px; padding:3px; background:var(--grid); border-radius:6px; box-shadow:0 20px 60px rgba(0,0,0,.6); font-size:calc(var(--bw) / 62); overflow:hidden; }
-      .tile{ position:relative; background:var(--cell); color:#1b1b1f; display:flex; flex-direction:column; align-items:center; text-align:center; overflow:hidden; cursor:pointer; padding:0; gap:1px; border-radius:0; }
+      .tile{ position:relative; background:var(--cell); color:#1b1b1f; display:flex; flex-direction:column; align-items:center; text-align:center; overflow:hidden; cursor:pointer; padding:0; gap:2px; border-radius:0; }
       /* শুধু ইজারা-জায়গার (prop) ঘরেই উপরে রঙের বার — টোল/সেবা/বিশেষ ঘরে কোনো রঙের বার নয়, সেখানে বড় আইকন (নমুনা গেমের মতো) */
+      /* মাথার দিকে ফাঁকা: আইকন/নামের উপরে যথেষ্ট padding আর বাংলা মাত্রার জন্য
+         ঢিলা line-height — নইলে ইমোজি আর মাত্রা ঘরের কিনারায় লেগে কেটে যায়।
+         জায়গা মেলাতে আইকন সামান্য ছোট করা হয়েছে, নামের মাপ প্রায় আগের মতোই। */
       .tile .bar{ width:100%; height:1.55em; min-height:9px; max-height:17px; border-bottom:2px solid var(--grid); flex:none; }
-      .tile .tname{ font-size:clamp(6.5px, 1em, 13.5px); line-height:1.12; font-weight:600; padding:1px 2px 0; overflow-wrap:anywhere; overflow:hidden; flex:0 1 auto; min-height:0; max-width:100%; }
-      .tile .tprice{ font-size:clamp(6px, .88em, 12px); font-weight:700; color:#2c4630; margin-top:auto; padding:0 1px 2px; line-height:1.1; flex:none; position:relative; z-index:1; }
-      .tile .ticon{ font-size:1.5em; line-height:1.05; flex:none; }
-      .tile.plain{ padding-top:3px; }
-      .tile.plain .ticon{ font-size:1.85em; }
-      .tile.corner{ padding:3px 2px; }
+      .tile .tname{ font-size:clamp(6.5px, 1em, 13.5px); line-height:1.32; font-weight:600; padding:3px 2px 1px; overflow-wrap:anywhere; overflow:hidden; flex:0 1 auto; min-height:0; max-width:100%; }
+      .tile .tprice{ font-size:clamp(6px, .88em, 12px); font-weight:700; color:#2c4630; margin-top:auto; padding:1px 1px 3px; line-height:1.28; flex:none; position:relative; z-index:1; }
+      .tile .ticon{ font-size:1.38em; line-height:1.32; flex:none; }
+      .tile.plain{ padding-top:.5em; }
+      .tile.plain .ticon{ font-size:1.62em; }
+      .tile.corner{ padding:.55em 2px 4px; }
       .tile.corner .tname{ font-size:clamp(7px, 1.05em, 14.5px); font-weight:800; }
-      .tile.corner .ticon{ font-size:1.45em; }
-      .tile .ownerdot{ position:absolute; top:1px; right:1px; width:.95em; height:.95em; min-width:8px; min-height:8px; border-radius:50%; border:1.5px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.3); z-index:3; }
-      .tile .houses{ font-size:clamp(5.5px, .76em, 11px); font-weight:700; color:#1b5e20; line-height:1.05; flex:none; }
+      .tile.corner .ticon{ font-size:1.32em; }
+      .tile .ownerdot{ position:absolute; top:3px; right:3px; width:.95em; height:.95em; min-width:8px; min-height:8px; border-radius:50%; border:1.5px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.3); z-index:3; }
+      .tile .houses{ font-size:clamp(5.5px, .74em, 11px); font-weight:700; color:#1b5e20; line-height:1.24; flex:none; }
       .tile .houses:empty{ display:none; }
       .tile.mortgaged{ filter:grayscale(.85); opacity:.62; }
       .tile .tokens{ position:absolute; left:0; right:0; bottom:15px; display:flex; justify-content:center; gap:1px; pointer-events:none; flex-wrap:wrap; z-index:2; }
       /* বাম/ডান পাশের ঘর: চওড়া কিন্তু খাটো — তবু রঙের বার উপর/নিচের ঘরের বারের সমান মোটা (একই em-উচ্চতা, শতাংশ নয়), যাতে চার পাশে সামঞ্জস্য থাকে; আইকন ও লেখা কমপ্যাক্ট, যাতে নাম রঙের ভিতরে না ঢোকে আর নিচের দাম কখনো কেটে না যায় */
-      .tile.col{ gap:0; }
-      .tile.col .bar{ height:1.55em; min-height:9px; max-height:17px; border-bottom-width:2px; }
-      .tile.col .ticon{ font-size:1.02em; line-height:1; }
-      .tile.col.plain{ padding-top:1px; }
-      .tile.col.plain .ticon{ font-size:1.22em; }
-      .tile.col .tname{ font-size:clamp(6px, .9em, 11.5px); line-height:1.08; padding-top:1px; }
-      .tile.col .tprice{ font-size:clamp(5.8px, .8em, 11px); padding-bottom:1px; }
-      .tile.col .houses{ font-size:clamp(5px, .68em, 9.5px); }
+      .tile.col{ gap:1px; }
+      .tile.col .bar{ height:1.42em; min-height:9px; max-height:17px; border-bottom-width:2px; }
+      .tile.col .ticon{ font-size:.96em; line-height:1.3; }
+      .tile.col.plain{ padding-top:.42em; }
+      .tile.col.plain .ticon{ font-size:1.1em; }
+      .tile.col .tname{ font-size:clamp(6px, .88em, 11.5px); line-height:1.3; padding-top:3px; }
+      .tile.col .tprice{ font-size:clamp(5.8px, .8em, 11px); padding-bottom:3px; }
+      .tile.col .houses{ font-size:clamp(5px, .66em, 9.5px); }
       .tile.col .tokens{ bottom:13px; }
       .pawn{ width:1.5em; height:1.5em; min-width:13px; min-height:13px; border-radius:50%; color:#fff; font-size:.85em; font-weight:800; display:flex; align-items:center; justify-content:center; border:1.5px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.5); }
       /* ঘুটি চালা: প্রতিটা ঘরে ছোট্ট লাফ দিয়ে নামে — আস্তে আস্তে সরে যাওয়া চোখে দেখা যায় */
@@ -102,8 +105,8 @@
       .board-banner span{ transform:rotate(-45deg); font-family:"Tiro Bangla","Noto Serif Bengali",Georgia,serif; font-weight:800; font-size:3.1em; letter-spacing:.04em; white-space:nowrap; color:rgba(27,80,40,.34); text-shadow:0 1px 0 rgba(255,255,255,.35); }
       .deck-card{ position:absolute; width:27%; aspect-ratio:1.6; padding:4px; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,.45); color:#fff; font-family:"Tiro Bangla","Noto Serif Bengali",Georgia,serif; font-weight:800; z-index:0; pointer-events:none; }
       .deck-card .dc-in{ height:100%; border:1.5px solid rgba(255,255,255,.78); border-radius:3px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:2px; }
-      .deck-card .dc-icon{ font-size:1.7em; line-height:1; }
-      .deck-card .dc-name{ font-size:clamp(7px, 1.5em, 20px); text-align:center; line-height:1.05; text-shadow:0 1px 2px rgba(0,0,0,.35); }
+      .deck-card .dc-icon{ font-size:1.6em; line-height:1.3; }
+      .deck-card .dc-name{ font-size:clamp(7px, 1.5em, 20px); text-align:center; line-height:1.3; padding-top:2px; text-shadow:0 1px 2px rgba(0,0,0,.35); }
       .deck-bhagya{ background:linear-gradient(145deg,#e0488a,#b82368); left:10%; top:11%; transform:rotate(-45deg); }
       .deck-sujog{ background:linear-gradient(145deg,#1b6e41,#124d2d); right:10%; bottom:11%; transform:rotate(-45deg); }
       /* কার্ড তোলার মুহূর্তে বোর্ডের ডেকটা উঠে আসে — ওখান থেকেই কার্ড বেরোচ্ছে বোঝা যায় */
@@ -275,20 +278,25 @@
         .board-wrap{ grid-column:1; grid-row:1; }
         /* স্কয়ার বোর্ড: টাইলের ঘর চওড়া হয়, নাম/দাম পড়া যায় */
         .board{ --bw:min(100cqw,100cqh); --bh:var(--bw); font-size:calc(var(--bw)/50); gap:1.5px; padding:2px; }
-        .tile .bar{ height:1.15em; min-height:7px; max-height:12px; border-bottom-width:1.5px; }
-        .tile .tname{ font-size:clamp(7px,1.05em,12px); line-height:1.1; padding:1px 1px 0; }
-        .tile .tprice{ font-size:clamp(6.5px,.95em,11px); padding-bottom:1px; }
-        .tile .ticon{ font-size:1.35em; }
-        .tile.plain{ padding-top:2px; }
-        .tile.plain .ticon{ font-size:1.28em; }
-        .tile.corner .tname{ font-size:clamp(7.5px,1.02em,12.5px); }
-        .tile.corner .ticon{ font-size:1.05em; }
-        .tile.col .bar{ height:.8em; min-height:6px; max-height:9px; }
-        .tile.col .tname{ font-size:clamp(6.5px,.9em,10.5px); line-height:1.02; }
-        .tile.col .tprice{ font-size:clamp(6px,.82em,9.5px); }
-        .tile.col .ticon{ font-size:1.05em; }
+        /* মোবাইলেও মাথার দিকে ফাঁকা: উপরে padding + ঢিলা line-height,
+           জায়গা মেলাতে আইকন/নাম সামান্য ছোট — দাম যেন নিচে কেটে না যায় */
+        .tile{ gap:1px; }
+        .tile .bar{ height:1.05em; min-height:7px; max-height:12px; border-bottom-width:1.5px; }
+        .tile .tname{ font-size:clamp(6.8px,1em,11.5px); line-height:1.3; padding:2px 1px 0; }
+        .tile .tprice{ font-size:clamp(6.5px,.92em,11px); line-height:1.24; padding-bottom:2px; }
+        .tile .ticon{ font-size:1.18em; line-height:1.3; }
+        .tile.plain{ padding-top:.55em; }
+        .tile.plain .ticon{ font-size:1.08em; }
+        .tile.corner{ padding-top:.6em; }
+        .tile.corner .tname{ font-size:clamp(7.2px,1em,12px); }
+        .tile.corner .ticon{ font-size:.98em; }
+        .tile.col .bar{ height:.72em; min-height:6px; max-height:9px; }
+        .tile.col.plain{ padding-top:.5em; }
+        .tile.col .tname{ font-size:clamp(6.4px,.88em,10.5px); line-height:1.28; padding-top:2px; }
+        .tile.col .tprice{ font-size:clamp(6px,.8em,9.5px); padding-bottom:2px; }
+        .tile.col .ticon{ font-size:.95em; }
         .tile.col.plain .ticon{ display:none; }
-        .tile .houses{ font-size:clamp(6px,.82em,10px); }
+        .tile .houses{ font-size:clamp(5.8px,.78em,10px); }
         .tile .tokens{ bottom:11px; }
         .pawn{ min-width:15px; min-height:15px; }
         .board-banner span{ font-size:2.7em; }
@@ -381,8 +389,16 @@
         /* ল্যান্ডস্কেপে উচ্চতাই সীমা, প্রস্থ অনেক — বোর্ড চওড়া আয়তক্ষেত্র হলে
            টাইলের ঘর চওড়া হয় আর ফন্টও বড় হয় (৩৬০px উচ্চতায় নাম ~৯px+) */
         .board{ --bw:min(100cqw,138cqh); --bh:calc(var(--bw)/1.38); }
-        .tile.col .ticon{ font-size:.95em; }
+        .tile.col .ticon{ font-size:.92em; }
         .tile.col.plain .ticon{ display:none; }
+        /* ল্যান্ডস্কেপে পাশের ঘর খুব খাটো — মাথার ফাঁকা রাখতে বার/লেখা আরেকটু
+           কমপ্যাক্ট, যাতে নামের মাত্রা আর নিচের দাম দুটোই পুরো দেখা যায় */
+        .tile.col .bar{ height:.52em; min-height:5px; max-height:8px; }
+        .tile.col.plain{ padding-top:.34em; }
+        .tile.col .tname{ font-size:clamp(6.2px,.82em,9.5px); line-height:1.26; padding-top:2px; }
+        .tile.col .tprice{ font-size:clamp(5.8px,.76em,9px); line-height:1.18; padding-bottom:1px; }
+        .tile.plain{ padding-top:.42em; }
+        .tile.corner{ padding-top:.45em; }
         .qr-wrap canvas{ width:min(148px,58vw) !important; }
       }
       @media (orientation:landscape) and (max-height:620px) and (max-width:640px){
