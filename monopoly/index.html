@@ -54,7 +54,7 @@
       .board{ --size:min(100cqw, 100cqh); position:relative; width:var(--size); height:var(--size); display:grid; grid-template-columns:1.6fr repeat(9,1fr) 1.6fr; grid-template-rows:1.6fr repeat(9,1fr) 1.6fr; gap:2px; padding:3px; background:var(--grid); border-radius:6px; box-shadow:0 20px 60px rgba(0,0,0,.6); font-size:calc(var(--size) / 62); overflow:hidden; }
       .tile{ position:relative; background:var(--cell); color:#1b1b1f; display:flex; flex-direction:column; align-items:center; text-align:center; overflow:hidden; cursor:pointer; padding:0; gap:1px; border-radius:0; }
       /* শুধু ইজারা-জায়গার (prop) ঘরেই উপরে রঙের বার — টোল/সেবা/বিশেষ ঘরে কোনো রঙের বার নয়, সেখানে বড় আইকন (নমুনা গেমের মতো) */
-      .tile .bar{ width:100%; height:19%; min-height:7px; max-height:17px; border-bottom:2px solid var(--grid); flex:none; }
+      .tile .bar{ width:100%; height:1.55em; min-height:9px; max-height:17px; border-bottom:2px solid var(--grid); flex:none; }
       .tile .tname{ font-size:clamp(6.5px, 1em, 13.5px); line-height:1.12; font-weight:600; padding:1px 2px 0; overflow-wrap:anywhere; overflow:hidden; flex:0 1 auto; min-height:0; max-width:100%; }
       .tile .tprice{ font-size:clamp(6px, .88em, 12px); font-weight:700; color:#2c4630; margin-top:auto; padding:0 1px 2px; line-height:1.1; flex:none; position:relative; z-index:1; }
       .tile .ticon{ font-size:1.5em; line-height:1.05; flex:none; }
@@ -68,9 +68,9 @@
       .tile .houses:empty{ display:none; }
       .tile.mortgaged{ filter:grayscale(.85); opacity:.62; }
       .tile .tokens{ position:absolute; left:0; right:0; bottom:15px; display:flex; justify-content:center; gap:1px; pointer-events:none; flex-wrap:wrap; z-index:2; }
-      /* বাম/ডান পাশের ঘর: চওড়া কিন্তু খাটো — তাই বার পাতলা, আইকন ও লেখা কমপ্যাক্ট, যাতে নাম রঙের ভিতরে না ঢোকে আর নিচের দাম কখনো কেটে না যায় */
+      /* বাম/ডান পাশের ঘর: চওড়া কিন্তু খাটো — তবু রঙের বার উপর/নিচের ঘরের বারের সমান মোটা (একই em-উচ্চতা, শতাংশ নয়), যাতে চার পাশে সামঞ্জস্য থাকে; আইকন ও লেখা কমপ্যাক্ট, যাতে নাম রঙের ভিতরে না ঢোকে আর নিচের দাম কখনো কেটে না যায় */
       .tile.col{ gap:0; }
-      .tile.col .bar{ height:13%; min-height:5px; max-height:9px; border-bottom-width:1.5px; }
+      .tile.col .bar{ height:1.55em; min-height:9px; max-height:17px; border-bottom-width:2px; }
       .tile.col .ticon{ font-size:1.02em; line-height:1; }
       .tile.col.plain{ padding-top:1px; }
       .tile.col.plain .ticon{ font-size:1.22em; }
