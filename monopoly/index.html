@@ -81,6 +81,7 @@
       .tile.col .tokens{ bottom:13px; }
       .pawn{ width:1.5em; height:1.5em; min-width:13px; min-height:13px; border-radius:50%; color:#fff; font-size:.85em; font-weight:800; display:flex; align-items:center; justify-content:center; border:1.5px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.5); }
       /* ঘুটি চালা: প্রতিটা ঘরে ছোট্ট লাফ দিয়ে নামে — আস্তে আস্তে সরে যাওয়া চোখে দেখা যায় */
+      body.many-players .tile .pawn{ width:1.25em; height:1.25em; min-width:11px; min-height:11px; font-size:.72em; }
       .pawn.hop{ animation:pawnHop .3s cubic-bezier(.3,.7,.4,1) both; z-index:5; position:relative; }
       @keyframes pawnHop{
         0%{ transform:translateY(0) scale(1); box-shadow:0 1px 3px rgba(0,0,0,.5); }
@@ -373,6 +374,9 @@
           padding:4px max(5px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) max(5px, env(safe-area-inset-left)); }
         #mobileBar{ grid-column:2; grid-row:1; overflow-y:auto; }
         .mobile-actions{ grid-template-columns:1fr; }
+        body.many-players .m-chip{ font-size:.78rem; padding:3px 6px; gap:4px; }
+        body.many-players .m-chip .dot{ width:10px; height:10px; }
+        body.many-players .mobile-actions button{ min-height:2.55rem; font-size:.88rem; }
         /* ল্যান্ডস্কেপে উচ্চতাই সীমা, প্রস্থ অনেক — বোর্ড চওড়া আয়তক্ষেত্র হলে
            টাইলের ঘর চওড়া হয় আর ফন্টও বড় হয় (৩৬০px উচ্চতায় নাম ~৯px+) */
         .board{ --bw:min(100cqw,138cqh); --bh:calc(var(--bw)/1.38); }
@@ -396,6 +400,8 @@
         #mobileStatus{ flex-direction:row; flex-wrap:wrap; align-items:stretch; }
         .m-turn{ flex:1 1 100%; }
         .m-chip{ flex:1 1 40%; }
+        body.many-players .m-chip{ flex:1 1 29%; font-size:.78rem; padding:4px 6px; gap:4px; }
+        body.many-players .m-chip .dot{ width:10px; height:10px; }
         .mobile-actions{ grid-template-columns:repeat(5,1fr); margin-top:0; }
         .mobile-actions button{ font-size:.8rem; padding:.45rem .15rem; }
       }
@@ -410,6 +416,8 @@
       /* ভাগ্য/সুযোগ কার্ড: কাগজ উল্টে আসার মতো ফ্লিপ — প্রথমে কার্ডের পিঠ, তারপর ঘুরে মুখ */
       .flip-wrap{ perspective:900px; pointer-events:none; }
       .modal .mrow{ position:relative; z-index:3; }
+      /* ৬ জনের সেটআপ লম্বা — শুরু বাটন মডালের নিচে আটকে থাকবে, স্ক্রল খুঁজতে হবে না */
+      .modal .mrow.setup-start{ position:sticky; bottom:-14px; background:var(--bg-raise); padding:10px 0 14px; margin-top:14px; }
       .draw-card .dc-effect{ margin-top:10px; display:inline-block; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.5); border-radius:999px; padding:3px 13px; font-weight:800; font-size:.92rem; line-height:1.5; }
       .flip-inner{ position:relative; transform-style:preserve-3d; animation:cardFlip .72s cubic-bezier(.25,.75,.3,1) both; }
       @keyframes cardFlip{
@@ -580,7 +588,7 @@
               <span class="mode-ico pass" aria-hidden="true">👥</span>
               <span class="mode-txt">
                 <span class="mode-name">এক ফোনে সবাই</span>
-                <span class="mode-desc">২–৪ জন একই ডিভাইসে পালা করে — মানুষ/বট মিশিয়ে সাজানো যাবে।</span>
+                <span class="mode-desc">২–৬ জন একই ডিভাইসে পালা করে — মানুষ/বট মিশিয়ে সাজানো যাবে।</span>
               </span>
               <span class="mode-go" aria-hidden="true">›</span>
             </button>
@@ -601,12 +609,14 @@
             <h2>🤖 একা বটের সঙ্গে</h2>
             <p class="panel-sub">আপনি একা, প্রতিপক্ষ বট — ইন্টারনেট বা কোড কিছুই লাগবে না।</p>
             <label for="soloNameInput">আপনার নাম</label>
-            <input id="soloNameInput" maxlength="14" value="রাফি" placeholder="যে নামে খেলায় দেখা যাবে" />
+            <input id="soloNameInput" maxlength="14" value="নাঈম" placeholder="যে নামে খেলায় দেখা যাবে" />
             <label>কয়টি বট খেলবে?</label>
             <div class="seg" id="soloBotSeg" role="group" aria-label="বটের সংখ্যা">
               <button type="button" data-bots="1" class="sel">১টি বট</button>
               <button type="button" data-bots="2">২টি বট</button>
               <button type="button" data-bots="3">৩টি বট</button>
+              <button type="button" data-bots="4">৪টি বট</button>
+              <button type="button" data-bots="5">৫টি বট</button>
             </div>
             <label>বটের কঠিনতা</label>
             <div class="seg" id="soloDiffSeg" role="group" aria-label="বটের কঠিনতা">
@@ -711,7 +721,7 @@
 
           <div id="hostPanel">
             <label style="margin-top:2px">🏠 হোস্ট — আপনার নাম</label>
-            <input id="hostNameInput" maxlength="14" value="রাফি" placeholder="যে নামে খেলায় দেখা যাবে" aria-label="হোস্টের নাম" />
+            <input id="hostNameInput" maxlength="14" value="নাঈম" placeholder="যে নামে খেলায় দেখা যাবে" aria-label="হোস্টের নাম" />
             <label>আপনার ম্যাচ কোড</label>
             <div class="code-chip" id="roomCode">—————</div>
             <div class="qr-wrap">
@@ -921,7 +931,10 @@ function closeModal(){ $("modalRoot").innerHTML=""; if(modalOnClose){ var f=moda
 function modalOpen(){ return !!$("modalRoot").firstChild; }
 
 /* ================= গেম স্টেট ================= */
-var PCOLORS=["#e53935","#1e88e5","#fb8c00","#8e24aa"];
+/* সর্বোচ্চ ৬ খেলোয়াড় — সব মোডে (একা: ১+৫ বট, এক ফোনে: ২–৬, অনলাইন: হোস্ট+৫ অতিথি) */
+var MAX_PLAYERS=6;
+var DEFAULT_NAMES=["নাঈম","উর্মি","তানিম","সুমি","রিয়া","আরিফ"];
+var PCOLORS=["#e53935","#1e88e5","#fb8c00","#8e24aa","#00a676","#d81b60"];
 var G=null;
 /* বটের কঠিনতা: সহজ বট হিসাব করে কম, মিডিয়াম আগের মতোই, কঠিন বট
    এরিয়া মেলাতে ও নিলামে আক্রমণাত্মক, লেনদেনে কড়া। অনলাইনে আসন নেওয়া
@@ -1272,6 +1285,7 @@ function renderTiles(){
   });
 }
 function renderPlayers(){
+  document.body.classList.toggle("many-players", !!(G.started&&G.players.length>4));
   var box=$("playersBox");
   if(!G.started){ box.innerHTML='<p class="small">এখনো খেলা শুরু হয়নি।</p>'; }
   else{
@@ -1329,7 +1343,7 @@ function renderCenter(msg){
 function renderAll(msg){ renderTiles(); renderPlayers(); renderCenter(msg); refreshBuyBox(); }
 
 /* ================= সেটআপ ================= */
-var setupCount=2, setupTypes=["human","bot","bot","bot"];
+var setupCount=2, setupTypes=["human","bot","bot","bot","bot","bot"];
 function openSetup(){
   /* অতিথির সেটআপ খোলার অধিকার নেই — খেলা হোস্টই সাজাবেন ও শুরু করবেন */
   if(typeof NET!=="undefined"&&(NET.isGuest||NET.joining||NET.role==="guest")){ toast("🙋 আপনি অতিথি — খেলা হোস্টই সাজিয়ে শুরু করবেন।"); return; }
@@ -1338,13 +1352,13 @@ function openSetup(){
   /* অনলাইন অতিথিরা যে আসনে বসে আছেন, সেটআপেও সেই আসনই তাদের — সংখ্যা কমিয়ে কাউকে বাদ দেওয়া যাবে না */
   var guestSeats={};
   if(typeof NET!=="undefined"&&NET.seats) Object.keys(NET.seats).forEach(function(cid){ var s=NET.seats[cid]; if(s.online) guestSeats[s.seat]=s.name; });
-  var needed=Math.min(4, 1+Object.keys(guestSeats).length);
+  var needed=1; Object.keys(guestSeats).forEach(function(k){ needed=Math.max(needed, +k+1); }); needed=Math.min(MAX_PLAYERS, needed);
   if(setupCount<needed) setupCount=needed;
   var hostNameEl=$("hostNameInput");
   var rows="";
-  for(var i=0;i<4;i++){
+  for(var i=0;i<MAX_PLAYERS;i++){
     var isGuestSeat=!!guestSeats[i];
-    var nameVal=i===0 ? ((hostNameEl&&hostNameEl.value.trim())||"রাফি") : (guestSeats[i]||["রাফি","মিতু","তানিম","সুমি"][i]);
+    var nameVal=i===0 ? ((hostNameEl&&hostNameEl.value.trim())||DEFAULT_NAMES[0]) : (guestSeats[i]||DEFAULT_NAMES[i]);
     rows+='<div class="setup-player" id="sp'+i+'"><b>খেলোয়াড় '+bn(i+1)+(i===0&&!localPass?" 🏠 হোস্ট":(isGuestSeat?" 🙋 অনলাইন অতিথি":""))+'</b><label>নাম</label><input id="spName'+i+'" value="'+esc(nameVal)+'" maxlength="14"'+(isGuestSeat?" disabled":"")+'/>'+
     (isGuestSeat
       ? '<p class="small" style="margin:6px 0 0">🙋 '+esc(guestSeats[i])+' এই আসনে বসে আছেন — খেলা শুরু হলে নিজের ফোন থেকেই খেলবেন।</p>'
@@ -1352,16 +1366,16 @@ function openSetup(){
     '</div>';
   }
   openModal(localPass?"👥 এক ফোনে সবাই":"⚙️ খেলোয়াড় সাজান",
-    '<label>খেলোয়াড় সংখ্যা</label><div class="seg" id="cntSeg">'+[2,3,4].map(function(n){ return '<button type="button" data-n="'+n+'"'+(n<needed?" disabled":"")+'>'+bn(n)+" জন</button>"; }).join("")+"</div>"+rows+
+    '<label>খেলোয়াড় সংখ্যা</label><div class="seg" id="cntSeg">'+[2,3,4,5,6].map(function(n){ return '<button type="button" data-n="'+n+'"'+(n<needed?" disabled":"")+'>'+bn(n)+" জন</button>"; }).join("")+"</div>"+rows+
     (localPass
       ? '<p class="small">একই ফোন পালা করে হাতে দিন — যার পালা, সিদ্ধান্তের বাটন তার সামনেই আসবে। চাইলে বটও রাখতে পারবেন।</p>'
       : '<p class="small">এই ম্যাচের নম্বর: <b>'+bn(G.code)+'</b> (৫ সংখ্যার ছোট কোড)।'+(needed>1?' অনলাইন অতিথিরা তাদের আসনেই বসবেন — <b>শুরু হোস্টই করবেন</b>, এই বাটন চাপলেই সবার ফোনে খেলা চালু হবে।':"")+'</p>')+
-    '<div class="mrow"><button class="primary" id="startBtn">▶ খেলা শুরু করুন</button>'+(localPass?'<button id="setupHomeBtn" type="button">🏠 হোমে ফিরুন</button>':"")+'</div>',
+    '<div class="mrow setup-start"><button class="primary" id="startBtn">▶ খেলা শুরু করুন</button>'+(localPass?'<button id="setupHomeBtn" type="button">🏠 হোমে ফিরুন</button>':"")+'</div>',
     localPass?function(){ if(!G.started&&typeof showHome==="function") showHome(); }:null);
   var shb=$("setupHomeBtn"); if(shb) shb.onclick=function(){ closeModal(); };
   function paint(){
     document.querySelectorAll("#cntSeg button").forEach(function(b){ var n=+b.getAttribute("data-n"); b.disabled=n<needed; b.classList.toggle("sel", n===setupCount); b.onclick=function(){ if(n<needed) return; setupCount=n; paint(); }; });
-    for(var i=0;i<4;i++) $("sp"+i).style.display = i<setupCount ? "block":"none";
+    for(var i=0;i<MAX_PLAYERS;i++) $("sp"+i).style.display = i<setupCount ? "block":"none";
     document.querySelectorAll("[data-t]").forEach(function(b){ var i=+b.getAttribute("data-i"); b.classList.toggle("sel", setupTypes[i]===b.getAttribute("data-t")); b.onclick=function(){ setupTypes[i]=b.getAttribute("data-t"); paint(); }; });
   }
   paint();
@@ -2155,7 +2169,7 @@ function lobbyRowsHTML(hostName, guests, mySeat, hostSeat){
   guests.forEach(function(s){
     rows+='<div class="seat"><span>আসন '+bn(s.seat+1)+' · 🙋 '+esc(s.name)+(s.seat===mySeat?" (আপনি)":"")+'</span><b><span style="color:var(--good)">● অনলাইন</span></b></div>';
   });
-  var empty=3-guests.length;
+  var empty=(MAX_PLAYERS-1)-guests.length;
   if(empty>0) rows+='<div class="seat"><span>খালি আসন</span><b>'+bn(empty)+'টি</b></div>';
   return rows;
 }
@@ -2165,7 +2179,7 @@ function renderRoomList(){
   var rows='<div class="seat"><span>আসন '+bn(NET.hostSeat+1)+' · 🏠 '+esc(hostDisplayName())+' (হোস্ট, এই ফোন)</span><b>'+(NET.isHost?'<span style="color:var(--good)">● রুম খোলা</span>':"⏳")+"</b></div>";
   guests.forEach(function(s){ rows+='<div class="seat"><span>আসন '+bn(s.seat+1)+' · 🙋 '+esc(s.name)+'</span><b><span style="color:var(--good)">● অনলাইন</span></b></div>'; });
   Object.keys(NET.seats).forEach(function(cid){ var s=NET.seats[cid]; if(!s.online) rows+='<div class="seat"><span>আসন '+bn(s.seat+1)+' · 🙋 '+esc(s.name)+'</span><b>🤖 বট নিয়েছে — ফিরলে আসন পাবেন</b></div>'; });
-  var empty=3-guests.length;
+  var empty=(MAX_PLAYERS-1)-guests.length;
   if(empty>0&&!G.started) rows+='<div class="seat"><span>খালি আসন</span><b>'+bn(empty)+'টি</b></div>';
   el.innerHTML=rows;
   updateHostStartUI(guests.length);
@@ -2200,8 +2214,8 @@ function hostStartGame(){
   if(G.started) return;
   var guests=onlineGuests();
   var players=[makePlayer(hostDisplayName(),"human")];
-  guests.forEach(function(s){ while(players.length<s.seat) players.push(makePlayer("মিতু","bot")); players[s.seat]=makePlayer(s.name,"remote"); });
-  if(players.length<2) players.push(makePlayer("মিতু","bot"));
+  guests.forEach(function(s){ while(players.length<s.seat) players.push(makePlayer(DEFAULT_NAMES[players.length]||"বট","bot")); players[s.seat]=makePlayer(s.name,"remote"); });
+  if(players.length<2) players.push(makePlayer(DEFAULT_NAMES[1],"bot"));
   startGame(players);
 }
 /* দুই রোলের UI আঁকা: হোস্ট প্যানেল বনাম অতিথি প্যানেল; খেলা শুরুর আগে
@@ -3156,7 +3170,7 @@ function hostOnMessage(conn, msg){
       conn.send({ type:"full", started:true, unknown:true });
       return;
     }
-    if(onlineGuests().length>=3){ conn.send({ type:"full" }); return; }
+    if(onlineGuests().length>=MAX_PLAYERS-1){ conn.send({ type:"full" }); return; }
     var usedSeats={}; onlineGuests().forEach(function(s){ usedSeats[s.seat]=true; });
     var seat=1; while(usedSeats[seat]) seat++;
     seatGuest(conn, nm, seat, "lobby");
@@ -3397,7 +3411,7 @@ function tryConnectHost(){
       ? (msg.unknown
         ? '<span class="warn-t">⚠️ খেলা চলছে, খালি আসন নেই</span> — আপনি আগে খেলছিলে যে নামে ছিলেন, ঠিক সেই নামটি লিখে আবার চেষ্টা করুন; তাহলেই নিজের আসন ফিরে পাবেন।'
         : '<span class="warn-t">⚠️ খেলা ইতিমধ্যে শুরু হয়ে গেছে</span> — চলমান খেলায় খালি আসন নেই। পরের খেলার জন্য হোস্টকে নতুন রুম খুলতে বলুন।')
-      : '<span class="warn-t">⚠️ রুম ভর্তি</span> — হোস্টের রুমে আর আসন খালি নেই (সর্বোচ্চ ৪ জন)।'); }
+      : '<span class="warn-t">⚠️ রুম ভর্তি</span> — হোস্টের রুমে আর আসন খালি নেই (সর্বোচ্চ ৬ জন)।'); }
   });
   conn.on("close", function(){
     if(NET.hostConn!==conn) return;
@@ -3546,14 +3560,14 @@ function enterSolo(){
 }
 function startSoloGame(){
   var nameInp=document.getElementById("soloNameInput");
-  var nm=(nameInp&&nameInp.value.trim().slice(0,14))||"রাফি";
+  var nm=(nameInp&&nameInp.value.trim().slice(0,14))||DEFAULT_NAMES[0];
   var hostInp=document.getElementById("hostNameInput");
   if(hostInp) hostInp.value=nm;
   /* একা মোডে অনলাইনের কিছুই থাকবে না — peer থাকলে বন্ধ, আসন-রেকর্ড খালি */
   if(NET.peer){ try{ NET.peer.destroy(); }catch(e){} NET.peer=null; }
   NET.isHost=false; NET.isGuest=false; NET.joining=false; NET.seats={}; NET.conns={};
   NET.role="host"; NET.mode="solo"; NET.showRoom=false; NET.gateway=null; setRoomLive(false);
-  var botNames=["মিতু","তানিম","সুমি"];
+  var botNames=DEFAULT_NAMES.slice(1);
   var players=[makePlayer(nm,"human")];
   for(var i=0;i<soloBots;i++) players.push(makePlayer(botNames[i],"bot",soloDiff));
   startGame(players);
@@ -3565,7 +3579,7 @@ function enterPass(){
   if(NET.peer){ try{ NET.peer.destroy(); }catch(e){} NET.peer=null; }
   NET.isHost=false; NET.isGuest=false; NET.joining=false; NET.seats={}; NET.conns={};
   NET.showRoom=false; NET.gateway=null; setRoomLive(false);
-  setupCount=2; setupTypes=["human","human","bot","bot"];
+  setupCount=2; setupTypes=["human","human","bot","bot","bot","bot"];
   hideHome();
   openSetup();
 }
