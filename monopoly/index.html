@@ -170,7 +170,6 @@
       .buybox h3{ margin:0 0 2px; font-size:clamp(11px, 1.45em, 15px); color:var(--gold); }
       .buybox .bname{ font-weight:800; font-size:clamp(12px, 1.55em, 16.5px); line-height:1.3; }
       .buybox .binfo{ font-size:clamp(10px, 1.25em, 13px); line-height:1.48; color:var(--text); }
-      .buybox .bfact{ color:#cfe3c0 !important; font-size:.92em; }
       .buybox .btn-row{ margin-top:8px; }
       .center:has(.buybox.show) .center-mid{ justify-content:flex-start; padding-top:9%; }
       /* বাক্স খোলা থাকলে পেছনের বার্তা/পাশা মিলিয়ে থাকে — লেখা গুলিয়ে যায় না */
@@ -1016,45 +1015,45 @@ var GROUPS = {
 function T(o){ return o; }
 var TILES = [
   T({type:"go", name:"ইজারা অফিস", icon:"🏛️"}),
-  T({type:"prop", name:"বুড়িরহাট", group:"brown", price:60, rents:[2,10,30,90,160,250], fact:"রংপুরের বিখ্যাত গরুর হাট — হাটের দিনে ক্রেতা-বিক্রেতার ভিড়"}),
+  T({type:"prop", name:"বুড়িরহাট", group:"brown", price:60, rents:[2,10,30,90,160,250]}),
   T({type:"bhagya", name:"ভাগ্য পরীক্ষা", icon:"🎁"}),
-  T({type:"prop", name:"হাটখোলা", group:"brown", price:60, rents:[4,20,60,180,320,450], fact:"হাট বসার খোলা মাঠ — প্রায় প্রতিটি শহরেই একটা হাটখোলা আছে"}),
+  T({type:"prop", name:"হাটখোলা", group:"brown", price:60, rents:[4,20,60,180,320,450]}),
   T({type:"tax", name:"রাজস্ব-কর", icon:"🧾", amount:200}),
-  T({type:"station", name:"তিস্তা সেতু টোল", price:200, fact:"চাঁদা নিয়ম — ১টি টোল-ঘর: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০"}),
-  T({type:"prop", name:"স্টেশন বাজার", group:"lblue", price:100, rents:[6,30,90,270,400,550], fact:"রেলস্টেশনের পাশের বাজার — ট্রেন থামলেই গাড়ি আর যাত্রীর ভিড়"}),
+  T({type:"station", name:"তিস্তা সেতু টোল", price:200}),
+  T({type:"prop", name:"স্টেশন বাজার", group:"lblue", price:100, rents:[6,30,90,270,400,550]}),
   T({type:"sujog", name:"সুযোগ গ্রহণ", icon:"❓"}),
-  T({type:"prop", name:"আনন্দ বাজার", group:"lblue", price:100, rents:[6,30,90,270,400,550], fact:"নামে আনন্দ — প্রায় সব এলাকাতেই এমন নামের বাজার মেলে"}),
-  T({type:"prop", name:"সিটি হাট", group:"lblue", price:120, rents:[8,40,100,300,450,600], fact:"শহরের আধুনিক হাট — নামটা এখন সব জায়গাতেই চেনা"}),
+  T({type:"prop", name:"আনন্দ বাজার", group:"lblue", price:100, rents:[6,30,90,270,400,550]}),
+  T({type:"prop", name:"সিটি হাট", group:"lblue", price:120, rents:[8,40,100,300,450,600]}),
   T({type:"jail", name:"থানা-হাজত", sub:"পরিদর্শক", icon:"🔒"}),
-  T({type:"prop", name:"রাজাবাজার", group:"pink", price:140, rents:[10,50,150,450,625,750], fact:"রাজা-নামের বাজার — দেশের নানা শহরেই আছে"}),
-  T({type:"utility", name:"নেসকো", price:150, fact:"বিদ্যুৎ সংযোগের লাইন — পাশার ফল অনুযায়ী বিল"}),
-  T({type:"prop", name:"রাজারহাট", group:"pink", price:140, rents:[10,50,150,450,625,750], fact:"রাজার হাট — উত্তরবঙ্গসহ নানা এলাকায় পরিচিত নাম"}),
-  T({type:"prop", name:"আলমডাঙ্গা হাট", group:"pink", price:160, rents:[12,60,180,500,700,900], fact:"চুয়াডাঙ্গার আলমডাঙ্গার পরিচিত হাট"}),
-  T({type:"station", name:"লালন শাহ সেতু টোল", price:200, fact:"চাঁদা নিয়ম — ১টি টোল-ঘর: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০"}),
-  T({type:"prop", name:"গাংনী বাজার", group:"orange", price:180, rents:[14,70,200,550,750,950], fact:"মেহেরপুরের গাংনীর প্রধান বাজার"}),
+  T({type:"prop", name:"রাজাবাজার", group:"pink", price:140, rents:[10,50,150,450,625,750]}),
+  T({type:"utility", name:"নেসকো", price:150}),
+  T({type:"prop", name:"রাজারহাট", group:"pink", price:140, rents:[10,50,150,450,625,750]}),
+  T({type:"prop", name:"আলমডাঙ্গা হাট", group:"pink", price:160, rents:[12,60,180,500,700,900]}),
+  T({type:"station", name:"লালন শাহ সেতু টোল", price:200}),
+  T({type:"prop", name:"গাংনী বাজার", group:"orange", price:180, rents:[14,70,200,550,750,950]}),
   T({type:"bhagya", name:"ভাগ্য পরীক্ষা", icon:"🎁"}),
-  T({type:"prop", name:"ফিশারি ঘাট", group:"orange", price:180, rents:[14,70,200,550,750,950], fact:"মাছের ঘাট — ভোরে মাছের ট্রাক আর বরফের গাড়ির ভিড়"}),
-  T({type:"prop", name:"আতাইকুলা হাট", group:"orange", price:200, rents:[16,80,220,600,800,1000], fact:"পাবনার আতাইকুলার পরিচিত হাট"}),
+  T({type:"prop", name:"ফিশারি ঘাট", group:"orange", price:180, rents:[14,70,200,550,750,950]}),
+  T({type:"prop", name:"আতাইকুলা হাট", group:"orange", price:200, rents:[16,80,220,600,800,1000]}),
   T({type:"rest", name:"চা-দোকান", sub:"বিশ্রাম", icon:"☕"}),
-  T({type:"prop", name:"বন্দরবাজার", group:"red", price:220, rents:[18,90,250,700,875,1050], fact:"সিলেটের প্রধান বাণিজ্যকেন্দ্র — নামটা সারা দেশেই চেনা"}),
+  T({type:"prop", name:"বন্দরবাজার", group:"red", price:220, rents:[18,90,250,700,875,1050]}),
   T({type:"sujog", name:"সুযোগ গ্রহণ", icon:"❓"}),
-  T({type:"prop", name:"পুরান বাজার", group:"red", price:220, rents:[18,90,250,700,875,1050], fact:"পুরনো শহরের বাজার — প্রায় সব জেলাতেই একটা করে আছে"}),
-  T({type:"prop", name:"চকবাজার", group:"red", price:240, rents:[20,100,300,750,925,1100], fact:"পুরান ঢাকার বিখ্যাত বাজার; চকবাজার নামটা অন্য শহরেও মেলে"}),
-  T({type:"station", name:"শাহ আমানত সেতু টোল", price:200, fact:"চাঁদা নিয়ম — ১টি টোল-ঘর: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০"}),
-  T({type:"prop", name:"বড় বাজার", group:"yellow", price:260, rents:[22,110,330,800,975,1150], fact:"নামেই বড় — দেশের অন্তত আট জেলায় হুবহু এই নামের বাজার আছে"}),
-  T({type:"prop", name:"মহাস্থান হাট", group:"yellow", price:260, rents:[22,110,330,800,975,1150], fact:"বগুড়ার মহাস্থানের বিখ্যাত হাট; সরকারি হাসিল: বড় গরু ৳৮০০, ছোট ৳৬০০ (শুধু ক্রেতা)"}),
-  T({type:"utility", name:"ওয়াসা", price:150, fact:"পানির সংযোগের লাইন — পাশার ফল অনুযায়ী বিল"}),
-  T({type:"prop", name:"সাহেব বাজার", group:"yellow", price:280, rents:[24,120,360,850,1025,1200], fact:"রাজশাহী শহরের প্রধান বাজার"}),
+  T({type:"prop", name:"পুরান বাজার", group:"red", price:220, rents:[18,90,250,700,875,1050]}),
+  T({type:"prop", name:"চকবাজার", group:"red", price:240, rents:[20,100,300,750,925,1100]}),
+  T({type:"station", name:"শাহ আমানত সেতু টোল", price:200}),
+  T({type:"prop", name:"বড় বাজার", group:"yellow", price:260, rents:[22,110,330,800,975,1150]}),
+  T({type:"prop", name:"মহাস্থান হাট", group:"yellow", price:260, rents:[22,110,330,800,975,1150]}),
+  T({type:"utility", name:"ওয়াসা", price:150}),
+  T({type:"prop", name:"সাহেব বাজার", group:"yellow", price:280, rents:[24,120,360,850,1025,1200]}),
   T({type:"gotojail", name:"ভ্রাম্যমাণ আদালতে যাও", icon:"⚖️"}),
-  T({type:"prop", name:"আমিনবাজার", group:"green", price:300, rents:[26,130,390,900,1100,1275], fact:"ঢাকার পশ্চিম প্রান্তের পরিচিত বাজার ও প্রবেশমুখ"}),
-  T({type:"prop", name:"শনির আখড়া", group:"green", price:300, rents:[26,130,390,900,1100,1275], fact:"ঢাকার দক্ষিণ প্রান্তের পরিচিত মোড় ও বাজার এলাকা"}),
+  T({type:"prop", name:"আমিনবাজার", group:"green", price:300, rents:[26,130,390,900,1100,1275]}),
+  T({type:"prop", name:"শনির আখড়া", group:"green", price:300, rents:[26,130,390,900,1100,1275]}),
   T({type:"bhagya", name:"ভাগ্য পরীক্ষা", icon:"🎁"}),
-  T({type:"prop", name:"নিউমার্কেট", group:"green", price:320, rents:[28,150,450,1000,1200,1400], fact:"ঢাকার বিখ্যাত নিউমার্কেট — প্রতিটি বড় শহরেই এমন নাম আছে"}),
-  T({type:"station", name:"পদ্মা সেতু টোল", price:200, fact:"চাঁদা নিয়ম — ১টি টোল-ঘর: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০"}),
+  T({type:"prop", name:"নিউমার্কেট", group:"green", price:320, rents:[28,150,450,1000,1200,1400]}),
+  T({type:"station", name:"পদ্মা সেতু টোল", price:200}),
   T({type:"sujog", name:"সুযোগ গ্রহণ", icon:"❓"}),
-  T({type:"prop", name:"গুলিস্তান", group:"purple", price:350, rents:[35,175,500,1100,1300,1500], fact:"ঢাকার প্রাণকেন্দ্রের বিখ্যাত বাণিজ্যিক এলাকা"}),
+  T({type:"prop", name:"গুলিস্তান", group:"purple", price:350, rents:[35,175,500,1100,1300,1500]}),
   T({type:"tax", name:"বিলাস-কর", icon:"💎", amount:100}),
-  T({type:"prop", name:"কারওয়ান বাজার", group:"purple", price:400, rents:[50,200,600,1400,1700,2000], fact:"ঢাকার সবচেয়ে বড় কাঁচাবাজার — বোর্ডের সবচেয়ে দামি জায়গা"})
+  T({type:"prop", name:"কারওয়ান বাজার", group:"purple", price:400, rents:[50,200,600,1400,1700,2000]})
 ];
 
 
@@ -1877,8 +1876,7 @@ function refreshBuyBox(){
   $("buyBox").innerHTML='<h3>🧾 বাজারের গেটের ইজারা</h3><div class="bname">'+esc(t.name)+'</div><div class="binfo">'+
     "ইজারা নিলে অন্যের গাড়ি এখানে ঢুকলেই আপনি গেটে টোল আদায় করবেন।<br>"+
     "ডাক-মূল্য: <b>"+fmt(t.price)+"</b><br>"+rentTxt+"<br>বন্ধক মূল্য: "+fmt(t.price/2)+"<br>আপনার হাতে: <b>"+fmt(p.money)+"</b>"+
-    (p.money<t.price?'<br><span class="warn">⚠️ টাকা কম — বন্ধক, লাইনম্যান-বিক্রি বা লেনদেনে টাকা তুলে এলে কিনতে পারবেন; ছেড়ে দিলে নিলাম হবে।</span>':"")+
-    (t.fact?'<br><span class="bfact" style="color:#4a5a44">'+(t.type==="station"?"": "বাস্তব তথ্য: ")+esc(t.fact)+"</span>":"")+"</div>"+
+    (p.money<t.price?'<br><span class="warn">⚠️ টাকা কম — বন্ধক, লাইনম্যান-বিক্রি বা লেনদেনে টাকা তুলে এলে কিনতে পারবেন; ছেড়ে দিলে নিলাম হবে।</span>':"")+"</div>"+
     '<div class="btn-row"><button class="primary" id="bbBuy" '+(p.money<t.price?"disabled":"")+'>ইজারা নিন</button><button id="bbDetail">বিবরণ</button><button id="bbSkip">ছেড়ে দিন</button></div>';
   $("bbBuy").onclick=function(){
     if(G.phase!=="buy"||pendingBuyTile!==i||G.owners[i]!=null) return;
@@ -2095,7 +2093,6 @@ function showTileDetails(i){
   else { body+="<p>"+esc(t.name)+" — বিশেষ ঘর।</p>"; }
   body+='<div class="kv"><span>মালিক</span><b>'+(o==null?"সরকার (খাস)":esc(G.players[o].name))+"</b></div>";
   if(G.mortgaged[i]) body+='<p class="warn">এই জায়গা বন্ধক আছে — চাঁদা বন্ধ।</p>';
-  if(t.fact) body+='<p class="small">'+(t.type==="station"?"": "বাস্তব তথ্য: ")+esc(t.fact)+"</p>";
   openModal(esc(t.name), body);
 }
 function showPlayerProps(pi){
