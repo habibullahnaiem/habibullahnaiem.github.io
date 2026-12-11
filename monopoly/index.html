@@ -818,6 +818,7 @@
             • অন্যের বাজারে গাড়ি ঢুকলে গেটে চাঁদা (টোল/হাসিল) দাও; একই রঙের পুরো এরিয়া একজনের হলে চাঁদা দ্বিগুণ।<br/>
             • পুরো এরিয়া থাকলে লাইনম্যান বসাও, ৪ জনের পর টোল প্লাজা — চাঁদা আরও বাড়বে।<br/>
             • সেতু/টানেল টোল-ঘর: ১টা ৳২৫, ২টা ৳৫০, ৩টা ৳১০০, ৪টা ৳২০০। লাইন (নেসকো/ওয়াসা): পাশা ×৪ বা ×১০।<br/>
+            • <b>সুযোগ গ্রহণ</b> ও <b>ভাগ্য পরীক্ষা</b> ঘরে পড়লে কার্ড ওঠে এলোমেলো (র‍্যান্ডম) ক্রমে — প্রতিটি খেলায় দুই ডেক নতুন করে শাফল হয়, কোন কার্ড আসবে আগে থেকে জানা যায় না।<br/>
             • ইজারা অফিস পার হলে সরকারি ভাতা ৳২০০। দেউলিয়া হলে বাদ — শেষে টিকে থাকলেই <b>চাঁদা-সম্রাট</b>!<br/><br/>এটি একটি কাল্পনিক মজার খেলা। বোর্ডের নামগুলো পরিচিত জায়গার নাম মাত্র — কোনো জায়গা, ব্যক্তি বা প্রতিষ্ঠানের বিরুদ্ধে অভিযোগ নয়।
           </p>
         </div>
@@ -1148,12 +1149,25 @@ var BOT_TUNE={
 function botTune(p){ return BOT_TUNE[botLevelOf(p)]||BOT_TUNE.medium; }
 /* কেনার সিদ্ধান্ত ঝুলে থাকা ঘর — টাকা বদলালেই (বন্ধক/বিক্রি/লেনদেন) কেনার বাক্স এই ঘর দিয়েই আবার আঁকা হয় */
 var pendingBuyTile=null;
+/* প্রতিটি খেলা শুরুর সময় সুযোগ ও ভাগ্য — দুই ডেকই আলাদাভাবে শাফল (এলোমেলো)
+   হয়। কার্ড টানা হয় ডেকের উপর থেকে (pop), তাই ডেক শেষ না হওয়া পর্যন্ত একই
+   কার্ড আবার আসে না; ডেক শেষ হলে drawCard আবার শাফল করে নতুন করে শুরু করে।
+   অনলাইন/অফলাইন/Quick Play-তে হোস্টের ডেকই চূড়ান্ত — ডেকের ক্রম ও অবস্থান
+   স্টেট সিঙ্কে (snapshotState) ও সেভে (serializeGame) যায়, সব ফোনে একই কার্ড ওঠে। */
 function freshState(){
   return { started:false, players:[], cur:0, owners:{}, houses:{}, mortgaged:{},
     sujogDeck:shuffle(SUJOG.map(function(_,i){return i;})), bhagyaDeck:shuffle(BHAGYA.map(function(_,i){return i;})),
     phase:"idle", doubles:0, lastSum:0, auction:false, debt:false, animating:false, code:String(10000+Math.floor(Math.random()*90000)) };
 }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+/* সেভ/সিঙ্ক থেকে আসা ডেক যাচাই: শুধু বৈধ, অনন্য কার্ড-সূচক থাকে — খালি ডেকও
+   খালিই থাকে (পরের টানায় নতুন শাফল হবে), ভাঙা/পুরনো সেভে খেলা আটকায় না */
+function cleanDeck(arr, src){
+  if(!Array.isArray(arr)) return null;
+  var seen={}, out=[];
+  arr.forEach(function(i){ if(typeof i==="number"&&i%1===0&&i>=0&&i<src.length&&!seen[i]){ seen[i]=true; out.push(i); } });
+  return out;
+}
 G=freshState();
 
 /* ================= বোর্ড তৈরি ================= */
@@ -1963,7 +1977,10 @@ function finishAuction(){
   } else { log("কেউ দর দিলো না — "+TILES[i].name+" সরকারের খাসেই রইল।"); done(); }
 }
 
-/* ================= কার্ড ================= */
+/* ================= কার্ড =================
+   র‍্যান্ডম টানা: ডেক খেলা শুরুর সময়ই শাফল করা থাকে (freshState), কার্ড ওঠে
+   উপর থেকে একটা করে — ডেক শেষ না হওয়া পর্যন্ত একই কার্ড দুবার আসে না।
+   ডেক শেষ হলে পুরো ডেক আবার শাফল করে নতুন করে শুরু হয়। */
 function drawCard(p, kind, onDone){
   var deck = kind==="sujog" ? G.sujogDeck : G.bhagyaDeck;
   if(!deck.length){ var src=kind==="sujog"?SUJOG:BHAGYA; for(var k=0;k<src.length;k++) deck.push(k); shuffle(deck); }
@@ -2969,8 +2986,9 @@ function loadGameState(s, opts){
   G.cur=Math.min(s.cur||0, G.players.length-1);
   G.owners=s.owners||{}; G.houses=s.houses||{}; G.mortgaged=s.mortgaged||{};
   G.phase=s.phase||"roll"; G.doubles=s.doubles||0; G.lastSum=s.lastSum||0; G.lastDouble=!!s.lastDouble;
-  if(s.sujogDeck&&s.sujogDeck.length) G.sujogDeck=s.sujogDeck.slice();
-  if(s.bhagyaDeck&&s.bhagyaDeck.length) G.bhagyaDeck=s.bhagyaDeck.slice();
+  var sd=cleanDeck(s.sujogDeck,SUJOG), bd=cleanDeck(s.bhagyaDeck,BHAGYA);
+  if(sd) G.sujogDeck=sd;
+  if(bd) G.bhagyaDeck=bd;
   NET.seats={}; NET.conns={};
   G.players.forEach(function(p,i){
     if(i===mySeat) p.type="human";
@@ -3246,8 +3264,9 @@ function applyRemoteState(st){
   NET.prevDecision=di?{ seat:di.seat, kind:di.kind }:null;
   var code=G.code, wasStarted=G.started;
   G.started=st.started; G.players=st.players; G.cur=st.cur; G.owners=st.owners; G.houses=st.houses; G.mortgaged=st.mortgaged; G.phase=st.phase; G.doubles=st.doubles; G.lastSum=st.lastSum; G.lastDouble=!!st.lastDouble; G.code=st.code||code;
-  if(st.sujogDeck) G.sujogDeck=st.sujogDeck;
-  if(st.bhagyaDeck) G.bhagyaDeck=st.bhagyaDeck;
+  var rsd=cleanDeck(st.sujogDeck,SUJOG), rbd=cleanDeck(st.bhagyaDeck,BHAGYA);
+  if(rsd) G.sujogDeck=rsd;
+  if(rbd) G.bhagyaDeck=rbd;
   NET.remotePendingBuy=(st.pendingBuyTile==null?null:st.pendingBuyTile);
   NET.remoteAuction=st.auction||null;
   NET.remoteDebt=st.debt||null;
