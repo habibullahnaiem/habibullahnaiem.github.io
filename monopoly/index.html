@@ -48,7 +48,7 @@
       .card h2{ margin:0 0 8px; font-size:1.02rem; color:var(--text); }
       .log-card{ flex:1; min-height:0; display:flex; flex-direction:column; }
       .log{ flex:1; overflow-y:auto; font-size:.8rem; line-height:1.45; color:var(--ink); min-height:0; padding-right:2px; }
-      .log div{ border-bottom:1px dotted var(--line); padding:2.5px 0; }
+      .log div{ border-bottom:1px dotted var(--line); padding:2.5px 0; white-space:pre-line; }
 
       /* ---------- Board ---------- */
       .board-wrap{ grid-column:2; grid-row:1; position:relative; display:grid; place-items:center; min-height:0; min-width:0; width:100%; height:100%; container-type:size; }
@@ -202,7 +202,7 @@
       .decision-wait > *:not(.net-wait){ visibility:hidden; }
       .net-wait{ position:absolute; inset:0; z-index:5; overflow-y:auto; display:flex; flex-direction:column; justify-content:center; background:rgba(14,16,23,.95); border:1px solid var(--gold-edge); border-radius:12px; padding:12px 14px; text-align:left; }
       .spectator h3{ margin:0 0 4px; color:var(--gold); font-size:1rem; line-height:1.35; }
-      .spectator p{ margin:2px 0; font-size:.9rem; line-height:1.55; color:var(--ink); }
+      .spectator p{ margin:2px 0; font-size:.9rem; line-height:1.55; color:var(--ink); white-space:pre-line; }
       .spectator .spec-note{ color:var(--muted); font-size:.82rem; }
       /* পুনরায় ঢোকার গেটওয়ে: খেলা চললে নিজের নাম/আসন বেছে ফিরে আসা */
       .gateway-seats{ display:flex; flex-direction:column; gap:7px; margin-top:9px; }
@@ -505,7 +505,17 @@
       .home-inner{ max-width:880px; margin:0 auto; }
       .home-head{ text-align:center; margin:6px 0 18px; }
       .home-title{ font-size:clamp(1.7rem,5.4vw,2.5rem); font-weight:800; line-height:1.2; color:var(--gold); margin:0; }
-      .home-sub{ color:var(--muted); font-size:clamp(.92rem,2.6vw,1.05rem); line-height:1.55; margin:6px auto 0; max-width:34em; }
+      .home-sub{ color:var(--muted); font-size:clamp(.92rem,2.6vw,1.05rem); line-height:1.55; margin:6px auto 0; max-width:38em; }
+      /* গল্পের টানাপোড়েন: একই টাকা, দুই পক্ষের দুই নাম */
+      .home-story{ display:flex; align-items:stretch; justify-content:center; gap:10px; margin:14px auto 2px; max-width:720px; }
+      .home-story .voice{ flex:1; min-width:0; padding:9px 13px; border-radius:13px; font-size:.92rem; line-height:1.5; text-align:left; }
+      .home-story .voice b{ display:block; font-size:.8rem; margin-bottom:2px; }
+      .home-story .voice.collector{ background:rgba(229,178,66,.12); border:1px solid var(--gold-edge); }
+      .home-story .voice.collector b{ color:var(--gold); }
+      .home-story .voice.payer{ background:rgba(229,72,77,.1); border:1px solid rgba(229,72,77,.4); }
+      .home-story .voice.payer b{ color:#ff9d9f; }
+      .home-story .vs{ align-self:center; flex:none; font-weight:800; color:var(--muted); font-size:.85rem; }
+      @media (max-width:560px){ .home-story{ flex-direction:column; gap:7px; } .home-story .vs{ align-self:center; } .home-story .voice{ font-size:.88rem; padding:8px 11px; } }
       .home-ask{ text-align:center; font-weight:800; font-size:1.08rem; margin:0 0 12px; }
       .home-notice{ max-width:640px; margin:0 auto 14px; padding:11px 14px; border:1px solid var(--gold-edge); border-radius:14px; background:rgba(229,178,66,.1); font-size:.95rem; line-height:1.6; text-align:center; }
       .home-notice button{ margin-top:8px; }
@@ -613,7 +623,13 @@
       <div class="home-inner">
         <div class="home-head">
           <h1 class="home-title">চাঁদা নেওয়ার মজার খেলা</h1>
-          <p class="home-sub">সরকারি ডাকে ইজারা নাও — অন্যে পড়লেই চাঁদা দাও!</p>
+          <p class="home-sub">বাজারে গাড়ি ঢুকলেই গেটে কর/চাঁদা! সরকারি ডাকে বাজারের ইজারা নাও — অন্যের গাড়ি তোমার গেটে ঢুকলেই আদায় করো, আবার নিজের গাড়ি অন্যের গেটে ঢুকলে দিতেও হবে।</p>
+          <div class="home-story" aria-label="খেলার গল্প">
+            <div class="voice collector"><b>🧾 ইজারাদার (যে নেয়)</b>“ইজারার শর্ত অনুযায়ী এটা বৈধ কর — রসিদও আছে!”</div>
+            <div class="vs">বনাম</div>
+            <div class="voice payer"><b>🚛 চালক (যে দেয়)</b>“গাড়ি ঢুকলেই টাকা? এটা স্রেফ জুলুম!”</div>
+          </div>
+          <p class="home-sub" style="font-size:.9rem">একই টাকার দুই নাম — এই টানাপোড়েনই খেলা। কখনো তুমি আদায়কারী, কখনো তুমিই চালক!</p>
         </div>
 
         <div id="homeMain">
@@ -802,7 +818,7 @@
         <button class="drawer-close" type="button" data-close-drawer aria-label="প্যানেল বন্ধ করুন">✕</button>
         <div class="side-brand">
           <div class="side-title">চাঁদা নেওয়ার মজার খেলা</div>
-          <div class="side-sub">সরকারি ডাকে ইজারা নাও — অন্যে পড়লেই চাঁদা দাও!</div>
+          <div class="side-sub">বাজারে গাড়ি ঢুকলেই গেটে কর/চাঁদা — আদায়কারীর কাছে বৈধ কর, চালকের কাছে জুলুম!</div>
         </div>
         <div class="card log-card" id="logCard">
           <h2>📜 খেলার লগ</h2>
@@ -811,8 +827,9 @@
         <div class="card">
           <h2>ℹ️ নিয়ম এক নজরে</h2>
           <p class="small" style="margin:0">
-            • খালি জায়গায় পড়লে ডাক-মূল্যে ইজারা নাও, না নিলে নিলাম হবে।<br/>
-            • অন্যের জায়গায় পড়লে চাঁদা (টোল/হাসিল) দাও; একই রঙের পুরো এরিয়া একজনের হলে চাঁদা দ্বিগুণ।<br/>
+            • <b>গল্প:</b> বাজারে গাড়ি ঢুকলেই গেটে কর/চাঁদা। যে নেয়, সে বলে ইজারার বৈধ কর; যে দেয়, সে বলে জুলুম। পালা ঘুরলেই ভূমিকাও ঘোরে!<br/>
+            • খালি বাজারে গাড়ি ঢুকলে ডাক-মূল্যে সেই বাজারের ইজারা নাও, না নিলে নিলাম হবে।<br/>
+            • অন্যের বাজারে গাড়ি ঢুকলে গেটে চাঁদা (টোল/হাসিল) দাও; একই রঙের পুরো এরিয়া একজনের হলে চাঁদা দ্বিগুণ।<br/>
             • পুরো এরিয়া থাকলে লাইনম্যান বসাও, ৪ জনের পর টোল প্লাজা — চাঁদা আরও বাড়বে।<br/>
             • সেতু/টানেল টোল-ঘর: ১টা ৳২৫, ২টা ৳৫০, ৩টা ৳১০০, ৪টা ৳২০০। লাইন (নেসকো/ওয়াসা): পাশা ×৪ বা ×১০।<br/>
             • ইজারা অফিস পার হলে সরকারি ভাতা ৳২০০। দেউলিয়া হলে বাদ — শেষে টিকে থাকলেই <b>চাঁদা-সম্রাট</b>!
@@ -1036,48 +1053,48 @@ var TILES = [
 
 /* ================= কার্ড: সুযোগ গ্রহণ ২০ + ভাগ্য পরীক্ষা ২০ ================= */
 var SUJOG = [
-  {t:"ঈদ এলো! কোরবানির হাট জমজমাট — ব্যাপারীরা দলে দলে আসছে।", e:{k:"bonus", v:200}},
-  {t:"সরকারি ভাতা বাড়ল! ইজারা অফিস থেকে বাড়তি ভাতা এলো।", e:{k:"money", v:300}},
-  {t:"মেলা বসল! মেলার স্টল-ভাড়া থেকে আয় হলো।", e:{k:"money", v:150}},
+  {t:"ঈদ এলো! গরুবোঝাই ট্রাকের লাইন বাজারের গেটে — প্রতিটি গাড়ি থেকেই বৈধ কর আদায়!", e:{k:"bonus", v:200}},
+  {t:"ইজারা অফিসের চিঠি: গেট-কর বৈধ! সঙ্গে বাড়তি ভাতাও এলো।", e:{k:"money", v:300}},
+  {t:"মেলা বসল! মেলায় ঢোকার গাড়ির পাস বিক্রি থেকে আয় হলো।", e:{k:"money", v:150}},
   {t:"পজিশন বিক্রি! ফুটপাতের একটা পজিশন বেচে দিলেন।", e:{k:"money", v:500}},
-  {t:"হাসিলের রসিদে অঙ্ক লেখা নেই — ক্রেতা বুঝতেই পারল না কত দিলো!", e:{k:"money", v:50}},
-  {t:"“খুচরা নেই” বলে ১০ টাকা বেশি নিলেন — কেউ টের পেল না।", e:{k:"money", v:10}},
-  {t:"গরুর হাটে ভিড়! বড় বড় ষাঁড় আসছে দলে দলে।", e:{k:"money", v:100}},
-  {t:"লাইনম্যানের বুদ্ধি! সে জানাল কোন বাসটা কখন আসবে।", e:{k:"money", v:100}},
-  {t:"সাংবাদিক এলো, ক্যামেরা দেখে সবাই সাধু সেজে গেল — জরিমানা এড়ালেন, হাসিলও আদায় হলো!", e:{k:"money", v:100}},
+  {t:"রসিদে সিল-সই দেখে চালক ‘বৈধ কর’ মেনে দিয়ে গেল — অঙ্কটা সে পড়েই দেখল না!", e:{k:"money", v:50}},
+  {t:"“খুচরা নেই, পরেরবার সমন্বয় হবে” — চালক মাথা নেড়ে গাড়ি ছাড়ল, বাড়তি টাকাটা গেটেই রয়ে গেল।", e:{k:"money", v:10}},
+  {t:"গরুর হাটে ভিড়! ষাঁড়বোঝাই ট্রাক ঢুকছে একের পর এক — গেটে আদায় জমজমাট।", e:{k:"money", v:100}},
+  {t:"লাইনম্যানের বুদ্ধি! সে জানে কোন ট্রাকটা কখন গেটে ঢুকবে — আদায়ের সময় ঠিকঠাক।", e:{k:"money", v:100}},
+  {t:"সাংবাদিক এলো, ক্যামেরা দেখে রসিদের বই বের হলো — সবাই বৈধ সেজে গেল, করও আদায় হলো!", e:{k:"money", v:100}},
   {t:"ডাকের খবর! পরের নিলামে আপনার পরিচিত লোক আছে — দরে ছাড় পাবেন, আগাম বায়নাও পেলেন।", e:{k:"auctionDiscount", m:50}},
-  {t:"ট্রাকের বহর এলো! ঘাটে একসঙ্গে ১০ ট্রাক।", e:{k:"money", v:200}},
-  {t:"হকারদের স্মার্ট কার্ড দিলেন — মাসের ফি জমা পড়ল।", e:{k:"money", v:100}},
-  {t:"বাসের বহর! টার্মিনালে একদিনে ২৪০ বাস।", e:{k:"money", v:150}},
-  {t:"সেতুতে যানজট! পদ্মা সেতুতে গাড়ির লাইন লেগেছে।", e:{k:"bonus", v:100}},
+  {t:"ট্রাকের বহর এলো! বাজারের গেটে একসঙ্গে ১০ ট্রাক — প্রতিটির কাছেই বৈধ কর!", e:{k:"money", v:200}},
+  {t:"ভ্যান-রিকশাকে ‘বাজার প্রবেশ কার্ড’ দিলেন — মাসের ফি জমা পড়ল।", e:{k:"money", v:100}},
+  {t:"বাসের বহর! একদিনে ২৪০ বাস গেট পার হলো — প্রতিবারই টোল আদায়।", e:{k:"money", v:150}},
+  {t:"সেতুতে যানজট! গাড়ির লাইন লেগেছে — লাইন যত লম্বা, টোল আদায় তত জমজমাট।", e:{k:"bonus", v:100}},
   {t:"জেল-মুক্তির কার্ড — থানার বড়বাবু চেনা লোক! সঙ্গে বকশিশ বাবদ কিছু টাকাও মিলল।", e:{k:"getout", m:50}},
-  {t:"মাছের মৌসুম! জলমহাল ভরে গেছে মাছে।", e:{k:"money", v:120}},
+  {t:"মাছের মৌসুম! মাছবোঝাই পিকআপের লাইন বাজারের গেটে — প্রতিটি গাড়িতেই কর।", e:{k:"money", v:120}},
   {t:"চা-দোকানে আড্ডা — লাইনম্যানদের সব খবর পেলেন।", e:{k:"bonus", v:80}},
   {t:"নবায়ন ছাড়! এই বছর ইজারা নবায়ন ফি মওকুফ।", e:{k:"money", v:100}},
-  {t:"বড় গরু এলো হাটে! হাসিল বাবদ বাড়তি পেলেন।", e:{k:"money", v:80}},
-  {t:"রাস্তায় জ্যাম! বাসগুলো ঘণ্টার পর ঘণ্টা দাঁড়িয়ে আছে — অপেক্ষার ভাড়া আদায় হলো।", e:{k:"perStation", v:50, m:50}}
+  {t:"বড় ট্রাকে বড় গরু এলো হাটে! গাড়ি বড়, তাই গেট-করও বড় — বাড়তি পেলেন।", e:{k:"money", v:80}},
+  {t:"রাস্তায় জ্যাম! গাড়িগুলো ঘণ্টার পর ঘণ্টা গেটে দাঁড়িয়ে — অপেক্ষার ফিও আদায় হলো।", e:{k:"perStation", v:50, m:50}}
 ];
 var BHAGYA = [
-  {t:"ভ্রাম্যমাণ আদালত হাজির! অতিরিক্ত হাসিলের জন্য জরিমানা।", e:{k:"money", v:-100}},
-  {t:"ফেরি ১৮ ঘণ্টা বন্ধ! ঘাটের আয় বন্ধ — সবাই আটকে আছে, লোকসানও হলো।", e:{k:"skip", m:-50}},
+  {t:"চালকদের অভিযোগে ভ্রাম্যমাণ আদালত হাজির! গেটে অতিরিক্ত আদায়ের জন্য জরিমানা।", e:{k:"money", v:-100}},
+  {t:"ফেরি ১৮ ঘণ্টা বন্ধ! ট্রাক আটকে আছে ওপারে, বাজারে গাড়ি ঢুকল না — লোকসান হলো।", e:{k:"skip", m:-50}},
   {t:"পলো শিকারিরা বিলে নেমেছে! জলমহালের মাছ লুট হয়ে গেল।", e:{k:"money", v:-200}},
-  {t:"লাইনম্যান ধর্মঘট! কেউ চাঁদা তুলতে এলো না — বকেয়া বেতনও গুনতে হলো।", e:{k:"nocollect", m:-40}},
-  {t:"বৃষ্টি! হাট ভেসে গেল — ক্রেতা-বিক্রেতা সব পালাল, মালামালও নষ্ট হলো।", e:{k:"nocollect", m:-40}},
+  {t:"লাইনম্যান ধর্মঘট! গেটে কেউ নেই, গাড়িগুলো ফ্রি ঢুকে গেল — বকেয়া বেতনও গুনতে হলো।", e:{k:"nocollect", m:-40}},
+  {t:"বৃষ্টি! হাট ভেসে গেল — বাজারে গাড়িই ঢুকল না, আদায় বন্ধ, মালামালও নষ্ট হলো।", e:{k:"nocollect", m:-40}},
   {t:"উচ্ছেদ অভিযান! ফুটপাতের দোকান তুলে দেওয়া হলো।", e:{k:"money", v:-60}},
-  {t:"গরু পারের টোল ১১০-র বদলে ১,৭০০ চাইলেন! ক্রেতা পালিয়ে গেল, উল্টো জরিমানা।", e:{k:"money", v:-50}},
-  {t:"ট্রাক আটকে গেল ঘাটে — চালককে চা খাওয়াতে হলো।", e:{k:"money", v:-20}},
+  {t:"গরুবোঝাই গাড়ির টোল ১১০-র বদলে ১,৭০০ চাইলেন! চালক গাড়ি ঘুরিয়ে পালাল, উল্টো জরিমানা।", e:{k:"money", v:-50}},
+  {t:"ট্রাক আটকে গেল গেটে — চালক বলল ‘এটা জুলুম!’, তাকে চা খাইয়ে ঠান্ডা করতে হলো।", e:{k:"money", v:-20}},
   {t:"ইজারা নবায়ন! প্রতিটি ইজারা-জায়গায় ৳১০ করে ফি, সঙ্গে স্থির ফি ৳৩০ দিতে হবে।", e:{k:"perProp", v:-10, m:-30}},
   {t:"লাইনম্যানের বেতন দিন — ওদেরও তো সংসার আছে! প্রতিটি লাইনম্যানের জন্য ৳২৫, সঙ্গে বোনাস ৳৩০।", e:{k:"perHouse", v:-25, m:-30}},
   {t:"বিল শুকিয়ে মাছ ধরলেন! পরিবেশ অধিদপ্তরের নোটিশ এলো।", e:{k:"money", v:-150}},
-  {t:"ভ্রাম্যমাণ আদালতে যান! হাসিলের হিসাব মেলেনি — জরিমানাও গুনতে হলো।", e:{k:"jail", m:-50}},
-  {t:"রসিদের বই শেষ! নতুন বই কিনতে হবে।", e:{k:"money", v:-30}},
+  {t:"ভ্রাম্যমাণ আদালতে যান! গেট-করের রসিদের হিসাব মেলেনি — জরিমানাও গুনতে হলো।", e:{k:"jail", m:-50}},
+  {t:"রসিদের বই শেষ! রসিদ ছাড়া কর নেওয়ায় চালকদের হট্টগোল — নতুন বই কিনতেই হবে।", e:{k:"money", v:-30}},
   {t:"ডাকের প্রতিদ্বন্দ্বী! পরের নিলামে কঠিন লড়াই হবে — দর বেশি পড়বে, জামানতও জমা দিতে হলো।", e:{k:"auctionUp", m:-50}},
-  {t:"সাংবাদিকের ক্যামেরা! খবর হয়ে গেল — সবাই দেখে ফেলেছে।", e:{k:"money", v:-80}},
-  {t:"হাটে মারামারি! হাসিল বন্ধ হয়ে গেল — ভাঙচুরের খরচও এলো।", e:{k:"nocollect", m:-40}},
+  {t:"সাংবাদিকের ক্যামেরা! চালকের ‘এটা জুলুম’ সাক্ষাৎকার খবর হয়ে গেল — সবাই দেখে ফেলেছে।", e:{k:"money", v:-80}},
+  {t:"গেটে চালক-লাইনম্যান বচসা! আদায় বন্ধ হয়ে গেল — ভাঙচুরের খরচও এলো।", e:{k:"nocollect", m:-40}},
   {t:"পন্টুন ভেঙে গেল! ঘাট মেরামত করতে হবে।", e:{k:"money", v:-120}},
-  {t:"ঈদের পর হাট ফাঁকা! ক্রেতা নেই, বিক্রেতা নেই।", e:{k:"money", v:-50}},
-  {t:"পুলিশের চেকপোস্ট! কাগজপত্র দেখাতে হলো।", e:{k:"money", v:-40}},
-  {t:"বাস ধর্মঘট! টার্মিনাল ফাঁকা পড়ে আছে — রক্ষণাবেক্ষণের খরচ তবু গুনতে হলো।", e:{k:"nocollect", m:-40}}
+  {t:"ঈদের পর হাট ফাঁকা! বাজারে গাড়ি নেই, গেটে আদায়ও নেই।", e:{k:"money", v:-50}},
+  {t:"পুলিশের চেকপোস্ট! কাগজে গেট-করের অনুমতি খুঁজে পাওয়া গেল না — জরিমানা গুনতে হলো।", e:{k:"money", v:-40}},
+  {t:"পরিবহন ধর্মঘট! বাজারে গাড়ি ঢুকল না, গেট ফাঁকা — রক্ষণাবেক্ষণের খরচ তবু গুনতে হলো।", e:{k:"nocollect", m:-40}}
 ];
 </script>
 <script>
@@ -1391,7 +1408,7 @@ function showDebtDashboard(){
     : impossible
       ? '<p class="cash-note bad">⚠️ সব লাইনম্যান বিক্রি ও সব জায়গা বন্ধক দিলেও আরও '+fmt(target-cash-total)+' কম পড়বে — এই পরিশোধ কোনোভাবেই মিটবে না।</p>'
       : '<p class="cash-note">নিচে বন্ধক/বিক্রি করে অন্তত <b>'+fmt(shortfall)+'</b> তুলুন — হিসাব সঙ্গে সঙ্গে হালনাগাদ হবে, টাকা মিটলেই পরিশোধ বাটন চালু হবে।</p>';
-  var body='<p style="margin-top:0">'+esc(d.reason)+'</p>'
+  var body='<p style="margin-top:0;white-space:pre-line">'+esc(d.reason)+'</p>'
     +cashBoardHTML(cash, d.mode==="negative"?"🧾 বকেয়া ছিল":"🧾 দিতে হবে", d.amount, shortfall, note)
     +'<div class="mrow"><button class="primary" id="payDebtBtn" '+(canPay?"":"disabled")+'>'+(d.mode==="negative"?"✅ ঠিক আছে — পালা চালিয়ে যান":"✅ পরিশোধ করুন "+fmt(d.amount))+'</button>'
     +(impossible?'<button class="danger" id="bankruptDebtBtn">💥 দেউলিয়া স্বীকার করুন</button>':"")
@@ -1601,6 +1618,7 @@ function startGame(players){
   var code=G.code; G=freshState(); G.code=code; G.started=true; G.players=players; G.phase="roll";
   closeModal(); $("gameLog").innerHTML=""; hideBuy();
   log("খেলা শুরু! সবাই "+fmt(1500)+" করে পেলেন। কোড: "+bn(G.code));
+  log("🚛 গল্প শুরু: বাজারে গাড়ি ঢুকলেই গেটে কর/চাঁদা — যে নেবে সে বলবে বৈধ কর, যে দেবে সে বলবে জুলুম!");
   log("প্রথমে পাশা ফেলুন: "+players[0].name);
   renderAll(players[0].name+" — পাশা ফেলুন!");
   maybeBot();
@@ -1726,6 +1744,31 @@ function moveAndResolve(steps, dbl){
 }
 function sendToJail(p){ p.pos=10; p.inJail=true; p.jailTurns=0; G.doubles=0; log(p.name+" থানা-হাজতে গেলেন!"); renderTiles(); var pi=G.players.indexOf(p); var el=document.querySelector('#tile10 .pawn[data-pi="'+pi+'"]'); if(el) el.classList.add("land"); var t10=$("tile10"); if(t10){ t10.classList.add("land-glow"); setTimeout(function(){ t10.classList.remove("land-glow"); },650); } }
 
+/* গল্পের প্রাণ: একই টাকা, দুই পক্ষের দুই নাম। গাড়ি অন্যের বাজারে ঢুকলেই
+   আদায়কারী বৈধতার যুক্তি দেয়, চালক জুলুমের অভিযোগ তোলে — লাইনগুলো
+   পালা করে ঘোরে। পালা-ক্রমটা হোস্ট/লোকালেই এগোয় আর লগ ও ঋণ-বাক্সের
+   লেখা স্ন্যাপশটে সব ফোনে যায়, তাই সব স্ক্রিনে একই সংলাপ দেখায়। */
+var COLLECTOR_LINES=[
+  "ইজারার শর্ত অনুযায়ী এটা বৈধ কর — রসিদও আছে!",
+  "সরকারি ডাকে ইজারা নিয়েছি, গেট-কর নেওয়া আমার অধিকার!",
+  "এটা চাঁদা নয়, বাজার উন্নয়ন ফি — খাতায় লেখা আছে!",
+  "রসিদ কেটে দিচ্ছি, তাহলে অবৈধ হয় কী করে?",
+  "বাজারের রাস্তা-ঘাট মেরামত হয় এই টাকাতেই!",
+  "নিয়ম সবার জন্য এক — গাড়ি ঢুকলেই কর দিতে হয়!"
+];
+var PAYER_LINES=[
+  "গাড়ি ঢুকলেই টাকা? এটা স্রেফ জুলুম!",
+  "রসিদ থাকলেই কি জুলুম বৈধ হয়ে যায়?",
+  "মাল বেচার আগেই গেটে টাকা — এ কেমন বিচার?",
+  "প্রতিদিন এই গেটে টাকা দিতে দিতে পুঁজি শেষ!",
+  "উন্নয়ন ফি বললেই হলো? রাস্তার গর্ত তো আগের মতোই!",
+  "আজ কর, কাল হাসিল — নাম বদলায়, জুলুম বদলায় না!"
+];
+var rentTalkSeq=0;
+function rentTalk(payer, owner){
+  var k=rentTalkSeq++;
+  return "🧾 "+owner.name+": “"+COLLECTOR_LINES[k%COLLECTOR_LINES.length]+"”\n🚛 "+payer.name+": “"+PAYER_LINES[k%PAYER_LINES.length]+"”";
+}
 function calcRent(i, owner){
   var t=TILES[i];
   if(t.type==="station"){ var n=stationCount(owner); return 25*Math.pow(2,n-1); }
@@ -1752,16 +1795,18 @@ function resolveTile(p, dbl){
     if(o==null){ offerBuy(p,i); return; }
     if(o!==G.cur && !G.mortgaged[i]){
       var owner=G.players[o], rent=calcRent(i,o);
-      if(owner.noCollect){ owner.noCollect=false; log(owner.name+"-এর চাঁদা এই চাল বন্ধ ছিল — "+p.name+" কিছু দিলেন না।"); }
+      if(owner.noCollect){ owner.noCollect=false; log("🚛 "+p.name+"-এর গাড়ি "+t.name+"-এ ঢুকল, কিন্তু গেটে আদায়কারী নেই — "+owner.name+"-এর চাঁদা এই চাল বন্ধ, গাড়ি ফ্রি ঢুকে গেল!"); }
       else{
-        chargePlayer(G.cur, rent, p.name+" "+owner.name+"-এর জায়গা "+t.name+"-এ পড়েছেন — চাঁদা "+fmt(rent)+" দিতে হবে "+owner.name+"-কে।", o, function(paid){
-          if(paid){ log(p.name+" "+fmt(rent)+" চাঁদা দিলেন "+owner.name+"-কে ("+t.name+")। হাতে রইল "+fmtSigned(p.money)+"।"); toast(p.name+" → "+owner.name+": "+fmt(rent)); }
+        var talk=rentTalk(p, owner);
+        log("🚛 "+p.name+"-এর গাড়ি "+owner.name+"-এর বাজার "+t.name+"-এর গেটে ঢুকেছে — কর/চাঁদা "+fmt(rent)+"!\n"+talk);
+        chargePlayer(G.cur, rent, p.name+"-এর গাড়ি "+owner.name+"-এর বাজার "+t.name+"-এ ঢুকেছে — গেটে কর/চাঁদা "+fmt(rent)+" দিতে হবে "+owner.name+"-কে।\n"+talk, o, function(paid){
+          if(paid){ log(p.name+" "+fmt(rent)+" দিয়ে গেট পার হলেন ("+t.name+")। হাতে রইল "+fmtSigned(p.money)+"।"); toast("🚛 "+p.name+" → "+owner.name+": "+fmt(rent)); }
           afterResolve();
         }, { kind:"afterResolve" });
         return;
       }
-    } else if(o===G.cur){ log(p.name+" নিজের জায়গা "+t.name+"-এ এলেন।"); }
-    else log(t.name+" বন্ধক আছে — চাঁদা নেই।");
+    } else if(o===G.cur){ log("🚛 "+p.name+"-এর গাড়ি নিজের বাজার "+t.name+"-এ ঢুকল — নিজের গেটে নিজের কর মাফ!"); }
+    else log(t.name+" বন্ধক আছে — গেটে আদায় বন্ধ, চাঁদা নেই।");
   }
   else if(t.type==="jail"){ log(p.name+" থানা-হাজতে শুধু দেখা করতে গেলেন।"); }
   else if(t.type==="rest"){ log(p.name+" চা-দোকানে বিশ্রাম নিলেন।"); }
@@ -1786,13 +1831,14 @@ function refreshBuyBox(){
   if(!G||!G.started||G.phase!=="buy"||pendingBuyTile==null) return;
   var p=cur(), i=pendingBuyTile, t=TILES[i];
   if(!p||!t||p.pos!==i||G.owners[i]!=null) return;
-  var rentTxt = t.type==="prop" ? "চাঁদা "+fmt(t.rents[0])+" – "+fmt(t.rents[5]) : (t.type==="station" ? "চাঁদা — ১টি: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০" : "চাঁদা পাশা ×৪ / ×১০");
+  var rentTxt = t.type==="prop" ? "গাড়ি ঢুকলে গেটে কর/চাঁদা "+fmt(t.rents[0])+" – "+fmt(t.rents[5]) : (t.type==="station" ? "গাড়ি পার হলে টোল — ১টি: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০" : "গেটে চাঁদা পাশা ×৪ / ×১০");
   $("buyBox").className="cbox buybox show";
-  $("buyBox").innerHTML='<h3>🛒 ক্রয় বিবরণ</h3><div class="bname">'+esc(t.name)+'</div><div class="binfo">'+
+  $("buyBox").innerHTML='<h3>🧾 বাজারের গেটের ইজারা</h3><div class="bname">'+esc(t.name)+'</div><div class="binfo">'+
+    "ইজারা নিলে অন্যের গাড়ি এখানে ঢুকলেই আপনি বৈধ করের দাবিতে আদায় করবেন — চালক অবশ্য বলবে জুলুম!<br>"+
     "ডাক-মূল্য: <b>"+fmt(t.price)+"</b><br>"+rentTxt+"<br>বন্ধক মূল্য: "+fmt(t.price/2)+"<br>আপনার হাতে: <b>"+fmt(p.money)+"</b>"+
     (p.money<t.price?'<br><span class="warn">⚠️ টাকা কম — বন্ধক, লাইনম্যান-বিক্রি বা লেনদেনে টাকা তুলে এলে কিনতে পারবেন; ছেড়ে দিলে নিলাম হবে।</span>':"")+
     (t.fact?'<br><span class="bfact" style="color:#4a5a44">'+(t.type==="station"?"": "বাস্তব তথ্য: ")+esc(t.fact)+"</span>":"")+"</div>"+
-    '<div class="btn-row"><button class="primary" id="bbBuy" '+(p.money<t.price?"disabled":"")+'>কিনুন</button><button id="bbDetail">বিবরণ</button><button id="bbSkip">স্কিপ</button></div>';
+    '<div class="btn-row"><button class="primary" id="bbBuy" '+(p.money<t.price?"disabled":"")+'>ইজারা নিন</button><button id="bbDetail">বিবরণ</button><button id="bbSkip">ছেড়ে দিন</button></div>';
   $("bbBuy").onclick=function(){
     if(G.phase!=="buy"||pendingBuyTile!==i||G.owners[i]!=null) return;
     if(cur().money<t.price){ toast("টাকা কম — আগে বন্ধক/বিক্রি/লেনদেনে টাকা তুলুন!"); refreshBuyBox(); return; }
@@ -1814,13 +1860,13 @@ function offerBuy(p,i){
   }
   G.phase="buy"; pendingBuyTile=i;
   refreshBuyBox();
-  renderCenter(p.name+" পড়েছেন "+t.name+"-এ — কিনবেন নাকি ছেড়ে দেবেন?");
+  renderCenter(p.name+"-এর গাড়ি "+t.name+"-এ ঢুকেছে — এই বাজারের ইজারা নেবেন নাকি ছেড়ে দেবেন?");
   renderPlayers(); renderTiles();
 }
 function completesSet(pi,i){ var t=TILES[i]; if(t.type!=="prop") return false; return groupTiles(t.group).every(function(x){ return x===i || G.owners[x]===pi; }); }
 function grantTile(pi,i,price){
   var p=G.players[pi]; G.owners[i]=pi;
-  log(p.name+" "+fmt(price)+" দিয়ে "+TILES[i].name+"-এর ইজারা নিলেন। 🎉");
+  log(p.name+" "+fmt(price)+" দিয়ে "+TILES[i].name+"-এর ইজারা নিলেন। 🎉 এবার অন্যের গাড়ি ঢুকলেই গেটে বৈধ করের দাবি তাঁর — চালকদের কাছে অবশ্য সেটা জুলুম!");
   renderAll();
 }
 function buyTile(pi,i,price){
@@ -3057,8 +3103,8 @@ function decisionSpectator(di){
   if(di.kind==="buy"){
     var i=(pendingBuyTile!=null?pendingBuyTile:p.pos), t=TILES[i];
     return { title:"👀 "+nm+" সিদ্ধান্ত নিচ্ছেন…",
-      detail:nm+" পড়েছেন «"+t.name+"»-এ — ডাক-মূল্য "+fmt(t.price)+"। তার হাতে আছে "+fmt(p.money)+"।",
-      note:"কিনুন/স্কিপ বাটন শুধু "+nm+"-এর ফোনেই আছে। তিনি কিনলে এখানেই খবর পাবেন; ছেড়ে দিলে নিলাম হবে।" };
+      detail:nm+"-এর গাড়ি ঢুকেছে «"+t.name+"»-এ — ইজারার ডাক-মূল্য "+fmt(t.price)+"। তার হাতে আছে "+fmt(p.money)+"।",
+      note:"ইজারা নিন/ছেড়ে দিন বাটন শুধু "+nm+"-এর ফোনেই আছে। তিনি ইজারা নিলে এখানেই খবর পাবেন; ছেড়ে দিলে নিলাম হবে।" };
   }
   if(di.kind==="auction"&&AUC){
     var t2=TILES[AUC.tile];
