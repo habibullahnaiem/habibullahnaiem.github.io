@@ -115,32 +115,26 @@
       .center-mid{ position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.45em; padding:6px; text-align:center; }
       .turn-pill{ display:inline-flex; align-items:center; gap:6px; background:rgba(251,245,230,.85); border:1.5px solid rgba(0,0,0,.25); border-radius:999px; padding:2px 12px 2px 4px; font-weight:800; font-size:clamp(10px, 1.45em, 16px); color:#26351f; }
       .turn-pill .pawn{ width:20px; height:20px; min-width:20px; min-height:20px; font-size:11px; }
-      .dice-row{ display:flex; gap:10px; align-items:center; perspective:520px; perspective-origin:50% 40%; min-height:clamp(44px, 6em, 66px); }
-      .die{ width:clamp(30px, 4.6em, 52px); height:clamp(30px, 4.6em, 52px); background:linear-gradient(145deg,#ffffff,#e9e6d8); border-radius:9px; border:1.5px solid #b9b98a; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:4px; box-shadow:0 4px 10px rgba(0,0,0,.35), inset 0 1px 0 #fff, inset 0 -3px 6px rgba(0,0,0,.12); transform-style:preserve-3d; will-change:transform; }
-      /* পাশা ছোঁড়া: 3D-র মতো উপরে উঠে ঘুরে নামে — দুটো পাশা আলাদা ছন্দে */
-      .die.rolling{ animation:diceToss .78s cubic-bezier(.22,.9,.32,1) both; }
-      .die.rolling.d2{ animation-name:diceToss2; animation-delay:.06s; }
-      @keyframes diceToss{
-        0%{ transform:translateY(0) rotateX(0) rotateY(0) rotateZ(0) scale(1); box-shadow:0 4px 10px rgba(0,0,0,.35); }
-        28%{ transform:translateY(-30px) rotateX(190deg) rotateY(120deg) rotateZ(-14deg) scale(1.14); box-shadow:0 26px 18px -6px rgba(0,0,0,.28); }
-        55%{ transform:translateY(-10px) rotateX(330deg) rotateY(260deg) rotateZ(8deg) scale(1.05); box-shadow:0 12px 12px rgba(0,0,0,.3); }
-        78%{ transform:translateY(3px) rotateX(372deg) rotateY(348deg) rotateZ(-3deg) scale(.97); box-shadow:0 2px 6px rgba(0,0,0,.4); }
-        90%{ transform:translateY(-6px) rotateX(360deg) rotateY(360deg) rotateZ(0) scale(1.02); box-shadow:0 8px 10px rgba(0,0,0,.3); }
-        100%{ transform:translateY(0) rotateX(360deg) rotateY(360deg) rotateZ(0) scale(1); box-shadow:0 4px 10px rgba(0,0,0,.35); }
-      }
-      @keyframes diceToss2{
-        0%{ transform:translateY(0) rotateX(0) rotateY(0) rotateZ(0) scale(1); box-shadow:0 4px 10px rgba(0,0,0,.35); }
-        30%{ transform:translateY(-24px) rotateX(-160deg) rotateY(-210deg) rotateZ(16deg) scale(1.12); box-shadow:0 22px 16px -6px rgba(0,0,0,.28); }
-        58%{ transform:translateY(-8px) rotateX(-300deg) rotateY(-320deg) rotateZ(-9deg) scale(1.04); box-shadow:0 11px 12px rgba(0,0,0,.3); }
-        80%{ transform:translateY(3px) rotateX(-368deg) rotateY(-356deg) rotateZ(3deg) scale(.97); box-shadow:0 2px 6px rgba(0,0,0,.4); }
-        91%{ transform:translateY(-5px) rotateX(-360deg) rotateY(-360deg) rotateZ(0) scale(1.02); box-shadow:0 8px 10px rgba(0,0,0,.3); }
-        100%{ transform:translateY(0) rotateX(-360deg) rotateY(-360deg) rotateZ(0) scale(1); box-shadow:0 4px 10px rgba(0,0,0,.35); }
-      }
-      .die.settle{ animation:dieSettle .22s ease-out both; }
-      @keyframes dieSettle{ 0%{ transform:scale(1.1); } 100%{ transform:scale(1); } }
-      .die i{ display:flex; align-items:center; justify-content:center; }
-      .die i::after{ content:""; width:55%; height:55%; border-radius:50%; background:#222; opacity:0; }
-      .die i.on::after{ opacity:1; }
+      .dice-row{ display:flex; gap:16px; align-items:center; perspective:640px; perspective-origin:50% 38%; min-height:clamp(48px, 6.4em, 72px); }
+      /* আসল 3D ছক্কা: ছয় মুখের কিউব — সামনে ১, পেছনে ৬, ডানে ৩, বামে ৪, উপরে ২, নিচে ৫; বিপরীত জোড়া ১–৬, ২–৫, ৩–৪ (যোগফল ৭) */
+      .die-scene{ --ds:clamp(32px, 4.8em, 54px); width:var(--ds); height:var(--ds); transform-style:preserve-3d; flex:none; }
+      .die-tilt{ width:100%; height:100%; transform-style:preserve-3d; transform:rotateX(-16deg) rotateY(20deg); }
+      .cube{ position:relative; width:100%; height:100%; transform-style:preserve-3d; will-change:transform; }
+      .cube .face{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:9%; background:linear-gradient(145deg,#ffffff,#e9e6d8); border:1.5px solid #b3b183; border-radius:5px; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:inset 0 0 10px rgba(60,50,10,.14), inset 0 1px 0 #fff; }
+      .cube .face.top{ background:linear-gradient(145deg,#ffffff,#f2f0e4); }
+      .cube .face.bottom{ background:linear-gradient(145deg,#d8d5c6,#c4c1b2); }
+      .cube .face.left,.cube .face.right{ background:linear-gradient(145deg,#f4f2e8,#dbd8ca); }
+      .cube .face.front{ transform:rotateY(0deg) translateZ(calc(var(--ds)/2)); }
+      .cube .face.back{ transform:rotateY(180deg) translateZ(calc(var(--ds)/2)); }
+      .cube .face.right{ transform:rotateY(90deg) translateZ(calc(var(--ds)/2)); }
+      .cube .face.left{ transform:rotateY(-90deg) translateZ(calc(var(--ds)/2)); }
+      .cube .face.top{ transform:rotateX(90deg) translateZ(calc(var(--ds)/2)); }
+      .cube .face.bottom{ transform:rotateX(-90deg) translateZ(calc(var(--ds)/2)); }
+      /* পাশা ছোঁড়া: কিউবের ঘূর্ণন JS (Web Animations) দিয়ে হয় — rollCube দেখুন */
+      .cube .face i{ display:flex; align-items:center; justify-content:center; }
+      .cube .face i::after{ content:""; width:62%; height:62%; border-radius:50%; background:radial-gradient(circle at 35% 30%, #555, #141414 70%); opacity:0; box-shadow:inset 0 1px 3px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.5); }
+      .cube .face i.on::after{ opacity:1; }
+      .cube .face[data-v="1"] i.on::after{ width:84%; height:84%; }
       .cmsg{ font-size:clamp(9.5px, 1.35em, 15px); font-weight:700; color:#20381f; min-height:2.1em; line-height:1.35; max-width:34em; text-shadow:0 1px 0 rgba(255,255,255,.4); }
       .btn-row{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
       .btn-row button{ font-size:clamp(10px, 1.3em, 14.5px); padding:.4rem .65rem; }
@@ -247,7 +241,7 @@
       .draw-card.bhagya{ background:linear-gradient(150deg,#e0488a,#b82368); }
       .draw-card.sujog{ background:linear-gradient(150deg,#1b6e41,#124d2d); }
       @media (prefers-reduced-motion: reduce){
-        .die.rolling,.die.rolling.d2,.die.settle,.pawn.hop,.pawn.land,.deck-card.deck-draw,.flip-inner{ animation-duration:.01s !important; animation-delay:0s !important; }
+        .pawn.hop,.pawn.land,.deck-card.deck-draw,.flip-inner{ animation-duration:.01s !important; animation-delay:0s !important; }
       }
       .draw-card .dc-t{ font-family:"Tiro Bangla",serif; font-weight:800; font-size:1.2rem; margin-bottom:6px; }
       .draw-card p{ margin:0; line-height:1.6; font-size:1rem; }
@@ -294,13 +288,12 @@
             <div class="deck-card deck-sujog"><div class="dc-in"><span class="dc-icon">❓</span><span class="dc-name">সুযোগ গ্রহণ</span></div></div>
             <div class="center-mid">
               <span class="turn-pill" id="turnPill"><span class="pawn" style="background:#999">?</span><span>খেলা শুরু হয়নি</span></span>
-              <div class="dice-row"><div class="die" id="die1"></div><div class="die d2" id="die2"></div></div>
+              <div class="dice-row"><div class="die-scene"><div class="die-tilt"><div class="cube" id="die1"></div></div></div><div class="die-scene"><div class="die-tilt"><div class="cube" id="die2"></div></div></div></div>
               <div class="cmsg" id="centerMsg">পাশের প্যানেল থেকে খেলা সাজিয়ে শুরু করুন।</div>
               <div class="btn-row">
                 <button class="primary" id="rollBtn" disabled>🎲 Roll dice</button>
                 <button id="jailPayBtn" class="hidden">জামিন ৳৫০</button>
                 <button id="jailCardBtn" class="hidden">মুক্তি কার্ড</button>
-                <button id="endBtn" disabled>পরের জনের পালা ➜</button>
               </div>
             </div>
             <div class="cbox buybox" id="buyBox"></div>
@@ -505,12 +498,26 @@ function buildBoard(){
     board.appendChild(d);
   });
 }
-function drawDie(el,n){
-  var pat={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]||[4];
-  var h=""; for(var k=0;k<9;k++) h+="<i class='"+(pat.indexOf(k)>=0?"on":"")+"'></i>";
-  el.innerHTML=h;
+/* 3D কিউবের ছয় মুখ: সামনে ১, পেছনে ৬, ডানে ৩, বামে ৪, উপরে ২, নিচে ৫ — বিপরীত জোড়া ১–৬, ২–৫, ৩–৪ (যোগফল ৭) */
+var PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function buildCube(el){
+  var faces=[["front",1],["back",6],["right",3],["left",4],["top",2],["bottom",5]];
+  el.innerHTML=faces.map(function(f){
+    var p=PIPS[f[1]], cells="";
+    for(var k=0;k<9;k++) cells+="<i class='"+(p.indexOf(k)>=0?"on":"")+"'></i>";
+    return '<div class="face '+f[0]+'" data-v="'+f[1]+'">'+cells+"</div>";
+  }).join("");
 }
-drawDie($("die1"),5); drawDie($("die2"),2);
+/* কোন সংখ্যা সামনে আনতে কিউবকে কতটা ঘোরাতে হবে (rotateX, rotateY ডিগ্রি) */
+var FACE_ROT={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]};
+var cubeSpin=[{x:0,y:0},{x:0,y:0}];
+function cubeTransform(idx,val){
+  var r=FACE_ROT[val], s=cubeSpin[idx];
+  return "translateY(0px) scale(1) rotateX("+(s.x+r[0])+"deg) rotateY("+(s.y+r[1])+"deg)";
+}
+buildCube($("die1")); buildCube($("die2"));
+$("die1").style.transform=cubeTransform(0,5);
+$("die2").style.transform=cubeTransform(1,2);
 
 /* ================= রেন্ডার ================= */
 function cur(){ return G.players[G.cur]; }
@@ -570,8 +577,10 @@ function renderCenter(msg){
   else pill.innerHTML='<span class="pawn" style="background:#999">?</span><span>খেলা শুরু হয়নি</span>';
   if(msg!=null) $("centerMsg").textContent=msg;
   var p2=G.started?cur():null;
-  $("rollBtn").disabled = !G.started || G.phase!=="roll" || G.auction || G.animating || modalOpen();
-  $("endBtn").disabled = !G.started || G.phase!=="action" || G.auction || G.animating || modalOpen();
+  /* একটাই বাটন: পাশা ফেলার সময় "🎲 Roll dice", চাল শেষ হলে একই বাটন বদলে "➡️ পরের জনের পালা" হয়ে enable হয় */
+  var rb=$("rollBtn"), endMode=G.phase==="action";
+  rb.textContent = endMode ? "➡️ পরের জনের পালা" : "🎲 Roll dice";
+  rb.disabled = !G.started || (G.phase!=="roll" && G.phase!=="action") || G.auction || G.animating || modalOpen();
   $("jailPayBtn").classList.toggle("hidden", !(G.started && p2 && p2.inJail && G.phase==="roll" && p2.money>=50));
   $("jailCardBtn").classList.toggle("hidden", !(G.started && p2 && p2.inJail && G.phase==="roll" && p2.getOut>0));
 }
@@ -613,29 +622,31 @@ function startGame(players){
 }
 
 /* ================= পাশা ও চলাচল ================= */
-$("rollBtn").onclick=function(){ if(G.phase==="roll") doRoll(); };
-$("endBtn").onclick=function(){ endTurn(); };
+$("rollBtn").onclick=function(){ if(G.phase==="roll") doRoll(); else if(G.phase==="action") endTurn(); };
 $("jailPayBtn").onclick=function(){ var p=cur(); p.money-=50; p.inJail=false; p.jailTurns=0; log(p.name+" জামিন "+fmt(50)+" দিয়ে ছাড়া পেলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
 $("jailCardBtn").onclick=function(){ var p=cur(); p.getOut--; p.inJail=false; p.jailTurns=0; log(p.name+" জেল-মুক্তি কার্ড ব্যবহার করলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
 
-/* পাশা অ্যানিমেশন: মুখগুলো দ্রুত বদলাতে বদলাতে 3D লাফ — শেষে আসল সংখ্যায় থামে */
+/* পাশা অ্যানিমেশন: আসল 3D কিউব উপরে উঠে গড়িয়ে ঘোরে (দুই পুরো পাক +), শেষে ছোঁড়া সংখ্যার মুখটাই সামনে এসে থামে */
+var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function rollCube(el, idx, val, dur, done){
+  var s=cubeSpin[idx];
+  var from=el.style.transform||cubeTransform(idx,1);
+  s.x+=720; s.y+=720;
+  var to=cubeTransform(idx,val);
+  var anim=el.animate([
+    { transform:from },
+    { transform:"translateY(-30px) scale(1.13) rotateX("+(s.x-430)+"deg) rotateY("+(s.y-280)+"deg)", offset:.32 },
+    { transform:"translateY(-9px) scale(1.04) rotateX("+(s.x-150)+"deg) rotateY("+(s.y-120)+"deg)", offset:.64 },
+    { transform:"translateY(2px) scale(.98) rotateX("+(s.x-22)+"deg) rotateY("+(s.y-16)+"deg)", offset:.86 },
+    { transform:to }
+  ],{ duration:dur, easing:"cubic-bezier(.22,.9,.32,1)", fill:"forwards" });
+  anim.onfinish=function(){ el.style.transform=to; anim.cancel(); done(); };
+}
 function animateDice(d1,d2,done){
-  var e1=$("die1"), e2=$("die2");
-  e1.classList.remove("settle"); e2.classList.remove("settle");
-  e1.classList.add("rolling"); e2.classList.add("rolling");
-  var ticks=0;
-  var iv=setInterval(function(){
-    ticks++;
-    drawDie(e1,1+Math.floor(Math.random()*6));
-    drawDie(e2,1+Math.floor(Math.random()*6));
-    if(ticks>=9){
-      clearInterval(iv);
-      drawDie(e1,d1); drawDie(e2,d2);
-      e1.classList.remove("rolling"); e2.classList.remove("rolling");
-      e1.classList.add("settle"); e2.classList.add("settle");
-      setTimeout(function(){ e1.classList.remove("settle"); e2.classList.remove("settle"); done(); },140);
-    }
-  },72);
+  var pending=2;
+  function fin(){ pending--; if(pending===0) done(); }
+  rollCube($("die1"),0,d1, reduceMotion?60:820, fin);
+  rollCube($("die2"),1,d2, reduceMotion?60:940, fin);
 }
 function doRoll(){
   if(G.animating) return;
