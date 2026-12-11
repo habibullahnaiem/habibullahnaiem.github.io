@@ -518,6 +518,18 @@
       .mode-ico.solo{ background:rgba(70,192,138,.16); }
       .mode-ico.pass{ background:rgba(139,92,246,.2); }
       .mode-ico.online{ background:rgba(30,136,229,.18); }
+      .mode-ico.lan{ background:rgba(0,172,193,.2); }
+      /* 📶 একই Wi-Fi / হটস্পট: ধাপের তালিকা + হোস্ট/অতিথি বড় বাটন;
+         রুম-কার্ডে এই মোডে QR ও কোড বড় — পাশের ফোন থেকে স্ক্যান সহজ */
+      .lan-steps{ margin:10px 0 4px; padding-left:1.35em; line-height:1.65; font-size:.96rem; }
+      .lan-steps li{ margin-bottom:6px; }
+      .lan-note{ margin:10px 0 0; padding:10px 12px; border:1px solid var(--gold-edge); border-radius:12px; background:rgba(229,178,66,.09); font-size:.9rem; line-height:1.6; }
+      .lan-choices{ display:grid; gap:10px; margin-top:16px; }
+      .lan-choices button{ min-height:4.2rem; font-size:1.08rem; line-height:1.35; white-space:normal; padding:.7rem 1rem; text-align:left; }
+      .lan-choices button small{ display:block; font-size:.85rem; font-weight:400; opacity:.85; margin-top:2px; }
+      .lan-guide{ margin:0 0 10px; padding:10px 12px; border:1px solid rgba(0,172,193,.55); border-radius:12px; background:rgba(0,172,193,.12); font-size:.9rem; line-height:1.6; }
+      #togetherCard.lan-mode .qr-wrap canvas{ width:min(232px,82vw) !important; }
+      #togetherCard.lan-mode .code-chip{ font-size:1.75rem; padding:9px 4px 9px 16px; }
       .mode-ico.cont{ background:rgba(229,178,66,.18); }
       .mode-txt{ flex:1; min-width:0; }
       .mode-name{ display:block; font-size:1.22rem; font-weight:800; line-height:1.3; color:var(--ink); }
@@ -592,6 +604,14 @@
               </span>
               <span class="mode-go" aria-hidden="true">›</span>
             </button>
+            <button type="button" class="mode-card" id="modeLanBtn">
+              <span class="mode-ico lan" aria-hidden="true">📶</span>
+              <span class="mode-txt">
+                <span class="mode-name">একই Wi-Fi / হটস্পটে খেলুন</span>
+                <span class="mode-desc">পাশাপাশি বসে আলাদা ফোনে — সবাই একই Wi-Fi-তে, অথবা একজনের ফোনের হটস্পট চালু করে বাকিরা তাতে যুক্ত হয়ে।</span>
+              </span>
+              <span class="mode-go" aria-hidden="true">›</span>
+            </button>
             <button type="button" class="mode-card" id="modeOnlineBtn">
               <span class="mode-ico online" aria-hidden="true">🌐</span>
               <span class="mode-txt">
@@ -626,6 +646,24 @@
             </div>
             <p class="diff-desc" id="soloDiffDesc"></p>
             <button type="button" class="primary home-start" id="soloStartBtn">▶ খেলা শুরু করুন</button>
+          </div>
+        </div>
+
+        <div id="lanPanel" class="hidden">
+          <button type="button" class="home-back" id="lanBackBtn">🏠 হোমে ফিরুন</button>
+          <div class="home-panel">
+            <h2>📶 একই Wi-Fi / হটস্পটে খেলুন</h2>
+            <p class="panel-sub">পাশাপাশি বসে, যার যার ফোনে — ২–৬ জন।</p>
+            <ol class="lan-steps">
+              <li><b>সবাই একই Wi-Fi-তে যুক্ত হোন</b> — অথবা একজনের ফোনের <b>হটস্পট চালু করে</b> বাকিরা সেই হটস্পটে যুক্ত হোন।</li>
+              <li>একজন <b>হোস্ট</b> হবেন — তাঁর ফোনে বড় <b>QR ও কোড</b> আসবে।</li>
+              <li>বাকিরা QR স্ক্যান করে বা কোড বসিয়ে ঢুকবেন, তারপর হোস্ট খেলা শুরু করবেন।</li>
+            </ol>
+            <p class="lan-note">💡 সংযোগের জন্য Wi-Fi/হটস্পটে ইন্টারনেট থাকতে হবে — হটস্পট হলে হোস্টের মোবাইল ডেটা দিয়েই চলবে, বাকিদের আলাদা ডেটা লাগবে না। সবাই একই নেটওয়ার্কে থাকায় খেলা সবচেয়ে মসৃণ চলবে।</p>
+            <div class="lan-choices">
+              <button type="button" class="primary" id="lanHostBtn">🏠 আমি হোস্ট হব<small>আমার ফোনে বড় QR ও কোড আসবে — বাকিরা স্ক্যান করে ঢুকবেন</small></button>
+              <button type="button" id="lanGuestBtn">🙋 আমি অতিথি<small>হোস্টের QR স্ক্যান করে বা কোড বসিয়ে রুমে ঢুকব</small></button>
+            </div>
           </div>
         </div>
       </div>
@@ -711,8 +749,9 @@
         </div>
 
         <div class="card" id="togetherCard">
-          <h2>🌐 অনলাইন খেলুন <button id="hideRoomCardBtn" type="button" class="hidden" style="float:right;min-height:2rem;padding:.15rem .55rem;font-size:.8rem">✕ লুকান</button></h2>
+          <h2><span id="togetherTitle">🌐 অনলাইন খেলুন</span> <button id="hideRoomCardBtn" type="button" class="hidden" style="float:right;min-height:2rem;padding:.15rem .55rem;font-size:.8rem">✕ লুকান</button></h2>
           <button id="homeFromOnlineBtn" type="button" style="width:100%;margin-bottom:8px">🏠 হোমে ফিরুন — অন্য মোডে খেলুন</button>
+          <div class="lan-guide hidden" id="lanGuide">📶 <b>একই Wi-Fi / হটস্পট মোড</b> — সবাই একই Wi-Fi-তে যুক্ত আছেন তো? না থাকলে একজনের ফোনের হটস্পট চালু করে বাকিরা তাতে যুক্ত হোন। তারপর হোস্টের QR স্ক্যান বা কোড বসালেই রুমে ঢোকা যাবে। হটস্পটের মোবাইল ডেটা দিয়েই চলবে — বাকিদের আলাদা ডেটা লাগবে না।</div>
           <div class="seg role-seg" id="roleSeg" role="tablist" aria-label="আপনার ভূমিকা বেছে নিন">
             <button type="button" id="roleHostBtn" class="sel">🏠 আমি হোস্ট</button>
             <button type="button" id="roleGuestBtn">🙋 আমি অতিথি</button>
@@ -2106,6 +2145,9 @@ var NET={ peer:null, conns:{}, isHost:false, isGuest:false, hostConn:null, mySea
      পেজ খুললেই অনলাইন ধরে নেওয়া হয় না। rejoinCode/Name: লিভের পর হোম থেকে
      একই কোডে ফেরার শর্টকাটের জন্য। */
   mode:"home", rejoinCode:"", rejoinName:"",
+  /* lan: 📶 একই Wi-Fi/হটস্পট মোডে ঢোকা হয়েছে — ইঞ্জিন অনলাইন রুমেরই (PeerJS),
+     শুধু UI-তে বড় QR/কোড ও হটস্পট-নির্দেশনা আসে; rejoin/দর্শক-ভিউ/লিভ/সেভ অক্ষত */
+  lan:false,
   /* hostSeat: হোস্ট কোন আসনে খেলছেন (হোস্ট বদলালে ০ নাও হতে পারে); gateway: ফিরে আসার প্যানেলের তথ্য;
      showRoom: খেলার মাঝে রুম-কার্ড (কোড/QR) দেখানো; migrating: একই কোডে রুম আবার খোলার বাকি চেষ্টা */
   hostSeat:0, gateway:null, showRoom:false, migrating:0, lastCode:"", autoRejoin:0, leftRoom:false,
@@ -2115,7 +2157,7 @@ var PEER_PREFIX="chanda-majar-khela-";
 function netSetHostStatus(html){ var el=document.getElementById("hostStatus"); if(el) el.innerHTML=html; }
 function netSetJoinStatus(html){ var el=document.getElementById("joinStatus"); if(el) el.innerHTML=html; }
 function setRoomLive(on){ var c=document.getElementById("togetherCard"); if(c) c.classList.toggle("room-live", !!on); }
-function shareLink(){ return "https://naiem.iam.bd/monopoly?join="+G.code; }
+function shareLink(){ return "https://naiem.iam.bd/monopoly?join="+G.code+(NET.lan?"&lan=1":""); }
 function paintShareLink(){ var el=document.getElementById("shareLinkInput"); if(el&&el.value!==shareLink()) el.value=shareLink(); }
 /* হোস্টের পাঠানো HTML অতিথির পেজে বসানোর আগে কঠোর allowlist স্যানিটাইজ:
    শুধু নিরাপদ ট্যাগ/অ্যাট্রিবিউট থাকে — কোনো স্ক্রিপ্ট, ইভেন্ট-হ্যান্ডলার বা এমবেড ঢুকতে পারে না */
@@ -2220,7 +2262,17 @@ function hostStartGame(){
 }
 /* দুই রোলের UI আঁকা: হোস্ট প্যানেল বনাম অতিথি প্যানেল; খেলা শুরুর আগে
    বোর্ডের মাঝখান ও খেলোয়াড়-কার্ডেও রোল অনুযায়ী লবি/বার্তা দেখায় */
+/* 📶 LAN মোডের চেহারা: রুম-কার্ডের শিরোনাম, হটস্পট-নির্দেশনা, বড় QR/কোড */
+function paintLanUI(){
+  var card=document.getElementById("togetherCard");
+  if(card) card.classList.toggle("lan-mode", !!NET.lan);
+  var guide=document.getElementById("lanGuide");
+  if(guide) guide.classList.toggle("hidden", !NET.lan);
+  var title=document.getElementById("togetherTitle");
+  if(title) title.textContent=NET.lan?"📶 একই Wi-Fi / হটস্পট":"🌐 অনলাইন খেলুন";
+}
 function renderRoleUI(){
+  paintLanUI();
   var hostBtn=document.getElementById("roleHostBtn"), guestBtn=document.getElementById("roleGuestBtn");
   var hostPanel=document.getElementById("hostPanel"), guestPanel=document.getElementById("guestPanel");
   var hint=document.getElementById("roleHint");
@@ -2237,9 +2289,13 @@ function renderRoleUI(){
   if(homeBtn) homeBtn.textContent=(NET.isGuest||NET.joining||NET.gateway)
     ? "🚪 রুম ছেড়ে হোমে ফিরুন" : "🏠 হোমে ফিরুন — অন্য মোডে খেলুন";
   if(hint){
-    if(!isGuestRole) hint.innerHTML='আপনি <b>হোস্ট</b> — কোড/QR বন্ধুদের দিন। অতিথি এসে বসলেই নিচের বড় বাটনে খেলা শুরু করুন; শুরু করার দায়িত্ব আপনারই।';
+    if(!isGuestRole) hint.innerHTML=NET.lan
+      ? 'আপনি <b>হোস্ট</b> — পাশের বন্ধুরা আপনার ফোনের বড় <b>QR স্ক্যান</b> করলেই বা কোড বসালেই ঢুকতে পারবেন। সবাই একই Wi-Fi/হটস্পটে আছেন কিনা দেখে নিন; অতিথি বসলেই নিচের বড় বাটনে খেলা শুরু করুন।'
+      : 'আপনি <b>হোস্ট</b> — কোড/QR বন্ধুদের দিন। অতিথি এসে বসলেই নিচের বড় বাটনে খেলা শুরু করুন; শুরু করার দায়িত্ব আপনারই।';
     else if(NET.isGuest) hint.innerHTML='আপনি <b>অতিথি</b> — রুমে বসে আছেন। হোস্ট খেলা শুরু করলেই বোর্ড এখানে চালু হবে।';
-    else hint.innerHTML='আপনি <b>অতিথি</b> — হোস্টের কোড বসিয়ে যোগ দিন। খেলা হোস্টই শুরু করবেন; আপনি রুমে বসে অপেক্ষা করবেন।';
+    else hint.innerHTML=NET.lan
+      ? 'আপনি <b>অতিথি</b> — আগে হোস্টের একই Wi-Fi/হটস্পটে যুক্ত হোন, তারপর হোস্টের ফোনের QR স্ক্যান করুন বা কোড বসিয়ে যোগ দিন। খেলা হোস্টই শুরু করবেন।'
+      : 'আপনি <b>অতিথি</b> — হোস্টের কোড বসিয়ে যোগ দিন। খেলা হোস্টই শুরু করবেন; আপনি রুমে বসে অপেক্ষা করবেন।';
   }
   var joinBox=document.getElementById("guestJoinBox"), waitBox=document.getElementById("guestWaitBox"), gwBox=document.getElementById("guestGatewayBox");
   if(joinBox&&waitBox){
@@ -2538,7 +2594,7 @@ function serializeGame(){
     logHTML:document.getElementById("gameLog").innerHTML,
     centerMsg:document.getElementById("centerMsg").textContent,
     online:!!(NET.isGuest||(NET.isHost&&onlineGuests().length)||Object.keys(NET.seats).length),
-    mode:NET.mode,
+    mode:NET.mode, lan:!!NET.lan,
     mySeat:NET.isGuest?NET.mySeat:NET.hostSeat, hostSeat:NET.hostSeat };
 }
 function saveGame(manual){
@@ -2574,7 +2630,7 @@ function deleteSave(){
   toast("🗑️ সেভ করা খেলা মুছে ফেলা হয়েছে।");
 }
 function saveModeLabel(s){
-  if(s.online) return "অনলাইন খেলা ছিল";
+  if(s.online) return s.lan?"📶 একই Wi-Fi/হটস্পটে খেলা ছিল":"অনলাইন খেলা ছিল";
   if(s.mode==="solo") return "একা বটের সঙ্গে খেলা ছিল";
   if(s.mode==="pass") return "এক ফোনে খেলা ছিল";
   return "";
@@ -2614,7 +2670,7 @@ function continueSaved(mode){
   hideHome();
   loadGameState(s, { mode:mode==="host"?"host":"local", mySeat:(s.mySeat!=null?s.mySeat:0) });
   if(mode==="host"){
-    NET.mode="online";
+    NET.mode="online"; NET.lan=!!s.lan;
     G.code=String(10000+Math.floor(Math.random()*90000));
     NET.showRoom=true;
     initHostPeer(); drawQR(); renderRoomList();
@@ -2624,7 +2680,7 @@ function continueSaved(mode){
   } else {
     /* লোকাল Continue: হোস্ট রুম খুলবে না, কোড/QR-ও নয় — খেলা এই ফোনেই।
        বন্ধু ডাকতে চাইলে খেলার মাঝে "🌐 অনলাইন করুন" চাপলেই রুম খুলবে। */
-    NET.mode=(s.mode==="solo"||s.mode==="pass")?s.mode:"pass";
+    NET.mode=(s.mode==="solo"||s.mode==="pass")?s.mode:"pass"; NET.lan=false;
     NET.showRoom=false;
     log(s.online
       ? "💾 সেভ করা অনলাইন খেলা এই ফোনেই চালু হলো — বাকি আসন মিডিয়াম বট নিল। বন্ধুদের আবার ডাকতে চাইলে “🌐 অনলাইন করুন” চাপুন।"
@@ -3473,9 +3529,10 @@ function showHome(notice){
   if(hs) hs.classList.remove("hidden");
   document.body.classList.add("home-open");
   closeDrawers();
-  var main=document.getElementById("homeMain"), solo=document.getElementById("soloPanel");
+  var main=document.getElementById("homeMain"), solo=document.getElementById("soloPanel"), lan=document.getElementById("lanPanel");
   if(main) main.classList.remove("hidden");
   if(solo) solo.classList.add("hidden");
+  if(lan) lan.classList.add("hidden");
   var nb=document.getElementById("homeNotice");
   if(nb){
     if(notice){
@@ -3552,6 +3609,7 @@ function enterSolo(){
   if(hs) hs.classList.remove("hidden");
   document.body.classList.add("home-open");
   document.getElementById("homeMain").classList.add("hidden");
+  document.getElementById("lanPanel").classList.add("hidden");
   document.getElementById("soloPanel").classList.remove("hidden");
   var nameInp=document.getElementById("soloNameInput"), hostInp=document.getElementById("hostNameInput");
   if(nameInp&&hostInp&&hostInp.value.trim()) nameInp.value=hostInp.value.trim();
@@ -3566,7 +3624,7 @@ function startSoloGame(){
   /* একা মোডে অনলাইনের কিছুই থাকবে না — peer থাকলে বন্ধ, আসন-রেকর্ড খালি */
   if(NET.peer){ try{ NET.peer.destroy(); }catch(e){} NET.peer=null; }
   NET.isHost=false; NET.isGuest=false; NET.joining=false; NET.seats={}; NET.conns={};
-  NET.role="host"; NET.mode="solo"; NET.showRoom=false; NET.gateway=null; setRoomLive(false);
+  NET.role="host"; NET.mode="solo"; NET.lan=false; NET.showRoom=false; NET.gateway=null; setRoomLive(false);
   var botNames=DEFAULT_NAMES.slice(1);
   var players=[makePlayer(nm,"human")];
   for(var i=0;i<soloBots;i++) players.push(makePlayer(botNames[i],"bot",soloDiff));
@@ -3575,7 +3633,7 @@ function startSoloGame(){
 }
 /* ---- 👥 এক ফোনে সবাই ---- */
 function enterPass(){
-  NET.mode="pass"; NET.role="host";
+  NET.mode="pass"; NET.role="host"; NET.lan=false;
   if(NET.peer){ try{ NET.peer.destroy(); }catch(e){} NET.peer=null; }
   NET.isHost=false; NET.isGuest=false; NET.joining=false; NET.seats={}; NET.conns={};
   NET.showRoom=false; NET.gateway=null; setRoomLive(false);
@@ -3598,6 +3656,26 @@ function enterOnline(role){
   renderPlayers(); renderRoleUI();
   if(isMobileLayout()&&(!G.started||NET.showRoom||NET.gateway)) openDrawer("r","togetherCard");
 }
+/* ---- 📶 একই Wi-Fi / হটস্পট: প্রথমে ধাপের প্যানেল, তারপর হোস্ট/অতিথি —
+   ভেতরে অনলাইন রুম-ইঞ্জিনই চলে (সিগন্যালিং Wi-Fi/হটস্পটের ডেটা দিয়েই হয়),
+   তাই rejoin/দর্শক-ভিউ/লিভ/সেভ সবই এই মোডে অক্ষত ---- */
+function enterLanPanel(){
+  var hs=document.getElementById("homeScreen");
+  if(hs) hs.classList.remove("hidden");
+  document.body.classList.add("home-open");
+  document.getElementById("homeMain").classList.add("hidden");
+  document.getElementById("soloPanel").classList.add("hidden");
+  document.getElementById("lanPanel").classList.remove("hidden");
+  if(hs) hs.scrollTop=0;
+}
+function enterLan(role){
+  NET.lan=true;
+  enterOnline(role);
+  drawQR(); renderRoleUI();
+  toast(role==="guest"
+    ? "📶 হোস্টের একই Wi-Fi/হটস্পটে যুক্ত হয়ে QR স্ক্যান বা কোড বসান।"
+    : "📶 রুম খুলছে — QR/কোড পাশের বন্ধুদের দেখান, স্ক্যান করলেই ঢুকবেন।");
+}
 function goHomeFromOnline(){
   if(G.started||NET.isGuest||NET.joining||NET.gateway){ requestLeave(); return; }
   if(onlineGuests().length){
@@ -3616,7 +3694,7 @@ function goHomeFromOnline(){
    এক-ফোনের মানুষেরা আগের মতোই এই ফোনে খেলতে থাকবেন। */
 function convertToOnline(){
   if(!G.started||NET.mode==="online") return;
-  NET.mode="online"; NET.role="host"; NET.hostSeat=0; NET.showRoom=true;
+  NET.mode="online"; NET.role="host"; NET.lan=false; NET.hostSeat=0; NET.showRoom=true;
   var hn=document.getElementById("hostNameInput");
   if(hn&&G.players[0]) hn.value=G.players[0].name;
   initHostPeer(); drawQR(); renderRoomList();
@@ -3879,7 +3957,11 @@ winNewGame=function(){
   /* মোড-বাছাই হোমের ওয়্যারিং */
   document.getElementById("modeSoloBtn").onclick=enterSolo;
   document.getElementById("modePassBtn").onclick=enterPass;
-  document.getElementById("modeOnlineBtn").onclick=function(){ enterOnline(); };
+  document.getElementById("modeLanBtn").onclick=enterLanPanel;
+  document.getElementById("lanBackBtn").onclick=function(){ showHome(); };
+  document.getElementById("lanHostBtn").onclick=function(){ enterLan("host"); };
+  document.getElementById("lanGuestBtn").onclick=function(){ enterLan("guest"); };
+  document.getElementById("modeOnlineBtn").onclick=function(){ NET.lan=false; enterOnline(); renderRoleUI(); };
   document.getElementById("soloBackBtn").onclick=function(){ showHome(); };
   document.getElementById("soloStartBtn").onclick=startSoloGame;
   document.querySelectorAll("#soloBotSeg button").forEach(function(b){
@@ -3898,7 +3980,9 @@ winNewGame=function(){
      অনলাইন অতিথি হয়ে রুমে অটো-জয়েন, আলাদা করে “যোগ দিন” চাপতে হয় না */
   var joinCode=null;
   try{
-    var q=new URLSearchParams(window.location.search).get("join");
+    var qp=new URLSearchParams(window.location.search);
+    var q=qp.get("join");
+    if(qp.get("lan")==="1") NET.lan=true;
     if(!q&&window.location.hash){ var hm=window.location.hash.match(/join=([0-9]{5})/); if(hm) q=hm[1]; }
     if(q&&/^[0-9]{5}$/.test(q)) joinCode=q;
   }catch(e){}
