@@ -1208,6 +1208,18 @@ function mortgageTileFor(pi,i,quiet){
   log(p.name+" "+t.name+" বন্ধক রেখে "+fmt(t.price/2)+" পেলেন।");
   renderAll(); return true;
 }
+/* খালাসের খরচ = বন্ধক-মূল্যের ১১০% = price*11/20 — price/2*1.1 লিখলে ভগ্নাংশের গোলমালে
+   কয়েকটা দামে (১০০/১৮০/২০০/২২০/৪০০) ১ টাকা বেশি কাটত */
+function unmortgageCost(i){ var t=TILES[i]; return t?Math.ceil(t.price*11/20):0; }
+function unmortgageTileFor(pi,i,quiet){
+  var p=G.players[pi], t=TILES[i];
+  if(!p||!t||G.owners[i]!==pi||!G.mortgaged[i]) return false;
+  var c=unmortgageCost(i);
+  if(p.money<c){ if(!quiet) toast("খালাসের টাকা নেই!"); return false; }
+  p.money-=c; G.mortgaged[i]=false;
+  log(p.name+" "+t.name+" খালাস করলেন ("+fmt(c)+")।");
+  renderAll(); return true;
+}
 function sellHouseFor(pi,i,quiet){
   var p=G.players[pi], t=TILES[i];
   if(!p||!t||t.type!=="prop"||G.owners[i]!==pi) return false;
@@ -1252,9 +1264,14 @@ function raiseListHTML(pi, context){
         '<button data-raise-sell="'+x.i+'" data-context="'+context+'">বিক্রি +'+fmt(x.value)+'</button>');
     }).join("");
   }
-  if(o.mortgage.length||o.blocked.length){
-    html+='<h3 class="raise-title">🏦 বন্ধক দিন</h3>'
-      +o.mortgage.map(function(x){
+  /* বন্ধক আর খালাস আলাদা ভুক্তি: বন্ধক-না-দেওয়া জায়গা এক সেকশনে,
+     বন্ধক-দেওয়া জায়গা আরেক সেকশনে — এক তালিকায় মেশানো নয় */
+  if(!o.sell.length&&!o.mortgage.length&&!o.blocked.length&&!o.mortgaged.length){
+    html+='<p class="small">বন্ধক বা বিক্রি করার মতো কোনো ইজারা/লাইনম্যান নেই।</p>';
+  }else{
+    html+='<h3 class="raise-title">🏦 বন্ধক দিন</h3>';
+    if(o.mortgage.length||o.blocked.length){
+      html+=o.mortgage.map(function(x){
         return raiseRowHTML(x.i, "ডাক-মূল্য "+fmt(TILES[x.i].price)+" — বন্ধকে অর্ধেক, চাঁদা বন্ধ থাকবে",
           '<button data-raise-m="'+x.i+'" data-context="'+context+'">বন্ধক +'+fmt(x.value)+'</button>');
       }).join("")
@@ -1262,11 +1279,17 @@ function raiseListHTML(pi, context){
         return raiseRowHTML(x.i, "লাইনম্যান আছে — আগে উপরে বিক্রি করুন, তারপর বন্ধক দেওয়া যাবে",
           '<button disabled>বন্ধক +'+fmt(x.value)+'</button>');
       }).join("");
+    }else html+='<p class="small" style="margin:2px 0">বন্ধক দেওয়ার মতো জায়গা নেই।</p>';
+    html+='<h3 class="raise-title">🔓 খালাস করুন</h3>';
+    if(o.mortgaged.length){
+      html+=o.mortgaged.map(function(i){
+        var c=unmortgageCost(i), afford=G.players[pi].money>=c;
+        return raiseRowHTML(i, "বন্ধক-মূল্য "+fmt(TILES[i].price/2)+" + ১০% — খালাসে চাঁদা আবার চালু হবে"+(afford?"":" • হাতে টাকা কম"),
+          '<button data-raise-u="'+i+'" data-context="'+context+'"'+(afford?"":" disabled")+'>খালাস −'+fmt(c)+'</button>');
+      }).join("")
+      +'<p class="small" style="margin:2px 0">বন্ধক-দেওয়া জায়গা থেকে আর টাকা উঠবে না — খালাসে টাকা খরচ হবে।</p>';
+    }else html+='<p class="small" style="margin:2px 0">বন্ধক-দেওয়া জায়গা নেই।</p>';
   }
-  if(!o.sell.length&&!o.mortgage.length&&!o.blocked.length)
-    html+='<p class="small">বন্ধক বা বিক্রি করার মতো কোনো ইজারা/লাইনম্যান নেই।</p>';
-  if(o.mortgaged.length)
-    html+='<p class="small">ইতিমধ্যে বন্ধক: '+o.mortgaged.map(function(i){ return esc(TILES[i].name); }).join(", ")+' — এগুলো থেকে আর টাকা উঠবে না।</p>';
   return html;
 }
 function cashBoardHTML(cash, dueLabel, due, shortfall, noteHTML){
@@ -1284,6 +1307,9 @@ function bindRaiseButtons(){
   document.querySelectorAll("#modalRoot [data-raise-m]").forEach(function(b){
     b.onclick=function(){ doRaise("mortgage", +b.getAttribute("data-raise-m"), b.getAttribute("data-context")); };
   });
+  document.querySelectorAll("#modalRoot [data-raise-u]").forEach(function(b){
+    b.onclick=function(){ doRaise("unmortgage", +b.getAttribute("data-raise-u"), b.getAttribute("data-context")); };
+  });
   document.querySelectorAll("#modalRoot [data-raise-sell]").forEach(function(b){
     b.onclick=function(){ doRaise("sell", +b.getAttribute("data-raise-sell"), b.getAttribute("data-context")); };
   });
@@ -1293,7 +1319,7 @@ function doRaise(kind, i, context){
   if(context==="auction"){ if(typeof AUC==="undefined"||!AUC||AUC.over) return; pi=AUC.turn; }
   else if(context==="debt"){ if(!DEBT) return; pi=DEBT.seat; }
   else return;
-  if(kind==="mortgage") mortgageTileFor(pi,i); else if(kind==="sell") sellHouseFor(pi,i); else return;
+  if(kind==="mortgage") mortgageTileFor(pi,i); else if(kind==="unmortgage") unmortgageTileFor(pi,i); else if(kind==="sell") sellHouseFor(pi,i); else return;
   /* পপ-আপ আবার আঁকা হয় নতুন টাকা দিয়ে — নিলাম/পরিশোধ যেখানে ছিল সেখানেই থাকে */
   if(context==="auction") showAuction(true); else showDebtDashboard();
 }
@@ -1475,9 +1501,17 @@ function renderPlayers(){
   var mp=$("myProps");
   if(G.started){
     var mine=ownedTiles(G.cur);
-    mp.innerHTML = mine.length ? mine.map(function(i){ var t=TILES[i];
-      return '<div class="prop-item" data-tile="'+i+'"><span class="swatch" style="background:'+(t.group?GROUPS[t.group].color:"#e8e8e8")+'"></span><span style="flex:1">'+esc(t.name)+(G.mortgaged[i]?" (বন্ধক)":"")+'</span><span>'+fmt(t.price)+"</span></div>"; }).join("")
-      : '<p class="small">'+esc(cur().name)+'-এর কোনো ইজারা নেই এখনো।</p>';
+    if(mine.length){
+      /* বন্ধক আর খালাস আলাদা ভুক্তি — প্যানেলেও দুই শিরোনামে ভাগ করা */
+      var propItem=function(i, val){ var t=TILES[i];
+        return '<div class="prop-item" data-tile="'+i+'"><span class="swatch" style="background:'+(t.group?GROUPS[t.group].color:"#e8e8e8")+'"></span><span style="flex:1">'+esc(t.name)+'</span><span>'+val+"</span></div>"; };
+      var freeTiles=mine.filter(function(i){ return !G.mortgaged[i]; });
+      var mortTiles=mine.filter(function(i){ return !!G.mortgaged[i]; });
+      mp.innerHTML='<h3 class="raise-title">🏦 বন্ধক দিন</h3>'
+        +(freeTiles.length?freeTiles.map(function(i){ return propItem(i,"বন্ধক "+fmt(TILES[i].price/2)); }).join(""):'<p class="small" style="margin:2px 0">বন্ধক দেওয়ার মতো জায়গা নেই।</p>')
+        +'<h3 class="raise-title">🔓 খালাস করুন</h3>'
+        +(mortTiles.length?mortTiles.map(function(i){ return propItem(i,"খালাস "+fmt(unmortgageCost(i))); }).join(""):'<p class="small" style="margin:2px 0">বন্ধক-দেওয়া জায়গা নেই।</p>');
+    }else mp.innerHTML='<p class="small">'+esc(cur().name)+'-এর কোনো ইজারা নেই এখনো।</p>';
     mp.querySelectorAll("[data-tile]").forEach(function(el){ el.onclick=function(){ showTileDetails(+el.getAttribute("data-tile")); }; });
   }
   /* নিলাম/ঋণের সময় পাশের বাটন বন্ধ — বন্ধক ও লাইনম্যান-বিক্রি তখন পপ-আপের ভেতর থেকেই হবে,
@@ -1979,7 +2013,13 @@ function showPlayerProps(pi){
   var tiles=ownedTiles(pi);
   var body='<table class="bal-table"><tr><th>খেলোয়াড়</th><th style="text-align:right">হাতে টাকা</th></tr>'+
     G.players.map(function(x){ return "<tr><td>"+esc(x.name)+"</td><td class='r'>"+fmtSigned(x.money)+"</td></tr>"; }).join("")+"</table>";
-  body+= tiles.length ? tiles.map(function(i){ var t=TILES[i]; return '<div class="kv"><span>'+esc(t.name)+(G.mortgaged[i]?" (বন্ধক)":"")+'</span><b>'+fmt(t.price)+"</b></div>"; }).join("") : '<p class="small">কোনো ইজারা নেই।</p>';
+  if(tiles.length){
+    var freeT=tiles.filter(function(i){ return !G.mortgaged[i]; }), mortT=tiles.filter(function(i){ return !!G.mortgaged[i]; });
+    body+='<h3 class="raise-title">🏦 বন্ধক দিন</h3>'
+      +(freeT.length?freeT.map(function(i){ var t=TILES[i]; return '<div class="kv"><span>'+esc(t.name)+'</span><b>বন্ধক '+fmt(t.price/2)+"</b></div>"; }).join(""):'<p class="small" style="margin:2px 0">বন্ধক দেওয়ার মতো জায়গা নেই।</p>')
+      +'<h3 class="raise-title">🔓 খালাস করুন</h3>'
+      +(mortT.length?mortT.map(function(i){ var t=TILES[i]; return '<div class="kv"><span>'+esc(t.name)+'</span><b>খালাস '+fmt(unmortgageCost(i))+"</b></div>"; }).join(""):'<p class="small" style="margin:2px 0">বন্ধক-দেওয়া জায়গা নেই।</p>');
+  }else body+='<p class="small">কোনো ইজারা নেই।</p>';
   openModal("👤 "+esc(p.name), body);
 }
 
@@ -2025,22 +2065,27 @@ function buildChange(i,dir,pi){
   if(!G.auction&&!DEBT&&pi===G.cur) $("buildBtn").click();
 }
 
-/* ================= বন্ধক ================= */
-/* খালাসের খরচ = বন্ধক-মূল্যের ১১০% = price*11/20 — price/2*1.1 লিখলে ভগ্নাংশের গোলমালে
-   কয়েকটা দামে (১০০/১৮০/২০০/২২০/৪০০) ১ টাকা বেশি কাটত */
+/* ================= বন্ধক / খালাস — আলাদা ভুক্তি ================= */
 $("mortgageBtn").onclick=function(){
   if(!G.started||G.auction||G.debt) return;
   var p=cur(), pi=G.cur, mine=ownedTiles(pi);
   if(!mine.length){ toast("বন্ধক রাখার মতো ইজারা নেই!"); return; }
-  var body=mine.map(function(i){ var t=TILES[i];
-    var blocked = t.type==="prop" && groupTiles(t.group).some(function(x){ return (G.houses[x]||0)>0; });
-    return '<div class="kv"><span>'+esc(t.name)+(G.mortgaged[i]?" (বন্ধক আছে)":blocked?" (লাইনম্যান আছে — আগে বিক্রি করুন)":"")+'</span>'+
-    (G.mortgaged[i] ? '<button data-u="'+i+'" style="min-height:2rem;padding:.1rem .6rem">খালাস '+fmt(Math.ceil(t.price*11/20))+"</button>"
-                    : '<button data-m="'+i+'" '+(blocked?"disabled":"")+' style="min-height:2rem;padding:.1rem .6rem">বন্ধক '+fmt(t.price/2)+"</button>")+"</div>";
-  }).join("");
-  openModal("🏦 বন্ধক — "+esc(p.name), '<p class="small" style="margin-top:0">💵 হাতে আছে: <b>'+fmtSigned(p.money)+'</b></p>'+body+'<p class="small">বন্ধক রাখলে অর্ধেক মূল্য পাবেন, কিন্তু ওই জায়গায় চাঁদা বন্ধ থাকবে। খালাসে বন্ধক-মূল্যের ১০% বেশি লাগে।</p>');
+  var freeTiles=mine.filter(function(i){ return !G.mortgaged[i]; });
+  var mortTiles=mine.filter(function(i){ return !!G.mortgaged[i]; });
+  var body='<h3 class="raise-title">🏦 বন্ধক দিন</h3>'
+    +(freeTiles.length?freeTiles.map(function(i){ var t=TILES[i];
+        var blocked=mortgageBlocked(i);
+        return raiseRowHTML(i, "ডাক-মূল্য "+fmt(t.price)+" — বন্ধকে অর্ধেক, চাঁদা বন্ধ থাকবে"+(blocked?" • লাইনম্যান আছে — আগে বিক্রি করুন":""),
+          '<button data-m="'+i+'"'+(blocked?" disabled":"")+'>বন্ধক +'+fmt(t.price/2)+'</button>');
+      }).join(""):'<p class="small" style="margin:2px 0">বন্ধক দেওয়ার মতো জায়গা নেই।</p>')
+    +'<h3 class="raise-title">🔓 খালাস করুন</h3>'
+    +(mortTiles.length?mortTiles.map(function(i){ var t=TILES[i], c=unmortgageCost(i), afford=p.money>=c;
+        return raiseRowHTML(i, "বন্ধক-মূল্য "+fmt(t.price/2)+" + ১০% — খালাসে চাঁদা আবার চালু হবে"+(afford?"":" • হাতে টাকা কম"),
+          '<button data-u="'+i+'"'+(afford?"":" disabled")+'>খালাস −'+fmt(c)+'</button>');
+      }).join(""):'<p class="small" style="margin:2px 0">বন্ধক-দেওয়া জায়গা নেই।</p>');
+  openModal("🏦 বন্ধক / 🔓 খালাস — "+esc(p.name), '<p class="small" style="margin-top:0">💵 হাতে আছে: <b>'+fmtSigned(p.money)+'</b></p>'+body+'<p class="small">বন্ধক রাখলে অর্ধেক মূল্য পাবেন, কিন্তু ওই জায়গায় চাঁদা বন্ধ থাকবে। খালাসে বন্ধক-মূল্যের ১০% বেশি লাগে।</p>');
   document.querySelectorAll("[data-m]").forEach(function(b){ b.onclick=function(){ if(mortgageTileFor(G.cur,+b.getAttribute("data-m"))) $("mortgageBtn").click(); }; });
-  document.querySelectorAll("[data-u]").forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute("data-u"); if(G.owners[i]!==G.cur||!G.mortgaged[i]) return; var c=Math.ceil(TILES[i].price*11/20); if(cur().money<c){ toast("খালাসের টাকা নেই!"); return; } cur().money-=c; G.mortgaged[i]=false; log(cur().name+" "+TILES[i].name+" খালাস করলেন ("+fmt(c)+")।"); renderAll(); $("mortgageBtn").click(); }; });
+  document.querySelectorAll("[data-u]").forEach(function(b){ b.onclick=function(){ if(unmortgageTileFor(G.cur,+b.getAttribute("data-u"))) $("mortgageBtn").click(); }; });
 };
 
 /* ================= লেনদেন ================= */
@@ -3470,11 +3515,9 @@ function hostOnMessage(conn, msg){
       if(typeof AUC!=="undefined"&&AUC&&!AUC.over) showAuction(true); else if(DEBT) showDebtDashboard();
     }
   }
-  else if(msg.action==="unmortgage"&&isTurnSeat&&!G.auction&&!DEBT){
-    var ui=+msg.tile, cost=Math.ceil(TILES[ui].price*11/20);
-    if(G.owners[ui]===seat&&G.mortgaged[ui]&&G.players[seat].money>=cost){
-      G.players[seat].money-=cost; G.mortgaged[ui]=false;
-      log(G.players[seat].name+" "+TILES[ui].name+" খালাস করলেন ("+fmt(cost)+")।"); renderAll();
+  else if(msg.action==="unmortgage"&&((isTurnSeat&&!G.auction&&!DEBT)||(typeof AUC!=="undefined"&&AUC&&AUC.turn===seat)||(DEBT&&DEBT.seat===seat))){
+    if(unmortgageTileFor(seat, +msg.tile, true)){
+      if(typeof AUC!=="undefined"&&AUC&&!AUC.over) showAuction(true); else if(DEBT) showDebtDashboard();
     }
   }
   else if(msg.action==="click"){
@@ -4790,12 +4833,12 @@ function quickStartGame(){
     }
     /* নিলাম/ঋণের বাক্স থেকে বন্ধক/বিক্রি ও পরিশোধ: টাইল-সহ অর্থবহ অ্যাকশন হোস্টে যায়,
        হোস্ট আসন যাচাই করে কার্যকর করে সবার ফোনে হালনাগাদ অবস্থা পাঠায় */
-    if(b.hasAttribute&&b.hasAttribute("data-raise-m")||b.hasAttribute&&b.hasAttribute("data-raise-sell")){
+    if(b.hasAttribute&&(b.hasAttribute("data-raise-m")||b.hasAttribute("data-raise-u")||b.hasAttribute("data-raise-sell"))){
       ev.stopImmediatePropagation(); ev.preventDefault();
       if(b.disabled) return;
       b.disabled=true;
-      var isMort=b.hasAttribute("data-raise-m");
-      sendAction("raise", { kind:isMort?"mortgage":"sell", tile:+(isMort?b.getAttribute("data-raise-m"):b.getAttribute("data-raise-sell")), context:b.getAttribute("data-context") });
+      var raiseKind=b.hasAttribute("data-raise-m")?"mortgage":(b.hasAttribute("data-raise-u")?"unmortgage":"sell");
+      sendAction("raise", { kind:raiseKind, tile:+b.getAttribute("data-raise-"+(raiseKind==="mortgage"?"m":raiseKind==="unmortgage"?"u":"sell")), context:b.getAttribute("data-context") });
       toast("⏳ নির্দেশ পাঠানো হয়েছে — টাকা হালনাগাদ হচ্ছে…");
       return;
     }
