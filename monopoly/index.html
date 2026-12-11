@@ -52,7 +52,7 @@
       /* ---------- Board ---------- */
       .board-wrap{ grid-column:2; grid-row:1; position:relative; display:grid; place-items:center; min-height:0; min-width:0; width:100%; height:100%; container-type:size; }
       .board{ --size:min(100cqw, 100cqh); position:relative; width:var(--size); height:var(--size); display:grid; grid-template-columns:1.6fr repeat(9,1fr) 1.6fr; grid-template-rows:1.6fr repeat(9,1fr) 1.6fr; gap:2px; padding:3px; background:var(--grid); border-radius:6px; box-shadow:0 20px 60px rgba(0,0,0,.6); font-size:calc(var(--size) / 62); overflow:hidden; }
-      .tile{ position:relative; background:var(--cell); color:#1b1b1f; display:flex; flex-direction:column; align-items:center; text-align:center; overflow:hidden; cursor:pointer; padding:0; gap:1px; }
+      .tile{ position:relative; background:var(--cell); color:#1b1b1f; display:flex; flex-direction:column; align-items:center; text-align:center; overflow:hidden; cursor:pointer; padding:0; gap:1px; border-radius:0; }
       /* শুধু ইজারা-জায়গার (prop) ঘরেই উপরে রঙের বার — টোল/সেবা/বিশেষ ঘরে কোনো রঙের বার নয়, সেখানে বড় আইকন (নমুনা গেমের মতো) */
       .tile .bar{ width:100%; height:19%; min-height:7px; max-height:17px; border-bottom:2px solid var(--grid); flex:none; }
       .tile .tname{ font-size:clamp(6.5px, 1em, 13.5px); line-height:1.12; font-weight:600; padding:1px 2px 0; overflow-wrap:anywhere; overflow:hidden; flex:0 1 auto; min-height:0; max-width:100%; }
@@ -69,15 +69,15 @@
       .tile.mortgaged{ filter:grayscale(.85); opacity:.62; }
       .tile .tokens{ position:absolute; left:0; right:0; bottom:15px; display:flex; justify-content:center; gap:1px; pointer-events:none; flex-wrap:wrap; z-index:2; }
       /* বাম/ডান পাশের ঘর: চওড়া কিন্তু খাটো — তাই বার পাতলা, আইকন ও লেখা কমপ্যাক্ট, যাতে নাম রঙের ভিতরে না ঢোকে আর নিচের দাম কখনো কেটে না যায় */
-      .tile.side{ gap:0; }
-      .tile.side .bar{ height:13%; min-height:5px; max-height:9px; border-bottom-width:1.5px; }
-      .tile.side .ticon{ font-size:1.02em; line-height:1; }
-      .tile.side.plain{ padding-top:1px; }
-      .tile.side.plain .ticon{ font-size:1.22em; }
-      .tile.side .tname{ font-size:clamp(6px, .9em, 11.5px); line-height:1.08; padding-top:1px; }
-      .tile.side .tprice{ font-size:clamp(5.8px, .8em, 11px); padding-bottom:1px; }
-      .tile.side .houses{ font-size:clamp(5px, .68em, 9.5px); }
-      .tile.side .tokens{ bottom:13px; }
+      .tile.col{ gap:0; }
+      .tile.col .bar{ height:13%; min-height:5px; max-height:9px; border-bottom-width:1.5px; }
+      .tile.col .ticon{ font-size:1.02em; line-height:1; }
+      .tile.col.plain{ padding-top:1px; }
+      .tile.col.plain .ticon{ font-size:1.22em; }
+      .tile.col .tname{ font-size:clamp(6px, .9em, 11.5px); line-height:1.08; padding-top:1px; }
+      .tile.col .tprice{ font-size:clamp(5.8px, .8em, 11px); padding-bottom:1px; }
+      .tile.col .houses{ font-size:clamp(5px, .68em, 9.5px); }
+      .tile.col .tokens{ bottom:13px; }
       .pawn{ width:1.5em; height:1.5em; min-width:13px; min-height:13px; border-radius:50%; color:#fff; font-size:.85em; font-weight:800; display:flex; align-items:center; justify-content:center; border:1.5px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.5); }
 
       /* ---------- Board centre (নমুনা গেমের মতো: তির্যক ব্যানার + তির্যক ডেক + মাঝখানে পাশা) ---------- */
@@ -425,7 +425,7 @@ function buildBoard(){
   TILES.forEach(function(t,i){
     var pos=tilePos(i), d=document.createElement("div");
     var isSide=(i>10&&i<20)||(i>30&&i<40);
-    d.className="tile"+((i%10===0)?" corner":"")+(isSide?" side":" edge")+(t.type!=="prop"?" plain":""); d.id="tile"+i;
+    d.className="tile"+((i%10===0)?" corner":"")+(isSide?" col":" edge")+(t.type!=="prop"?" plain":""); d.id="tile"+i;
     d.style.gridRow=pos[0]; d.style.gridColumn=pos[1];
     var html="";
     /* রঙের বার শুধু prop ঘরে; টোল (station), নেসকো/ওয়াসা (utility) ও বিশেষ ঘরে কোনো বার নয় — নমুনা অনুযায়ী সেখানে বড় আইকন থাকে */
