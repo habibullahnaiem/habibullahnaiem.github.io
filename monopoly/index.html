@@ -117,8 +117,14 @@
       .turn-pill .pawn{ width:20px; height:20px; min-width:20px; min-height:20px; font-size:11px; }
       .dice-row{ display:flex; gap:18px; align-items:center; perspective:720px; perspective-origin:50% 30%; min-height:clamp(52px, 6.8em, 78px); }
       /* আসল 3D ছক্কা: ছয় মুখের কিউব — সামনে ১, পেছনে ৬, ডানে ৩, বামে ৪, উপরে ২, নিচে ৫; বিপরীত জোড়া ১–৬, ২–৫, ৩–৪ (যোগফল ৭)।
-         ফলাফল থাকে কিউবের উপরের মুখে (টেবিলে পড়ে থাকা আসল পাশার মতো) আর ক্যামেরা উপর-তির্যক কোণে থাকে, তাই কোন মুখটা ফলাফল পরিষ্কার বোঝা যায় — সামনের/পাশের মুখ ছোট ও হালকা ছায়াময় দেখায়।
+         ছোঁড়ার সময় (flip) কিউবটা 3D-তে উপরে উঠে গড়িয়ে ঘোরে — তখন উপর-তির্যক কোণে একাধিক মুখ দেখা যায়।
+         কিন্তু বোর্ডে পড়ে থামলেই point of view একদম সরাসরি উপর থেকে (top view): ক্যামেরা মাথার উপরে চলে যায়, কিউব চ্যাপ্টা 2D ছবি হয়ে যায় — শুধু ফলাফলের একটা মুখই পুরো স্কয়ার জুড়ে দেখা যায়, পাশের কোনো মুখ নয় (নিচের .flat নিয়মগুলো ও JS-এর flattenCube দেখুন)।
          এজ sharp নয়: প্রতিটা মুখের কোণা কিউবের ~২৪% গোল, ভেতরে নরম bevel-আলো, পেছনে ভরাট প্যানেল (গোল কোণার ফাঁক দিয়ে ভেতর দেখা যায় না) আর নিচে নরম ছায়া। */
+      /* থেমে যাওয়া (2D top view) অবস্থা: perspective বন্ধ, সব মুখ একই সমান সাদা — একটাই মুখ চ্যাপ্টা স্কয়ার হিসেবে দেখা যায়; ছায়া ঠিক নিচে ছোট ও হালকা, যেন উপর থেকে সরাসরি দেখা হচ্ছে */
+      .dice-row.flat{ perspective:none; }
+      .dice-row.flat .die-scene::after{ left:14%; right:14%; bottom:-6px; height:6px; background:radial-gradient(ellipse at center, rgba(18,38,18,.34), rgba(18,38,18,0) 68%); }
+      .dice-row.flat .cube .face{ background:linear-gradient(145deg,#ffffff,#f4f1e6); box-shadow:inset 0 0 0 1px rgba(110,105,70,.18); }
+      .dice-row.flat .cube::before{ display:none; }
       .die-scene{ --ds:clamp(34px, 5em, 56px); position:relative; width:var(--ds); height:var(--ds); flex:none; }
       .die-scene::after{ content:""; position:absolute; left:5%; right:5%; bottom:-10px; height:11px; border-radius:50%; background:radial-gradient(ellipse at center, rgba(18,38,18,.5), rgba(18,38,18,0) 68%); }
       .die-tilt{ position:relative; z-index:1; width:100%; height:100%; transform-style:preserve-3d; transform:rotateX(-26deg) rotateY(24deg); }
@@ -295,7 +301,7 @@
             <div class="deck-card deck-sujog"><div class="dc-in"><span class="dc-icon">❓</span><span class="dc-name">সুযোগ গ্রহণ</span></div></div>
             <div class="center-mid">
               <span class="turn-pill" id="turnPill"><span class="pawn" style="background:#999">?</span><span>খেলা শুরু হয়নি</span></span>
-              <div class="dice-row"><div class="die-scene"><div class="die-tilt"><div class="cube" id="die1"></div></div></div><div class="die-scene"><div class="die-tilt"><div class="cube" id="die2"></div></div></div></div>
+              <div class="dice-row flat"><div class="die-scene"><div class="die-tilt"><div class="cube" id="die1"></div></div></div><div class="die-scene"><div class="die-tilt"><div class="cube" id="die2"></div></div></div></div>
               <div class="cmsg" id="centerMsg">পাশের প্যানেল থেকে খেলা সাজিয়ে শুরু করুন।</div>
               <div class="btn-row">
                 <button class="primary" id="rollBtn" disabled>🎲 Roll dice</button>
@@ -523,9 +529,17 @@ function cubeTransform(idx,val){
   var r=FACE_ROT[val], s=cubeSpin[idx];
   return "translateY(0px) scale(1) rotateX("+(s.x+r[0]+90)+"deg) rotateY("+(s.y+r[1])+"deg)";
 }
+/* থেমে যাওয়া অবস্থার (2D top view) transform: cubeTransform থেকে ঠিক ৯০° কম rotateX — ফলে যে মুখটা 3D অবস্থায় উপরে ছিল, সেটাই এখন ক্যামেরার দিকে মুখ করে একমাত্র দৃশ্যমান মুখ হয়; tilt-ও 0° থাকায় পাশের কোনো মুখই দেখা যায় না, পাশাটা চ্যাপ্টা 2D স্কয়ার দেখায় */
+function cubeTransformFlat(idx,val){
+  var r=FACE_ROT[val], s=cubeSpin[idx];
+  return "translateY(0px) scale(1) rotateX("+(s.x+r[0])+"deg) rotateY("+(s.y+r[1])+"deg)";
+}
+var TILT_3D="rotateX(-26deg) rotateY(24deg)", TILT_TOP="rotateX(0deg) rotateY(0deg)";
+function setTilt(el, flat){ el.parentElement.style.transform = flat ? TILT_TOP : TILT_3D; }
 buildCube($("die1")); buildCube($("die2"));
-$("die1").style.transform=cubeTransform(0,5);
-$("die2").style.transform=cubeTransform(1,2);
+/* শুরুতে পাশা বোর্ডে পড়ে আছে — তাই প্রথম থেকেই 2D top view: শুধু একটা করে মুখ দেখা যায় */
+$("die1").style.transform=cubeTransformFlat(0,5); setTilt($("die1"), true);
+$("die2").style.transform=cubeTransformFlat(1,2); setTilt($("die2"), true);
 
 /* ================= রেন্ডার ================= */
 function cur(){ return G.players[G.cur]; }
@@ -652,9 +666,32 @@ function rollCube(el, idx, val, dur, done){
   ],{ duration:dur, easing:"cubic-bezier(.22,.9,.32,1)", fill:"forwards" });
   anim.onfinish=function(){ el.style.transform=to; anim.cancel(); done(); };
 }
-function animateDice(d1,d2,done){
+/* থামার ধাপ: গড়ানো শেষ হলে ক্যামেরা একদম উপরে (top view) উঠে যায় — tilt 24°/−26° থেকে 0° হয় আর কিউব আরও −৯০° ঘুরে ফলাফলের মুখটা ক্যামেরার দিকে এনে দেয়; শেষে শুধু একটা মুখই 2D স্কয়ার হিসেবে দেখা যায় */
+function flattenCube(el, idx, val, dur, done){
+  var tilt=el.parentElement;
+  var from=el.style.transform||cubeTransform(idx,val);
+  var to=cubeTransformFlat(idx,val);
+  if(reduceMotion||dur<=0){ el.style.transform=to; tilt.style.transform=TILT_TOP; done(); return; }
   var pending=2;
-  function fin(){ pending--; if(pending===0) done(); }
+  function fin(){ pending--; if(pending===0){ el.style.transform=to; tilt.style.transform=TILT_TOP; done(); } }
+  var ca=el.animate([{ transform:from },{ transform:to }],{ duration:dur, easing:"cubic-bezier(.25,.8,.3,1)", fill:"forwards" });
+  ca.onfinish=function(){ ca.cancel(); fin(); };
+  var ta=tilt.animate([{ transform:TILT_3D },{ transform:TILT_TOP }],{ duration:dur, easing:"cubic-bezier(.25,.8,.3,1)", fill:"forwards" });
+  ta.onfinish=function(){ ta.cancel(); fin(); };
+}
+function animateDice(d1,d2,done){
+  /* ছোঁড়ার শুরুতে 2D top view থেকে 3D view-তে ওঠে: flat ক্লাস সরে যায়, tilt তির্যক কোণে ফিরে আসে — flip চলাকালে পুরো 3D কিউবটাই ঘুরতে দেখা যায় */
+  var row=document.querySelector(".dice-row"); if(row) row.classList.remove("flat");
+  setTilt($("die1"), false); setTilt($("die2"), false);
+  var pending=2;
+  function fin(){
+    pending--; if(pending>0) return;
+    /* দুটো কিউবই গড়িয়ে থেমেছে — এখন top view-তে নেমে 2D হয়ে যায়, তারপরই চাল এগোয় যাতে ফলাফলটা এক-মুখের 2D ছবিতে পরিষ্কার পড়া যায় */
+    var fp=2;
+    function ffin(){ fp--; if(fp===0){ if(row) row.classList.add("flat"); done(); } }
+    flattenCube($("die1"),0,d1, reduceMotion?0:380, ffin);
+    flattenCube($("die2"),1,d2, reduceMotion?0:380, ffin);
+  }
   rollCube($("die1"),0,d1, reduceMotion?60:820, fin);
   rollCube($("die2"),1,d2, reduceMotion?60:940, fin);
 }
