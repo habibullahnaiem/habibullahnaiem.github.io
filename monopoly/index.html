@@ -1018,12 +1018,12 @@ var TILES = [
   T({type:"prop", name:"গাংনী বাজার", group:"orange", price:180, rents:[14,70,200,550,750,950], fact:"মেহেরপুরের গাংনীর প্রধান বাজার"}),
   T({type:"bhagya", name:"ভাগ্য পরীক্ষা", icon:"🎁"}),
   T({type:"prop", name:"ফিশারি ঘাট", group:"orange", price:180, rents:[14,70,200,550,750,950], fact:"মাছের ঘাট — ভোরে মাছের ট্রাক আর বরফের গাড়ির ভিড়"}),
-  T({type:"prop", name:"বন্দরবাজার", group:"orange", price:200, rents:[16,80,220,600,800,1000], fact:"সিলেটের প্রধান বাণিজ্যকেন্দ্র — নামটা সারা দেশেই চেনা"}),
+  T({type:"prop", name:"আতাইকুলা হাট", group:"orange", price:200, rents:[16,80,220,600,800,1000], fact:"পাবনার আতাইকুলার পরিচিত হাট"}),
   T({type:"rest", name:"চা-দোকান", sub:"বিশ্রাম", icon:"☕"}),
-  T({type:"prop", name:"পুরান বাজার", group:"red", price:220, rents:[18,90,250,700,875,1050], fact:"পুরনো শহরের বাজার — প্রায় সব জেলাতেই একটা করে আছে"}),
+  T({type:"prop", name:"বন্দরবাজার", group:"red", price:220, rents:[18,90,250,700,875,1050], fact:"সিলেটের প্রধান বাণিজ্যকেন্দ্র — নামটা সারা দেশেই চেনা"}),
   T({type:"sujog", name:"সুযোগ গ্রহণ", icon:"❓"}),
-  T({type:"prop", name:"চকবাজার", group:"red", price:220, rents:[18,90,250,700,875,1050], fact:"পুরান ঢাকার বিখ্যাত বাজার; চকবাজার নামটা অন্য শহরেও মেলে"}),
-  T({type:"prop", name:"আতাইকুলা হাট", group:"red", price:240, rents:[20,100,300,750,925,1100], fact:"পাবনার আতাইকুলার পরিচিত হাট"}),
+  T({type:"prop", name:"পুরান বাজার", group:"red", price:220, rents:[18,90,250,700,875,1050], fact:"পুরনো শহরের বাজার — প্রায় সব জেলাতেই একটা করে আছে"}),
+  T({type:"prop", name:"চকবাজার", group:"red", price:240, rents:[20,100,300,750,925,1100], fact:"পুরান ঢাকার বিখ্যাত বাজার; চকবাজার নামটা অন্য শহরেও মেলে"}),
   T({type:"station", name:"শাহ আমানত সেতু টোল", price:200, fact:"চাঁদা নিয়ম — ১টি টোল-ঘর: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০"}),
   T({type:"prop", name:"বড় বাজার", group:"yellow", price:260, rents:[22,110,330,800,975,1150], fact:"নামেই বড় — দেশের অন্তত আট জেলায় হুবহু এই নামের বাজার আছে"}),
   T({type:"prop", name:"মহাস্থান হাট", group:"yellow", price:260, rents:[22,110,330,800,975,1150], fact:"বগুড়ার মহাস্থানের বিখ্যাত হাট; সরকারি হাসিল: বড় গরু ৳৮০০, ছোট ৳৬০০ (শুধু ক্রেতা)"}),
@@ -1045,15 +1045,23 @@ var TILES = [
 /* পুরনো নামের বোর্ডে সেভ করা খেলা/লগ লোড হলে নামগুলো নতুন নামে বদলে যায় —
    মালিকানা/বন্ধক ঘরের অবস্থান (index) দিয়ে থাকে, তাই অবস্থা অক্ষত থাকে।
    একবারে (single-pass) বদলানো হয়, যাতে এক ঘরের নতুন নাম আরেক ঘরের
-   পুরনো নামের সঙ্গে মিললেও জোড়া গুলিয়ে না যায়। */
+   পুরনো নামের সঙ্গে মিললেও জোড়া গুলিয়ে না যায়।
+   আতাইকুলা হাট ফিশারি ঘাট আর বন্দরবাজারের মাঝখানে ঢুকেছে — বন্দরবাজার,
+   পুরান বাজার, চকবাজার এক ঘর করে এগিয়েছে, ফিশারি ঘাট আগের জায়গাতেই।
+   দাম/রঙ/ভাড়া ঘরের অবস্থান অনুযায়ীই আছে। এই ঘূর্ণনের নামগুলো বারবার
+   লোডে যেন আবার ঘুরে না যায়, সেজন্য বদলটা একবারই হয়: নতুন সেভ/স্টেটে
+   boardV চিহ্ন থাকে, চিহ্ন থাকলে আর নাম বদলানো হয় না। */
+var BOARD_NAME_V = 2;
 var OLD_TILE_NAMES = {
   "ধাপেরহাট":"হাটখোলা", "রাণীরবন্দর হাট":"স্টেশন বাজার", "নীলফামারী বড় বাজার":"আনন্দ বাজার",
   "কুড়িগ্রাম বাজার":"সিটি হাট", "সাহেব বাজার":"রাজাবাজার", "মহাস্থান পশুর হাট":"রাজারহাট",
   "কানসাট আমের বাজার":"আলমডাঙ্গা হাট", "সাতমাথা বাজার":"গাংনী বাজার", "পাবনা বড় বাজার":"ফিশারি ঘাট",
-  "সিরাজগঞ্জ বড় বাজার":"বন্দরবাজার", "খাতুনগঞ্জ":"পুরান বাজার", "রিয়াজউদ্দিন বাজার":"চকবাজার",
-  "কুমিল্লা বড় বাজার":"আতাইকুলা হাট", "মাইজদী বাজার":"বড় বাজার", "কক্সবাজার বাজার":"সাহেব বাজার",
+  "সিরাজগঞ্জ বড় বাজার":"আতাইকুলা হাট", "খাতুনগঞ্জ":"বন্দরবাজার", "রিয়াজউদ্দিন বাজার":"পুরান বাজার",
+  "কুমিল্লা বড় বাজার":"চকবাজার", "মাইজদী বাজার":"বড় বাজার", "কক্সবাজার বাজার":"সাহেব বাজার",
   "চাঁদপুর বড় বাজার":"মহাস্থান হাট", "কারওয়ান বাজার":"আমিনবাজার", "বাবুরহাট":"শনির আখড়া",
-  "করটিয়া হাট":"নিউমার্কেট", "বনানী":"গুলিস্তান", "গুলশান":"কারওয়ান বাজার"
+  "করটিয়া হাট":"নিউমার্কেট", "বনানী":"গুলিস্তান", "গুলশান":"কারওয়ান বাজার",
+  "বন্দরবাজার":"আতাইকুলা হাট", "পুরান বাজার":"বন্দরবাজার",
+  "চকবাজার":"পুরান বাজার", "আতাইকুলা হাট":"চকবাজার"
 };
 var _oldNameRe = new RegExp(Object.keys(OLD_TILE_NAMES).sort(function(a,b){ return b.length-a.length; }).join("|"), "g");
 function renameOldNames(txt){
@@ -2877,7 +2885,7 @@ function claimSeat(name){
 var SAVE_KEY="chanda-majar-khela-save-v1";
 function serializeGame(){
   var di=NET.isGuest?null:decisionInfo();
-  return { v:1, savedAt:new Date().toISOString(), started:!!G.started, code:G.code,
+  return { v:1, boardV:BOARD_NAME_V, savedAt:new Date().toISOString(), started:!!G.started, code:G.code,
     players:JSON.parse(JSON.stringify(G.players)), cur:G.cur, owners:G.owners, houses:G.houses, mortgaged:G.mortgaged,
     phase:G.phase, doubles:G.doubles, lastSum:G.lastSum, lastDouble:!!G.lastDouble,
     sujogDeck:(G.sujogDeck||[]).slice(), bhagyaDeck:(G.bhagyaDeck||[]).slice(),
@@ -2994,9 +3002,12 @@ function continueSaved(mode){
    সিদ্ধান্ত (কেনা/নিলাম/ঋণ) আবার সামনে আসে */
 function loadGameState(s, opts){
   opts=opts||{};
-  /* পুরনো বোর্ডের সেভ হলে লগ/বার্তা/ঋণের কারণে পুরনো নাম নতুন নামে বদলে নেওয়া হয় */
-  s.logHTML=renameOldNames(s.logHTML); s.centerMsg=renameOldNames(s.centerMsg);
-  if(s.debt) s.debt.reason=renameOldNames(s.debt.reason);
+  /* পুরনো বোর্ডের সেভ হলে লগ/বার্তা/ঋণের কারণে পুরনো নাম নতুন নামে বদলে নেওয়া হয় —
+     boardV চিহ্ন থাকলে বদল আগেই হয়ে গেছে, আবার বদলালে ঘূর্ণনের নাম আবার ঘুরে যাবে */
+  if(!(s.boardV>=BOARD_NAME_V)){
+    s.logHTML=renameOldNames(s.logHTML); s.centerMsg=renameOldNames(s.centerMsg);
+    if(s.debt) s.debt.reason=renameOldNames(s.debt.reason);
+  }
   var mySeat=(opts.mySeat!=null?opts.mySeat:(s.mySeat!=null?s.mySeat:0));
   DEBT=null; AUC=null; pendingBuyTile=null; NET.pendingTrade=null;
   NET.prevDecision=null; NET.dismissedModal=null; NET.localModal=false; NET.migrateSave=null;
@@ -3229,7 +3240,7 @@ function snapshotState(){
   var bb=document.getElementById("buyBox"), mr=document.getElementById("modalRoot");
   var di=decisionInfo();
   var spec=di?decisionSpectator(di):null;
-  return JSON.parse(JSON.stringify({ started:G.started, players:G.players, cur:G.cur, owners:G.owners, houses:G.houses, mortgaged:G.mortgaged, phase:G.phase, doubles:G.doubles, lastSum:G.lastSum, lastDouble:!!G.lastDouble, code:G.code,
+  return JSON.parse(JSON.stringify({ boardV:BOARD_NAME_V, started:G.started, players:G.players, cur:G.cur, owners:G.owners, houses:G.houses, mortgaged:G.mortgaged, phase:G.phase, doubles:G.doubles, lastSum:G.lastSum, lastDouble:!!G.lastDouble, code:G.code,
     sujogDeck:G.sujogDeck, bhagyaDeck:G.bhagyaDeck, pendingBuyTile:pendingBuyTile,
     lobby:lobbyData(),
     decisionSeat: di?di.seat:null, decisionKind: di?di.kind:null,
@@ -3269,10 +3280,15 @@ function scheduleBroadcast(){
 setInterval(function(){ if(NET.isHost) broadcastState(); }, 1500);
 function applyRemoteState(st){
   NET.mode="online"; hideHome();
-  st.logHTML=renameOldNames(st.logHTML); st.centerMsg=renameOldNames(st.centerMsg);
-  st.buyHTML=renameOldNames(st.buyHTML); st.modalHTML=renameOldNames(st.modalHTML);
-  if(st.debt) st.debt.reason=renameOldNames(st.debt.reason);
-  if(st.decision){ st.decision.title=renameOldNames(st.decision.title); st.decision.detail=renameOldNames(st.decision.detail); }
+  /* হোস্ট পুরনো বোর্ডে থাকলে (boardV নেই) নামগুলো নতুন বোর্ডের নামে বদলে দেখানো হয়;
+     হোস্টের মূল লগ বদলায় না বলে প্রতি ব্রডকাস্টে একই ফল আসে। নতুন হোস্টের
+     স্টেটে boardV থাকে — তখন আর বদল নয়, নইলে ঘূর্ণনের নাম আবার ঘুরে যেত। */
+  if(!(st.boardV>=BOARD_NAME_V)){
+    st.logHTML=renameOldNames(st.logHTML); st.centerMsg=renameOldNames(st.centerMsg);
+    st.buyHTML=renameOldNames(st.buyHTML); st.modalHTML=renameOldNames(st.modalHTML);
+    if(st.debt) st.debt.reason=renameOldNames(st.debt.reason);
+    if(st.decision){ st.decision.title=renameOldNames(st.decision.title); st.decision.detail=renameOldNames(st.decision.detail); }
+  }
   NET.lastStateAt=Date.now(); NET.hostLostWarned=false; NET.connLost=false; NET.bannerText=null;
   if(st.lobby) NET.lobby=st.lobby;
   var di=st.decision||(st.decisionSeat!=null?{ seat:st.decisionSeat, kind:st.decisionKind, title:"", detail:"", note:"" }:null);
