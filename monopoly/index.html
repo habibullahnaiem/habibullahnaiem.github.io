@@ -475,7 +475,7 @@
       }
 
       /* ---------- Modals (সব পপ-আপে কর্নারে ক্রস বাটন) ---------- */
-      .modal-back{ position:fixed; inset:0; background:rgba(6,7,14,.74); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; z-index:60; padding:12px; }
+      .modal-back{ position:fixed; inset:0; background:rgba(6,7,14,.74); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; z-index:70; padding:12px; }
       .modal{ position:relative; background:var(--bg-raise); color:var(--ink); border:1px solid var(--edge); border-radius:14px; max-width:520px; width:100%; max-height:88vh; overflow-y:auto; padding:18px; box-shadow:0 18px 50px rgba(0,0,0,.5); }
       .modal h2{ margin:0 34px 8px 0; font-size:1.25rem; }
       .modal .x{ position:absolute; top:8px; right:8px; width:36px; height:36px; min-height:36px; border-radius:50%; font-size:1.05rem; line-height:1; padding:0; display:flex; align-items:center; justify-content:center; background:var(--glass-strong); z-index:2; }
@@ -668,6 +668,53 @@
         .home-panel label{ margin-top:9px; }
         .diff-desc{ min-height:0; }
       }
+
+      /* ---------- 💰 মোট সম্পত্তি (net wealth) সেকশন ---------- */
+      .wealth-row{ padding:7px 8px; border:1px solid transparent; border-radius:10px; margin-bottom:5px; background:var(--well); }
+      .wealth-row.top{ border-color:var(--gold-edge); background:rgba(229,178,66,.09); }
+      .wealth-row.bankrupt{ opacity:.45; }
+      .wealth-head{ display:flex; align-items:center; gap:7px; }
+      .wealth-rank{ flex:none; min-width:1.7rem; text-align:center; font-weight:800; color:var(--gold); font-size:.95rem; }
+      .wealth-dot{ flex:none; width:12px; height:12px; border-radius:50%; border:1.5px solid rgba(255,255,255,.75); }
+      .wealth-name{ flex:1; min-width:0; font-weight:700; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .wealth-total{ flex:none; font-weight:800; font-size:1.02rem; color:var(--gold); white-space:nowrap; }
+      .wealth-sub{ margin:2px 0 0 calc(1.7rem + 19px); font-size:.76rem; color:var(--muted); line-height:1.5; }
+      .wealth-bar{ height:6px; border-radius:999px; background:rgba(255,255,255,.09); overflow:hidden; margin:5px 0 1px calc(1.7rem + 19px); }
+      .wealth-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,#f29b2c,#46c08a); }
+      .wealth-note{ font-size:.78rem; color:var(--muted); line-height:1.55; margin:7px 0 0; }
+      .wealth-board-btn{ width:100%; margin-top:8px; min-height:2.7rem; }
+
+      /* ---------- 🏆 লিডারবোর্ড ---------- */
+      .mode-ico.board{ background:rgba(242,181,68,.2); }
+      .lb-stats{ display:flex; gap:8px; margin:4px 0 10px; }
+      .lb-stat{ flex:1; min-width:0; text-align:center; background:var(--well); border:1px solid var(--gold-edge); border-radius:12px; padding:8px 4px; }
+      .lb-stat b{ display:block; font-size:1.25rem; color:var(--gold); line-height:1.25; }
+      .lb-stat span{ display:block; font-size:.76rem; color:var(--muted); line-height:1.4; }
+      .lb-row{ display:flex; align-items:center; gap:9px; padding:8px 9px; border:1px solid var(--line); border-radius:12px; margin-bottom:6px; background:var(--well); }
+      .lb-row.top{ border-color:var(--gold-edge); background:rgba(229,178,66,.1); }
+      .lb-rank{ flex:none; min-width:2.1rem; text-align:center; font-size:1.15rem; font-weight:800; color:var(--gold); }
+      .lb-info{ flex:1; min-width:0; }
+      .lb-name{ font-weight:800; font-size:1rem; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .lb-sub{ font-size:.8rem; color:var(--muted); line-height:1.5; }
+      .lb-amounts{ flex:none; text-align:right; }
+      .lb-earned{ font-weight:800; color:var(--gold); font-size:1.02rem; white-space:nowrap; }
+      .lb-best{ font-size:.76rem; color:var(--muted); line-height:1.45; white-space:nowrap; }
+      .lb-empty{ text-align:center; padding:18px 10px; color:var(--muted); line-height:1.65; }
+      .lb-clear{ width:100%; margin-top:10px; min-height:2.6rem; font-size:.88rem; }
+
+      /* ---------- 👑 খেলা শেষ + 📸 শেয়ার ফটো কার্ড ---------- */
+      .win-crown{ text-align:center; font-size:2.6rem; line-height:1.2; }
+      .win-name{ text-align:center; margin:2px 0 0; font-size:1.55rem; color:var(--gold); line-height:1.3; }
+      .win-sub{ text-align:center; margin:2px 0 10px; line-height:1.55; }
+      .win-stats{ background:var(--well); border:1px solid var(--gold-edge); border-radius:12px; padding:9px 12px; }
+      .win-stats .kv:last-child{ border-bottom:0; }
+      .win-total{ font-size:1.12rem; }
+      .win-total b{ color:var(--gold); }
+      .win-rank-title{ margin:12px 0 5px; font-size:.98rem; color:var(--gold); }
+      .modal .mrow .win-new{ flex:1 1 100%; min-height:3.1rem; }
+      .share-preview{ display:block; width:min(100%,360px); height:auto; margin:0 auto; border-radius:14px; border:1px solid var(--gold-edge); box-shadow:0 14px 36px rgba(0,0,0,.55); }
+      .share-link-line{ text-align:center; margin:10px 0 0; font-weight:800; color:var(--gold); word-break:break-all; line-height:1.5; }
+      .share-note{ text-align:center; margin:4px 0 0; }
     </style>
   </head>
   <body class="home-open">
@@ -732,6 +779,14 @@
               <span class="mode-txt">
                 <span class="mode-name">অনলাইন খেলুন</span>
                 <span class="mode-desc">আলাদা ফোনে বন্ধুদের সঙ্গে — হোস্ট হয়ে কোড/QR দিন, বা অতিথি হয়ে কোডে যোগ দিন।</span>
+              </span>
+              <span class="mode-go" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="mode-card" id="modeLeaderboardBtn">
+              <span class="mode-ico board" aria-hidden="true">🏆</span>
+              <span class="mode-txt">
+                <span class="mode-name">লিডারবোর্ড</span>
+                <span class="mode-desc" id="homeLbDesc">এই ডিভাইসে খেলা সব খেলার হিসাব — কে কতবার খেলেছে, কতবার জিতেছে, মোট কত টাকা আয় করেছে।</span>
               </span>
               <span class="mode-go" aria-hidden="true">›</span>
             </button>
@@ -889,7 +944,9 @@
             • সেতু/টানেল টোল-ঘর: ১টা ৳২৫, ২টা ৳৫০, ৩টা ৳১০০, ৪টা ৳২০০। লাইন (নেসকো/ওয়াসা): পাশা ×৪ বা ×১০।<br/>
             • <b>সুযোগ গ্রহণ</b> ও <b>ভাগ্য পরীক্ষা</b> ঘরে পড়লে কার্ড ওঠে এলোমেলো (র‍্যান্ডম) ক্রমে — প্রতিটি খেলায় দুই ডেক নতুন করে শাফল হয়, কোন কার্ড আসবে আগে থেকে জানা যায় না।<br/>
             • <b>🤖 বট মোড:</b> খেলোয়াড়ের নামের পাশের টগল চালু করলে কিছুক্ষণ তোমার হয়ে <b>কঠিন বট</b> খেলবে — পাশা, কেনা, নিলাম, বন্ধক, লাইনম্যান, ঋণ, কার্ড, হাজত, লেনদেনের জবাব সবই। আবার টগল বন্ধ করলেই নিজে খেলা চালিয়ে যাবে।<br/>
-            • ইজারা অফিস পার হলে সরকারি ভাতা ৳২০০। দেউলিয়া হলে বাদ — শেষে টিকে থাকলেই <b>চাঁদা-সম্রাট</b>!<br/><br/>এটি একটি কাল্পনিক মজার খেলা। বোর্ডের নামগুলো পরিচিত জায়গার নাম মাত্র — কোনো জায়গা, ব্যক্তি বা প্রতিষ্ঠানের বিরুদ্ধে অভিযোগ নয়।
+            • ইজারা অফিস পার হলে সরকারি ভাতা ৳২০০। দেউলিয়া হলে বাদ — শেষে টিকে থাকলেই <b>চাঁদা-সম্রাট</b>!<br/>
+            • <b>💰 মোট সম্পত্তি:</b> শুধু নগদ নয় — নগদ + ইজারার মূল্য (বন্ধক থাকলে বন্ধক-মূল্য) + লাইনম্যান/টোল প্লাজার মূল্য। ডান প্যানেলের “মোট সম্পত্তি” সেকশনে সবার হিসাব র‍্যাংকিংসহ থাকে।<br/>
+            • <b>🏆 লিডারবোর্ড ও 📸 শেয়ার:</b> খেলা শেষে জয়ীর ফটো কার্ড শেয়ার করা যায় (নিচে গেমের লিংকসহ); এই ডিভাইসে খেলা সব খেলার হিসাব লিডারবোর্ডে জমা থাকে।<br/><br/>এটি একটি কাল্পনিক মজার খেলা। বোর্ডের নামগুলো পরিচিত জায়গার নাম মাত্র — কোনো জায়গা, ব্যক্তি বা প্রতিষ্ঠানের বিরুদ্ধে অভিযোগ নয়।
           </p>
           </div>
         </div>
@@ -957,6 +1014,13 @@
             </div>
             <p class="small" id="saveHint" style="margin:6px 0 0"></p>
           </div>
+        </div>
+
+        <div class="card" id="wealthCard">
+          <h2>💰 মোট সম্পত্তি</h2>
+          <div id="wealthBox"><p class="small">খেলা শুরু হলেই সবার মোট সম্পত্তি এখানে র‍্যাংকিংসহ দেখা যাবে।</p></div>
+          <p class="wealth-note">মোট সম্পত্তি = হাতে নগদ + ইজারার মূল্য (বন্ধক থাকলে বন্ধক-মূল্য) + লাইনম্যান/টোল প্লাজার মূল্য। শুধু নগদই আসল হিসাব নয়!</p>
+          <button id="wealthBoardBtn" type="button" class="wealth-board-btn">🏆 লিডারবোর্ড দেখুন</button>
         </div>
 
         <div class="card" id="togetherCard">
@@ -1706,7 +1770,7 @@ function renderPlayers(){
     box.innerHTML=G.players.map(function(p,pi){
       return '<div class="player-row'+(pi===G.cur?" active":"")+(p.bankrupt?" bankrupt":"")+(p.botMode?" botmode":"")+'">'+
       '<span class="avatar" style="background:'+PCOLORS[pi]+'">'+esc(p.name.charAt(0))+"</span>"+
-      '<span class="pinfo"><span class="pname">'+esc(p.name)+(isBotControlled(p)?" 🤖":"")+(p.inJail?" 🔒":"")+'</span><br><span class="psub">'+(p.botMode?'<span class="botmode-note">বট খেলছে</span> • ':"")+bn(ownedTiles(pi).length)+"টি ইজারা"+(p.getOut?" • মুক্তি কার্ড "+bn(p.getOut):"")+(p.bankrupt?" • দেউলিয়া":"")+'</span></span>'+
+      '<span class="pinfo"><span class="pname">'+esc(p.name)+(isBotControlled(p)?" 🤖":"")+(p.inJail?" 🔒":"")+'</span><br><span class="psub">'+(p.botMode?'<span class="botmode-note">বট খেলছে</span> • ':"")+bn(ownedTiles(pi).length)+"টি ইজারা • মোট সম্পত্তি "+fmtSigned(wealthOf(pi).total)+(p.getOut?" • মুক্তি কার্ড "+bn(p.getOut):"")+(p.bankrupt?" • দেউলিয়া":"")+'</span></span>'+
       '<span class="pmoney">'+fmtSigned(p.money)+"</span>"+
       botModeBtnHTML(pi, false)+
       '<button data-view="'+pi+'" style="min-height:2rem;padding:.2rem .55rem">View ›</button></div>';
@@ -1748,6 +1812,8 @@ function renderPlayers(){
   var showRoom=typeof NET!=="undefined"&&(NET.gateway||NET.connLost||NET.showRoom);
   var tgc=$("togetherCard"); if(tgc) tgc.classList.toggle("hidden", modeNow!=="online"||(!!G.started&&!showRoom));
   var hrb=$("hideRoomCardBtn"); if(hrb) hrb.classList.toggle("hidden", !G.started);
+  /* 💰 মোট সম্পত্তি সেকশন সবসময় হালনাগাদ — টাকা/ইজারা বদলালেই র‍্যাংকিং বদলায় */
+  renderWealth();
 }
 function renderCenter(msg){
   var pill=$("turnPill");
@@ -2233,9 +2299,14 @@ function showTileDetails(i){
 }
 function showPlayerProps(pi){
   var p=G.players[pi]; if(!p) return;
-  var tiles=ownedTiles(pi);
-  var body='<table class="bal-table"><tr><th>খেলোয়াড়</th><th style="text-align:right">হাতে টাকা</th></tr>'+
-    G.players.map(function(x){ return "<tr><td>"+esc(x.name)+"</td><td class='r'>"+fmtSigned(x.money)+"</td></tr>"; }).join("")+"</table>";
+  var tiles=ownedTiles(pi), w=wealthOf(pi);
+  var body='<div class="win-stats">'
+    +'<div class="kv"><span>💵 হাতে নগদ</span><b>'+fmtSigned(w.cash)+'</b></div>'
+    +'<div class="kv"><span>🏘️ ইজারার মূল্য ('+bn(w.tiles)+'টি'+(w.mortgaged?", বন্ধক "+bn(w.mortgaged)+"টি":"")+')</span><b>'+fmt(w.props)+'</b></div>'
+    +'<div class="kv"><span>👷 লাইনম্যান / 🏨 টোল প্লাজা</span><b>'+(w.build>0?fmt(w.build):"নেই")+'</b></div>'
+    +'<div class="kv win-total"><span>💰 মোট সম্পত্তি</span><b>'+fmtSigned(w.total)+'</b></div></div>'
+    +'<table class="bal-table"><tr><th>খেলোয়াড়</th><th style="text-align:right">নগদ</th><th style="text-align:right">মোট সম্পত্তি</th></tr>'+
+    wealthRanking().map(function(r){ return "<tr><td>"+esc(r.p.name)+(r.p.bankrupt?" (দেউলিয়া)":"")+"</td><td class='r'>"+fmtSigned(r.w.cash)+"</td><td class='r'>"+fmtSigned(r.w.total)+"</td></tr>"; }).join("")+"</table>";
   if(tiles.length){
     var freeT=tiles.filter(function(i){ return !G.mortgaged[i]; }), mortT=tiles.filter(function(i){ return !!G.mortgaged[i]; });
     body+='<h3 class="raise-title">🏦 বন্ধক দিন</h3>'
@@ -2380,12 +2451,447 @@ function execTrade(tr){
   return true;
 }
 
-/* ================= দেউলিয়া / জয় ================= */
-function netWorth(p,pi){
-  var w=p.money;
-  ownedTiles(pi).forEach(function(i){ if(!G.mortgaged[i]) w+=TILES[i].price/2; w+=(G.houses[i]||0)* (TILES[i].group?GROUPS[TILES[i].group].house/2:0); });
+/* ================= 💰 মোট সম্পত্তি (net wealth) =================
+   শুধু হাতে নগদই টাকা নয় — মোট সম্পত্তি = নগদ + ইজারার মূল্য
+   (বন্ধক থাকলে বন্ধক-মূল্য, অর্থাৎ ডাক-মূল্যের অর্ধেক) + লাইনম্যান/
+   টোল প্লাজার মূল্য (প্রতি ধাপে নিয়োগ খরচের সমান; টোল প্লাজা ৫ম ধাপ)।
+   এই হিসাব শুধু দেখানো/র‍্যাংকিং/লিডারবোর্ডের জন্য — খেলার মেকানিক্স
+   (দেউলিয়া, পরিশোধ) আগের মতোই নগদ দিয়েই চলে। */
+function wealthOf(pi){
+  var p=G.players[pi];
+  var w={ cash:p?p.money:0, props:0, build:0, total:0, tiles:0, mortgaged:0, linemen:0, plazas:0 };
+  ownedTiles(pi).forEach(function(i){
+    var t=TILES[i], h=G.houses[i]||0;
+    w.tiles++;
+    if(G.mortgaged[i]){ w.props+=t.price/2; w.mortgaged++; }
+    else w.props+=t.price;
+    if(t.group&&h>0){
+      w.build+=h*GROUPS[t.group].house;
+      if(h===5) w.plazas++; else w.linemen+=h;
+    }
+  });
+  w.total=w.cash+w.props+w.build;
   return w;
 }
+function netWorth(p,pi){ return wealthOf(pi).total; }
+function wealthRanking(){
+  return G.players.map(function(p,pi){ return { pi:pi, p:p, w:wealthOf(pi) }; })
+    .sort(function(a,b){
+      if(!!a.p.bankrupt!==!!b.p.bankrupt) return a.p.bankrupt?1:-1;
+      return b.w.total-a.w.total || b.w.cash-a.w.cash || a.pi-b.pi;
+    });
+}
+var RANK_MEDALS=["🥇","🥈","🥉"];
+function rankLabel(r){ return RANK_MEDALS[r]||bn(r+1); }
+function renderWealth(){
+  var box=$("wealthBox"); if(!box) return;
+  if(!G.started||!G.players.length){
+    box.innerHTML='<p class="small">খেলা শুরু হলেই সবার মোট সম্পত্তি এখানে র‍্যাংকিংসহ দেখা যাবে।</p>';
+    return;
+  }
+  var rows=wealthRanking();
+  var max=Math.max.apply(null, rows.map(function(r){ return r.w.total; }).concat([1]));
+  box.innerHTML=rows.map(function(r,rank){
+    var pct=r.w.total>0?Math.max(3,Math.round(r.w.total/max*100)):0;
+    var buildTxt=r.w.build>0
+      ? " • লাইনম্যান/প্লাজা "+fmt(r.w.build)+(r.w.plazas?" (🏨×"+bn(r.w.plazas)+")":"")+(r.w.linemen?" (👷×"+bn(r.w.linemen)+")":"")
+      : "";
+    return '<div class="wealth-row'+(rank===0&&!r.p.bankrupt?" top":"")+(r.p.bankrupt?" bankrupt":"")+'">'
+      +'<div class="wealth-head"><span class="wealth-rank">'+rankLabel(rank)+'</span>'
+      +'<span class="wealth-dot" style="background:'+PCOLORS[r.pi]+'"></span>'
+      +'<span class="wealth-name">'+esc(r.p.name)+(isBotControlled(r.p)?" 🤖":"")+(r.p.bankrupt?" • দেউলিয়া":"")+'</span>'
+      +'<span class="wealth-total">'+fmtSigned(r.w.total)+'</span></div>'
+      +'<div class="wealth-sub">নগদ '+fmtSigned(r.w.cash)+" • ইজারা "+fmt(r.w.props)+" ("+bn(r.w.tiles)+"টি"+(r.w.mortgaged?", বন্ধক "+bn(r.w.mortgaged)+"টি":"")+")"+buildTxt+"</div>"
+      +'<div class="wealth-bar"><div class="wealth-fill" style="width:'+pct+'%"></div></div></div>';
+  }).join("");
+}
+
+/* ================= 🏆 লিডারবোর্ড (এই ডিভাইসের হিসাব) =================
+   প্রতিটি শেষ হওয়া খেলার হিসাব এই ডিভাইসে (localStorage) জমা থাকে:
+   কে কতবার খেলেছে, কতবার জিতেছে, জয়ে মোট কত টাকার সম্পত্তি আয়
+   করেছে, আর তার সেরা মোট সম্পত্তি কত। সার্ভারে কিছু যায় না — অন্য
+   ফোন/ব্রাউজারে এই হিসাব দেখা যাবে না, সেটা পর্দাতেই সৎভাবে লেখা থাকে। */
+var LB_KEY="chanda-majar-khela-leaderboard-v1";
+function loadLeaderboard(){
+  try{
+    var raw=localStorage.getItem(LB_KEY);
+    if(!raw) return { games:0, players:{} };
+    var d=JSON.parse(raw);
+    if(!d||typeof d!=="object"||!d.players||typeof d.players!=="object") return { games:0, players:{} };
+    var out={ games:Math.max(0,+d.games||0), players:{} };
+    Object.keys(d.players).forEach(function(k){
+      var e=d.players[k];
+      if(!e||typeof e!=="object") return;
+      var name=String(e.name||k).slice(0,14);
+      if(!name) return;
+      out.players[name]={
+        name:name,
+        games:Math.max(0,+e.games||0),
+        wins:Math.max(0,+e.wins||0),
+        earned:Math.round(+e.earned||0),
+        best:Math.round(+e.best||0),
+        bot:!!e.bot
+      };
+    });
+    return out;
+  }catch(e){ return { games:0, players:{} }; }
+}
+function saveLeaderboard(lb){
+  try{ localStorage.setItem(LB_KEY, JSON.stringify(lb)); }catch(e){}
+}
+/* খেলা শেষে একবারই ডাকা হয় (checkWin / অতিথির ফোনে phase বদলের মুহূর্তে) */
+function recordLeaderboard(winnerPi){
+  if(!G.players.length) return;
+  var lb=loadLeaderboard();
+  lb.games++;
+  G.players.forEach(function(p,pi){
+    var name=String(p.name||"খেলোয়াড়").slice(0,14);
+    var e=lb.players[name]||(lb.players[name]={ name:name, games:0, wins:0, earned:0, best:0, bot:false });
+    var total=wealthOf(pi).total;
+    e.games++;
+    e.bot=(p.type==="bot");
+    if(total>e.best) e.best=total;
+    if(pi===winnerPi){ e.wins++; e.earned+=total; }
+  });
+  /* নামের তালিকা অসীম বাড়বে না — সবচেয়ে কম খেলা নামগুলো ঝরে যাবে */
+  var names=Object.keys(lb.players);
+  if(names.length>60){
+    names.sort(function(a,b){ return lb.players[b].games-lb.players[a].games||lb.players[b].wins-lb.players[a].wins; });
+    names.slice(60).forEach(function(n){ delete lb.players[n]; });
+  }
+  saveLeaderboard(lb);
+  paintHomeLeaderboard();
+}
+function leaderboardRows(){
+  var lb=loadLeaderboard();
+  var rows=Object.keys(lb.players).map(function(k){ return lb.players[k]; });
+  rows.sort(function(a,b){
+    return b.wins-a.wins || b.earned-a.earned || b.best-a.best || b.games-a.games || a.name.localeCompare(b.name,"bn");
+  });
+  return { lb:lb, rows:rows };
+}
+function paintHomeLeaderboard(){
+  var el=$("homeLbDesc"); if(!el) return;
+  var d=leaderboardRows();
+  if(!d.lb.games){
+    el.textContent="এই ডিভাইসে খেলা সব খেলার হিসাব — কে কতবার খেলেছে, কতবার জিতেছে, মোট কত টাকা আয় করেছে।";
+    return;
+  }
+  el.textContent="এই ডিভাইসে "+bn(d.lb.games)+"টি খেলা শেষ হয়েছে • "+bn(d.rows.length)+" জন খেলোয়াড়"
+    +(d.rows.length&&d.rows[0].wins?" • শীর্ষে "+d.rows[0].name+" ("+bn(d.rows[0].wins)+" জয়)":"")
+    +" — পুরো র‍্যাংকিং দেখুন।";
+}
+function leaderboardBodyHTML(){
+  var d=leaderboardRows(), lb=d.lb, rows=d.rows;
+  var html='<div class="lb-stats">'
+    +'<div class="lb-stat"><b>'+bn(lb.games)+'</b><span>শেষ হওয়া খেলা</span></div>'
+    +'<div class="lb-stat"><b>'+bn(rows.length)+'</b><span>খেলোয়াড়</span></div>'
+    +'<div class="lb-stat"><b>'+(rows.length&&rows[0].wins?esc(rows[0].name):"—")+'</b><span>শীর্ষে (সবচেয়ে বেশি জয়)</span></div></div>';
+  if(!rows.length){
+    html+='<div class="lb-empty">🏆 এখনো কোনো খেলা শেষ হয়নি।<br>একটা খেলা শেষ করলেই এখানে হিসাব জমতে শুরু করবে — কে কতবার খেলল, কতবার জিতল, মোট কত টাকা আয় করল।</div>';
+  }else{
+    html+=rows.map(function(e,rank){
+      var pct=e.games?Math.round(e.wins/e.games*100):0;
+      return '<div class="lb-row'+(rank===0&&e.wins?" top":"")+'">'
+        +'<span class="lb-rank">'+rankLabel(rank)+'</span>'
+        +'<span class="lb-info"><span class="lb-name">'+esc(e.name)+(e.bot?" 🤖":"")+'</span>'
+        +'<span class="lb-sub" style="display:block">খেলা '+bn(e.games)+"টি • জয় "+bn(e.wins)+"টি ("+bn(pct)+"%)</span></span>"
+        +'<span class="lb-amounts"><span class="lb-earned">'+fmt(e.earned)+'</span>'
+        +'<span class="lb-best" style="display:block">জয়ে মোট আয় • সেরা সম্পত্তি '+fmt(e.best)+"</span></span></div>";
+    }).join("");
+  }
+  html+='<p class="small" style="margin:10px 0 0">📌 এই হিসাব শুধু <b>এই ডিভাইসেই</b> জমা থাকে — অন্য ফোন বা ব্রাউজারে দেখা যাবে না। প্রতিটি খেলা শেষ হলেই হিসাব নিজে থেকে হালনাগাদ হয়। “জয়ে মোট আয়” মানে জেতা খেলাগুলোতে জয়ীর মোট সম্পত্তির যোগফল।</p>';
+  if(rows.length) html+='<button type="button" class="danger lb-clear" id="lbClearBtn">🗑️ এই ডিভাইসের হিসাব মুছে ফেলুন</button>';
+  html+='<div class="mrow"><button type="button" id="lbBackBtn">⬅️ ফিরে যান</button></div>';
+  return html;
+}
+/* মডালের ওপর মডাল: আগের পর্দা (খেলা-শেষ/হোম) মনে রেখে ফিরে যাওয়া যায় */
+var _modalStack=[];
+function pushModal(title, bodyHTML){
+  var mr=$("modalRoot");
+  _modalStack.push(mr.innerHTML);
+  if(typeof NET!=="undefined"&&NET.isGuest) NET.localModal=true;
+  openModal(title, bodyHTML);
+}
+function popModal(){
+  var mr=$("modalRoot"), prev=_modalStack.pop();
+  if(prev){
+    mr.innerHTML=prev;
+    var x=$("modalX"); if(x) x.onclick=closeModal;
+    bindWinButtons();
+  }else closeModal();
+}
+function showLeaderboard(){
+  pushModal("🏆 লিডারবোর্ড", leaderboardBodyHTML());
+  bindLeaderboardButtons();
+}
+function bindLeaderboardButtons(){
+  var back=$("lbBackBtn");
+  if(back) back.onclick=popModal;
+  var clear=$("lbClearBtn");
+  if(clear) clear.onclick=function(){
+    if(clear.dataset.armed){
+      try{ localStorage.removeItem(LB_KEY); }catch(e){}
+      paintHomeLeaderboard();
+      openModal("🏆 লিডারবোর্ড", leaderboardBodyHTML());
+      bindLeaderboardButtons();
+      toast("🗑️ লিডারবোর্ডের হিসাব মুছে ফেলা হয়েছে।");
+    }else{
+      clear.dataset.armed="1";
+      clear.textContent="⚠️ সত্যিই মুছবেন? আবার চাপুন — হিসাব আর ফিরবে না";
+    }
+  };
+}
+
+/* ================= 📸 শেয়ার ফটো কার্ড =================
+   জয়ীর ছবি-কার্ড canvas-এ আঁকা হয়: খেলার নাম, 👑 জয়ী, নগদ/ইজারা/
+   মোট সম্পত্তি, সবার সম্পত্তির র‍্যাংকিং, আর নিচে গেমের লিংক ও ডোমেইন —
+   যে ডোমেইন থেকে শেয়ার হচ্ছে সেই ডোমেইনই বসে (আসল ওয়েব ঠিকানা থেকে;
+   লোকাল/অভ্যন্তরীণ ঠিকানায় খেলার আসল ডোমেইনটাই বসে)। শেয়ার হয়
+   Web Share API দিয়ে ছবিসহ (গ্যালারি/মেসেঞ্জার/ফেসবুকে পাঠানো যায়);
+   যেখানে সেটা চলবে না, সেখানে ছবি ডাউনলোড + লিংক কপি। */
+function gameShareURL(){
+  try{
+    var h=window.location.hostname||"", p=window.location.pathname||"";
+    if(h.indexOf(".")>0 && !/localhost$|\.local$/.test(h) && p.indexOf("ts-spaces")===-1 && p.indexOf("/spaces/")===-1){
+      p=p.replace(/index\.html?$/,"");
+      if(p.length>1&&p.charAt(p.length-1)==="/") p=p.slice(0,-1);
+      return window.location.protocol+"//"+h+(window.location.port?":"+window.location.port:"")+p;
+    }
+  }catch(e){}
+  return "https://naiem.iam.bd/monopoly";
+}
+function gameShareDomain(){ return gameShareURL().replace(/^https?:\/\//,""); }
+var BN_MONTHS=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+function bnDateText(d){
+  d=d||new Date();
+  return bn(d.getDate())+" "+BN_MONTHS[d.getMonth()]+" "+bn(d.getFullYear());
+}
+function winnerIndex(){
+  for(var i=0;i<G.players.length;i++) if(!G.players[i].bankrupt) return i;
+  return 0;
+}
+function fitFont(ctx, text, weight, size, family, maxWidth){
+  var s=size;
+  ctx.font=weight+" "+s+"px "+family;
+  while(s>20&&ctx.measureText(text).width>maxWidth){ s-=4; ctx.font=weight+" "+s+"px "+family; }
+  return s;
+}
+function roundRectPath(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function drawShareCard(wi){
+  var W=1080, H=1350;
+  var cv=document.createElement("canvas");
+  cv.width=W; cv.height=H;
+  var ctx=cv.getContext("2d");
+  var SERIF='"Tiro Bangla","Noto Serif Bengali",Georgia,serif';
+  var p=G.players[wi], w=wealthOf(wi), rows=wealthRanking();
+  /* পটভূমি: গাঢ় সবুজ + টাকার নোটের মতো হালকা বৃত্ত-নকশা */
+  var grad=ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,"#0d2b1a"); grad.addColorStop(.55,"#123d24"); grad.addColorStop(1,"#0a2013");
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  ctx.save();
+  ctx.globalAlpha=.07; ctx.strokeStyle="#e8f5d8"; ctx.lineWidth=2;
+  for(var cx=-200;cx<W+200;cx+=180) for(var cy=-200;cy<H+200;cy+=180){
+    ctx.beginPath(); ctx.arc(cx,cy,120,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx,cy,84,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+  /* দ্বৈত সোনালি ফ্রেম (টাকার নোটের ধাঁচ) */
+  ctx.strokeStyle="#e5b242"; ctx.lineWidth=7; ctx.strokeRect(34,34,W-68,H-68);
+  ctx.lineWidth=2; ctx.strokeRect(58,58,W-116,H-116);
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  /* শিরোনাম-প্লেট: বোর্ডের ব্যানারের মতো ক্রিম প্লেট, গাঢ় সবুজ দ্বৈত বর্ডার */
+  roundRectPath(ctx,110,92,W-220,128,18);
+  ctx.fillStyle="#e8f5d8"; ctx.fill();
+  ctx.strokeStyle="#14532d"; ctx.lineWidth=9; ctx.stroke();
+  ctx.lineWidth=2; roundRectPath(ctx,126,108,W-252,96,12); ctx.stroke();
+  ctx.fillStyle="#14532d";
+  fitFont(ctx,"চাঁদা নেওয়ার মজার খেলা","800",62,SERIF,W-300);
+  ctx.fillText("চাঁদা নেওয়ার মজার খেলা",W/2,158);
+  /* মুকুট + জয়ী */
+  ctx.font='118px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+  ctx.fillText("👑",W/2,318);
+  ctx.fillStyle="#f5c04e";
+  fitFont(ctx,p.name,"800",96,SERIF,W-220);
+  ctx.fillText(p.name,W/2,448);
+  ctx.fillStyle="#f3f1ec";
+  fitFont(ctx,"হলেন এই আসরের চাঁদা-সম্রাট! 🏆","700",46,SERIF,W-220);
+  ctx.fillText("হলেন এই আসরের চাঁদা-সম্রাট! 🏆",W/2,522);
+  /* হিসাবের বাক্স */
+  roundRectPath(ctx,110,566,W-220,292,20);
+  ctx.fillStyle="rgba(6,20,12,.55)"; ctx.fill();
+  ctx.strokeStyle="rgba(229,178,66,.65)"; ctx.lineWidth=2.5; ctx.stroke();
+  var stats=[
+    ["💵 হাতে নগদ", fmtSigned(w.cash)],
+    ["🏘️ ইজারা", bn(w.tiles)+"টি"+(w.mortgaged?" (বন্ধক "+bn(w.mortgaged)+"টি)":"")+" • "+fmt(w.props)],
+    ["👷 লাইনম্যান / 🏨 টোল প্লাজা", w.build>0?fmt(w.build):"নেই"]
+  ];
+  ctx.font="700 42px "+SERIF;
+  stats.forEach(function(s,i){
+    var y=618+i*62;
+    ctx.textAlign="left"; ctx.fillStyle="#cfe8d2"; ctx.fillText(s[0],150,y);
+    ctx.textAlign="right"; ctx.fillStyle="#ffffff"; ctx.fillText(s[1],W-150,y);
+  });
+  ctx.strokeStyle="rgba(229,178,66,.5)"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(150,788); ctx.lineTo(W-150,788); ctx.stroke();
+  ctx.textAlign="left"; ctx.fillStyle="#f5c04e"; ctx.font="800 50px "+SERIF;
+  ctx.fillText("💰 মোট সম্পত্তি",150,826);
+  ctx.textAlign="right"; ctx.font="800 58px "+SERIF;
+  ctx.fillText(fmtSigned(w.total),W-150,826);
+  /* সবার সম্পত্তির র‍্যাংকিং — ৬ জন হলেও নিচের লিংকের সঙ্গে লাগবে না */
+  ctx.textAlign="center"; ctx.fillStyle="#cfe8d2"; ctx.font="700 38px "+SERIF;
+  ctx.fillText("— সবার মোট সম্পত্তি —",W/2,896);
+  var nRows=Math.min(rows.length,6), rowH=nRows>4?44:54, rowsTop=944;
+  rows.slice(0,6).forEach(function(r,rank){
+    var y=rowsTop+rank*rowH;
+    ctx.textAlign="left"; ctx.font="700 38px "+SERIF;
+    ctx.fillStyle=rank===0?"#f5c04e":"#e9f2e4";
+    ctx.fillText(rankLabel(rank)+"  "+r.p.name+(r.p.bankrupt?" (দেউলিয়া)":""),170,y);
+    ctx.beginPath(); ctx.arc(140,y,13,0,Math.PI*2);
+    ctx.fillStyle=PCOLORS[r.pi]; ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.8)"; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.textAlign="right"; ctx.fillStyle=rank===0?"#f5c04e":"#e9f2e4";
+    ctx.fillText(fmtSigned(r.w.total),W-150,y);
+  });
+  var lastRowY=rowsTop+(nRows-1)*rowH;
+  if(1224-lastRowY>120){
+    ctx.textAlign="center";
+    ctx.font='54px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+    ctx.fillText("🎲  🏆  🎲",W/2,(lastRowY+1224)/2+16);
+  }
+  /* নিচে ডোমেইন + লিংক */
+  ctx.textAlign="center";
+  ctx.fillStyle="#f5c04e";
+  fitFont(ctx,"🎲 "+gameShareDomain(),"800",50,SERIF,W-200);
+  ctx.fillText("🎲 "+gameShareDomain(),W/2,1224);
+  ctx.fillStyle="#cfe8d2"; ctx.font="400 32px "+SERIF;
+  ctx.fillText(bnDateText()+" • বন্ধুদের সঙ্গে খেলুন!",W/2,1276);
+  return cv;
+}
+var _shareCard=null;
+function openShareCard(){
+  var wi=winnerIndex(), p=G.players[wi];
+  if(!p){ toast("খেলা শেষ হলেই জয়ীর ছবি শেয়ার করা যাবে।"); return; }
+  var build=function(){
+    _shareCard={ wi:wi, canvas:drawShareCard(wi) };
+    var url=gameShareURL();
+    pushModal("📸 জয়ীর ফটো কার্ড",
+      '<img class="share-preview" alt="জয়ীর ফটো কার্ড — '+esc(p.name)+', চাঁদা-সম্রাট, মোট সম্পত্তি '+esc(fmtSigned(wealthOf(wi).total))+'" src="'+_shareCard.canvas.toDataURL("image/png")+'" />'
+      +'<p class="share-link-line">'+esc(gameShareDomain())+'</p>'
+      +'<p class="small share-note">ছবির নিচে গেমের লিংক দেওয়া আছে — শেয়ার করলে বন্ধুরা ছবি দেখেই খেলতে আসতে পারবেন।</p>'
+      +'<div class="mrow"><button type="button" class="primary" id="shareNowBtn">📤 ছবি শেয়ার করুন</button>'
+      +'<button type="button" id="shareSaveBtn">⬇️ গ্যালারিতে সেভ</button></div>'
+      +'<div class="mrow"><button type="button" id="shareCopyBtn">🔗 লিংক কপি করুন</button>'
+      +'<button type="button" id="shareBackBtn">⬅️ ফিরে যান</button></div>');
+    $("shareNowBtn").onclick=function(){ shareWinnerCard(); };
+    $("shareSaveBtn").onclick=function(){ downloadWinnerCard(true); };
+    $("shareCopyBtn").onclick=function(){ copyGameLink(); };
+    $("shareBackBtn").onclick=popModal;
+  };
+  /* বাংলা ফন্ট লোড হয়ে থাকলে কার্ডের লেখা সুন্দর হবে */
+  if(document.fonts&&document.fonts.load){
+    Promise.race([
+      Promise.all([document.fonts.load('800 96px "Tiro Bangla"'),document.fonts.load('700 42px "Tiro Bangla"')]),
+      new Promise(function(res){ setTimeout(res,900); })
+    ]).then(build,build);
+  }else build();
+}
+function shareText(){
+  var wi=_shareCard?_shareCard.wi:winnerIndex(), p=G.players[wi];
+  return "👑 "+(p?p.name:"")+" হলেন চাঁদা-সম্রাট! মোট সম্পত্তি "+fmtSigned(wealthOf(wi).total)+"।\nচাঁদা নেওয়ার মজার খেলা খেলুন: "+gameShareURL();
+}
+function downloadWinnerCard(announce){
+  if(!_shareCard) return;
+  var a=document.createElement("a");
+  a.href=_shareCard.canvas.toDataURL("image/png");
+  a.download="chanda-majar-khela-winner.png";
+  document.body.appendChild(a); a.click(); a.remove();
+  if(announce) toast("⬇️ ছবি ডাউনলোড হয়েছে — গ্যালারিতে সেভ করে শেয়ার করুন।");
+}
+function copyGameLink(){
+  var text=shareText(), done=function(){ toast("🔗 লিংক কপি হয়েছে — যেখানে খুশি পেস্ট করে শেয়ার করুন।"); };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){ fallbackCopyText(text,done); });
+  }else fallbackCopyText(text,done);
+}
+function fallbackCopyText(text,done){
+  var ta=document.createElement("textarea");
+  ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ document.execCommand("copy"); done(); }
+  catch(e){ toast("লিংকটি কপি করুন: "+gameShareURL()); }
+  ta.remove();
+}
+function shareWinnerCard(){
+  if(!_shareCard) return;
+  var finish=function(){
+    /* Web Share ছবিসহ না চললে: ছবি ডাউনলোড (গ্যালারিতে সেভ) + লিংক কপি */
+    downloadWinnerCard(false);
+    copyGameLink();
+    toast("⬇️ ছবি সেভ হয়েছে আর লিংক কপি হয়েছে — গ্যালারি থেকে ছবিটা শেয়ার করুন।");
+  };
+  if(!_shareCard.canvas.toBlob||!navigator.share){ finish(); return; }
+  _shareCard.canvas.toBlob(function(blob){
+    if(!blob){ finish(); return; }
+    var file=null;
+    try{ file=new File([blob],"chanda-majar-khela-winner.png",{ type:"image/png" }); }catch(e){}
+    var data={ title:"চাঁদা নেওয়ার মজার খেলা", text:shareText(), url:gameShareURL() };
+    if(file&&navigator.canShare&&navigator.canShare({ files:[file] })) data.files=[file];
+    navigator.share(data).then(function(){
+      toast("📸 ফটো কার্ড শেয়ার হয়েছে!");
+    },function(err){
+      if(err&&err.name==="AbortError") return; /* নিজে বাতিল করেছেন */
+      finish();
+    });
+  },"image/png");
+}
+
+/* ================= 👑 খেলা শেষের পর্দা ================= */
+function winModalHTML(wi){
+  var p=G.players[wi], w=wealthOf(wi), rows=wealthRanking();
+  return '<div class="win-crown">👑</div>'
+    +'<h3 class="win-name">'+esc(p.name)+'</h3>'
+    +'<p class="win-sub">হলেন এই আসরের <b>চাঁদা-সম্রাট</b>! 🏆</p>'
+    +'<div class="win-stats">'
+    +'<div class="kv"><span>💵 হাতে নগদ</span><b>'+fmtSigned(w.cash)+'</b></div>'
+    +'<div class="kv"><span>🏘️ ইজারা</span><b>'+bn(w.tiles)+'টি • '+fmt(w.props)+(w.mortgaged?" (বন্ধক "+bn(w.mortgaged)+"টি)":"")+'</b></div>'
+    +'<div class="kv"><span>👷 লাইনম্যান / 🏨 টোল প্লাজা</span><b>'+(w.build>0?fmt(w.build):"নেই")+'</b></div>'
+    +'<div class="kv win-total"><span>💰 মোট সম্পত্তি</span><b>'+fmtSigned(w.total)+'</b></div>'
+    +'</div>'
+    +'<h3 class="win-rank-title">💰 সবার মোট সম্পত্তি</h3>'
+    +rows.map(function(r,rank){
+      return '<div class="kv"><span>'+rankLabel(rank)+" "+esc(r.p.name)+(r.p.bankrupt?" (দেউলিয়া)":"")+'</span><b>'+fmtSigned(r.w.total)+"</b></div>";
+    }).join("")
+    +"<div class='mrow'><button type='button' class='primary' id='winShare'>📸 ছবি শেয়ার করুন</button>"
+    +"<button type='button' id='winBoard'>🏆 লিডারবোর্ড</button></div>"
+    +"<div class='mrow'><button type='button' class='primary win-new' id='winNew'>🔄 নতুন খেলা</button></div>";
+}
+function bindWinButtons(){
+  var share=$("winShare"), board=$("winBoard"), nw=$("winNew");
+  if(share){ share.disabled=false; share.onclick=function(){ openShareCard(); }; }
+  if(board){ board.disabled=false; board.onclick=function(){ showLeaderboard(); }; }
+  if(nw){
+    /* অনলাইনে নতুন খেলা হোস্টই শুরু করবেন — অতিথির বাটন বন্ধ থাকে,
+       কিন্তু ছবি শেয়ার আর লিডারবোর্ড অতিথির ফোনেও চলবে */
+    nw.disabled=(typeof NET!=="undefined"&&!!NET.isGuest);
+    nw.onclick=function(){ winNewGame(); };
+  }
+}
+function showWinModal(wi){
+  _modalStack=[];
+  openModal("👑 খেলা শেষ!", winModalHTML(wi));
+  bindWinButtons();
+}
+
+/* ================= দেউলিয়া / জয় ================= */
 function checkSolvency(p){
   var pi=G.players.indexOf(p);
   if(p.money>=0||p.bankrupt||DEBT) return;
@@ -2417,11 +2923,15 @@ function autoRaise(pi, target){
 function aliveCount(){ return G.players.filter(function(p){ return !p.bankrupt; }).length; }
 function checkWin(){
   if(aliveCount()===1){
-    var w=G.players.filter(function(p){ return !p.bankrupt; })[0];
+    var wi=winnerIndex(), w=G.players[wi];
+    var firstOver=G.phase!=="over";
     G.phase="over";
-    openModal("👑 খেলা শেষ!", '<div style="text-align:center"><div style="font-size:2.4rem">👑</div><h3 style="margin:4px 0">'+esc(w.name)+'</h3><p>হলেন এই আসরের <b>চাঁদা-সম্রাট</b>! 🏆<br>হাতে আছে '+fmt(w.money)+", ইজারা "+bn(ownedTiles(G.players.indexOf(w)).length)+"টি।</p></div><div class='mrow'><button class='primary' id='winNew'>🔄 নতুন খেলা</button></div>");
-    $("winNew").onclick=function(){ winNewGame(); };
-    log("👑 "+w.name+" হলেন চাঁদা-সম্রাট!");
+    if(firstOver){
+      /* লিডারবোর্ডে হিসাব একবারই জমবে — এই ডিভাইসের সব খেলার রেকর্ড */
+      recordLeaderboard(wi);
+      log("👑 "+w.name+" হলেন চাঁদা-সম্রাট! মোট সম্পত্তি "+fmtSigned(wealthOf(wi).total)+"।");
+    }
+    showWinModal(wi);
     return true;
   }
   return false;
@@ -3393,6 +3903,12 @@ function cleanCloneHTML(el){
   if(c.classList) c.classList.remove("decision-wait");
   return c.innerHTML;
 }
+function cleanHTMLString(html){
+  if(!html) return "";
+  var d=document.createElement("div");
+  d.innerHTML=html;
+  return cleanCloneHTML(d);
+}
 function snapshotState(){
   var logEl=document.getElementById("gameLog");
   var bb=document.getElementById("buyBox"), mr=document.getElementById("modalRoot");
@@ -3407,8 +3923,14 @@ function snapshotState(){
     centerMsg: (document.getElementById("centerMsg")||{}).textContent||"",
     buyHTML: cleanCloneHTML(bb), buyShow: bb ? bb.classList.contains("show") : false,
     /* মডাল শুধু সিদ্ধান্তের (নিলাম/ঋণ/কার্ড/লেনদেন) বা খেলা-শেষের হলেই যায় —
-       হোস্টের নিজের ফর্ম/বিবরণ অতিথির স্ক্রিনে যাবে না; দর্শক অতিথি এটা আঁকবেই না */
-    modalHTML: (di&&di.kind!=="buy")||G.phase==="over" ? cleanCloneHTML(mr) : "",
+       হোস্টের নিজের ফর্ম/বিবরণ অতিথির স্ক্রিনে যাবে না; দর্শক অতিথি এটা আঁকবেই না।
+       📸 শেয়ার/🏆 লিডারবোর্ড হোস্টের লোকাল পর্দা — অতিথির কাছে তার নিচের
+       আসল পর্দাটাই (খেলা-শেষ/সিদ্ধান্ত) যাবে, লোকাল পর্দা নয় */
+    modalHTML: (di&&di.kind!=="buy")||G.phase==="over"
+      ? (mr&&(mr.querySelector("#lbBackBtn")||mr.querySelector("#shareNowBtn"))
+          ? cleanHTMLString(_modalStack.length?_modalStack[0]:"")
+          : cleanCloneHTML(mr))
+      : "",
     modalPublic: G.phase==="over",
     auction: (typeof AUC!=="undefined"&&AUC) ? { tile:AUC.tile, bid:AUC.bid, leader:AUC.leader, passed:AUC.passed, turn:AUC.turn } : null,
     debt: (typeof DEBT!=="undefined"&&DEBT) ? { seat:DEBT.seat, amount:DEBT.amount, reason:DEBT.reason, creditor:DEBT.creditor, mode:DEBT.mode, after:DEBT.after||null } : null,
@@ -3456,8 +3978,17 @@ function applyRemoteState(st){
   if(NET.prevDecision&&NET.prevDecision.seat!==NET.mySeat)
     maybeResultToast(NET.prevDecision, di, st.logHTML||"");
   NET.prevDecision=di?{ seat:di.seat, kind:di.kind }:null;
-  var code=G.code, wasStarted=G.started;
+  var code=G.code, wasStarted=G.started, prevPhase=G.phase;
   G.started=st.started; G.players=st.players; G.cur=st.cur; G.owners=st.owners; G.houses=st.houses; G.mortgaged=st.mortgaged; G.phase=st.phase; G.doubles=st.doubles; G.lastSum=st.lastSum; G.lastDouble=!!st.lastDouble; G.code=st.code||code;
+  /* 🏆 অতিথির ফোনেও লিডারবোর্ডের হিসাব জমবে — খেলা শেষ হওয়ার মুহূর্তে একবারই */
+  if(prevPhase!=="over"&&G.phase==="over"&&G.started&&G.players.length) recordLeaderboard(winnerIndex());
+  if(prevPhase==="over"&&G.phase!=="over"){
+    _modalStack=[];
+    var mr0=document.getElementById("modalRoot");
+    if(mr0&&(mr0.querySelector("#winShare")||mr0.querySelector("#shareNowBtn")||mr0.querySelector("#lbBackBtn"))){
+      NET.localModal=false; mr0.innerHTML="";
+    }
+  }
   var rsd=cleanDeck(st.sujogDeck,SUJOG), rbd=cleanDeck(st.bhagyaDeck,BHAGYA);
   if(rsd) G.sujogDeck=rsd;
   if(rbd) G.bhagyaDeck=rbd;
@@ -3502,9 +4033,14 @@ function applyRemoteState(st){
           bindBotModeButtons(mr);
           var newM=mr.querySelector(".modal"); if(newM&&prevSc) newM.scrollTop=prevSc;
         }
-        if(mh&&!mine)
-          /* খেলা-শেষের মডাল সবার জন্য, কিন্তু বাটন শুধু হোস্টের (✕ দিয়ে নিজের স্ক্রিনে বন্ধ করা যাবে) */
-          Array.prototype.slice.call(mr.querySelectorAll("button")).forEach(function(b){ if(b.id!=="modalX") b.disabled=true; });
+        if(mh&&!mine){
+          /* খেলা-শেষের মডাল সবার জন্য; নতুন খেলার বাটন শুধু হোস্টের, কিন্তু
+             📸 ছবি শেয়ার আর 🏆 লিডারবোর্ড অতিথির নিজের ফোনেও চলবে */
+          Array.prototype.slice.call(mr.querySelectorAll("button")).forEach(function(b){
+            if(b.id!=="modalX"&&b.id!=="winShare"&&b.id!=="winBoard") b.disabled=true;
+          });
+          bindWinButtons();
+        }
       }
       if(!mh) NET.dismissedModal=null;
     }
@@ -4094,6 +4630,7 @@ function showHome(notice){
     } else { nb.innerHTML=""; nb.classList.add("hidden"); }
   }
   renderContinueBox();
+  paintHomeLeaderboard();
   updateMobileBar();
 }
 function hideHome(){
@@ -5096,6 +5633,7 @@ function injectBotModeModalToggle(){
     if(tile&&!document.getElementById("modalRoot").firstChild) NET.localModal=true;
     var b=ev.target&&ev.target.closest?ev.target.closest("button"):null; if(!b) return;
     if(b.hasAttribute&&b.hasAttribute("data-botmode")) return; /* টগলের নিজের হ্যান্ডলারই হোস্টে পাঠাবে */
+    if(b.id==="winShare"||b.id==="winBoard"||b.id==="shareNowBtn"||b.id==="shareSaveBtn"||b.id==="shareCopyBtn"||b.id==="shareBackBtn"||b.id==="lbBackBtn"||b.id==="lbClearBtn") return; /* 📸/🏆 লোকাল পর্দা — হোস্টে যাবে না, নিজের ফোনেই চলবে */
     if(b.id==="rollBtn"||b.id==="joinBtn"||b.id==="copyLinkBtn") return;
     if(b.hasAttribute&&b.hasAttribute("data-view")){ NET.localModal=true; return; }
     var inScope=b.closest("#modalRoot")||b.closest("#buyBox")||b.id==="jailPayBtn"||b.id==="jailCardBtn";
@@ -5299,6 +5837,9 @@ function injectBotModeModalToggle(){
     }
   };
   /* মোড-বাছাই হোমের ওয়্যারিং */
+  document.getElementById("modeLeaderboardBtn").onclick=function(){ showLeaderboard(); };
+  document.getElementById("wealthBoardBtn").onclick=function(){ closeDrawers(); showLeaderboard(); };
+  paintHomeLeaderboard();
   document.getElementById("modeSoloBtn").onclick=enterSolo;
   document.getElementById("modePassBtn").onclick=enterPass;
   document.getElementById("modeLanBtn").onclick=enterLanPanel;
