@@ -80,6 +80,19 @@
       .tile.col .houses{ font-size:clamp(5px, .68em, 9.5px); }
       .tile.col .tokens{ bottom:13px; }
       .pawn{ width:1.5em; height:1.5em; min-width:13px; min-height:13px; border-radius:50%; color:#fff; font-size:.85em; font-weight:800; display:flex; align-items:center; justify-content:center; border:1.5px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.5); }
+      /* ঘুটি চালা: প্রতিটা ঘরে ছোট্ট লাফ দিয়ে নামে — আস্তে আস্তে সরে যাওয়া চোখে দেখা যায় */
+      .pawn.hop{ animation:pawnHop .3s cubic-bezier(.3,.7,.4,1) both; z-index:5; position:relative; }
+      @keyframes pawnHop{
+        0%{ transform:translateY(0) scale(1); box-shadow:0 1px 3px rgba(0,0,0,.5); }
+        45%{ transform:translateY(-.85em) scale(1.22); box-shadow:0 .9em 8px -2px rgba(0,0,0,.45); }
+        75%{ transform:translateY(1px) scale(.94); box-shadow:0 1px 2px rgba(0,0,0,.55); }
+        100%{ transform:translateY(0) scale(1); box-shadow:0 1px 3px rgba(0,0,0,.5); }
+      }
+      .pawn.land{ animation:pawnLand .32s ease-out both; }
+      @keyframes pawnLand{ 0%{ transform:scale(1.35); } 55%{ transform:scale(.9); } 100%{ transform:scale(1); } }
+      /* ঘুটি যে ঘরে নামছে সেটা হালকা ঝলকায়, যাতে চোখ পথটা অনুসরণ করতে পারে */
+      .tile.step-glow{ box-shadow:inset 0 0 0 3px rgba(255,255,255,.95), inset 0 0 14px rgba(255,235,160,.9); filter:brightness(1.14); z-index:4; }
+      .tile.land-glow{ box-shadow:inset 0 0 0 3px var(--gold), inset 0 0 16px rgba(229,178,66,.75); filter:brightness(1.1); z-index:4; }
 
       /* ---------- Board centre (নমুনা গেমের মতো: তির্যক ব্যানার + তির্যক ডেক + মাঝখানে পাশা) ---------- */
       .center{ grid-column:2/11; grid-row:2/11; position:relative; background:var(--cell); overflow:hidden; }
@@ -91,11 +104,40 @@
       .deck-card .dc-name{ font-size:clamp(7px, 1.5em, 20px); text-align:center; line-height:1.05; text-shadow:0 1px 2px rgba(0,0,0,.35); }
       .deck-bhagya{ background:linear-gradient(145deg,#e0488a,#b82368); left:10%; top:11%; transform:rotate(-45deg); }
       .deck-sujog{ background:linear-gradient(145deg,#1b6e41,#124d2d); right:10%; bottom:11%; transform:rotate(-45deg); }
+      /* কার্ড তোলার মুহূর্তে বোর্ডের ডেকটা উঠে আসে — ওখান থেকেই কার্ড বেরোচ্ছে বোঝা যায় */
+      .deck-card.deck-draw{ animation:deckDraw .8s cubic-bezier(.25,.8,.3,1) both; z-index:6; }
+      @keyframes deckDraw{
+        0%{ filter:brightness(1); }
+        35%{ filter:brightness(1.35); scale:1.13; }
+        70%{ filter:brightness(1.15); scale:1.05; }
+        100%{ filter:brightness(1); scale:1; }
+      }
       .center-mid{ position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.45em; padding:6px; text-align:center; }
       .turn-pill{ display:inline-flex; align-items:center; gap:6px; background:rgba(251,245,230,.85); border:1.5px solid rgba(0,0,0,.25); border-radius:999px; padding:2px 12px 2px 4px; font-weight:800; font-size:clamp(10px, 1.45em, 16px); color:#26351f; }
       .turn-pill .pawn{ width:20px; height:20px; min-width:20px; min-height:20px; font-size:11px; }
-      .dice-row{ display:flex; gap:8px; align-items:center; }
-      .die{ width:clamp(30px, 4.6em, 52px); height:clamp(30px, 4.6em, 52px); background:#fff; border-radius:9px; border:1.5px solid #b9b98a; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:4px; box-shadow:0 4px 10px rgba(0,0,0,.35); }
+      .dice-row{ display:flex; gap:10px; align-items:center; perspective:520px; perspective-origin:50% 40%; min-height:clamp(44px, 6em, 66px); }
+      .die{ width:clamp(30px, 4.6em, 52px); height:clamp(30px, 4.6em, 52px); background:linear-gradient(145deg,#ffffff,#e9e6d8); border-radius:9px; border:1.5px solid #b9b98a; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:4px; box-shadow:0 4px 10px rgba(0,0,0,.35), inset 0 1px 0 #fff, inset 0 -3px 6px rgba(0,0,0,.12); transform-style:preserve-3d; will-change:transform; }
+      /* পাশা ছোঁড়া: 3D-র মতো উপরে উঠে ঘুরে নামে — দুটো পাশা আলাদা ছন্দে */
+      .die.rolling{ animation:diceToss .78s cubic-bezier(.22,.9,.32,1) both; }
+      .die.rolling.d2{ animation-name:diceToss2; animation-delay:.06s; }
+      @keyframes diceToss{
+        0%{ transform:translateY(0) rotateX(0) rotateY(0) rotateZ(0) scale(1); box-shadow:0 4px 10px rgba(0,0,0,.35); }
+        28%{ transform:translateY(-30px) rotateX(190deg) rotateY(120deg) rotateZ(-14deg) scale(1.14); box-shadow:0 26px 18px -6px rgba(0,0,0,.28); }
+        55%{ transform:translateY(-10px) rotateX(330deg) rotateY(260deg) rotateZ(8deg) scale(1.05); box-shadow:0 12px 12px rgba(0,0,0,.3); }
+        78%{ transform:translateY(3px) rotateX(372deg) rotateY(348deg) rotateZ(-3deg) scale(.97); box-shadow:0 2px 6px rgba(0,0,0,.4); }
+        90%{ transform:translateY(-6px) rotateX(360deg) rotateY(360deg) rotateZ(0) scale(1.02); box-shadow:0 8px 10px rgba(0,0,0,.3); }
+        100%{ transform:translateY(0) rotateX(360deg) rotateY(360deg) rotateZ(0) scale(1); box-shadow:0 4px 10px rgba(0,0,0,.35); }
+      }
+      @keyframes diceToss2{
+        0%{ transform:translateY(0) rotateX(0) rotateY(0) rotateZ(0) scale(1); box-shadow:0 4px 10px rgba(0,0,0,.35); }
+        30%{ transform:translateY(-24px) rotateX(-160deg) rotateY(-210deg) rotateZ(16deg) scale(1.12); box-shadow:0 22px 16px -6px rgba(0,0,0,.28); }
+        58%{ transform:translateY(-8px) rotateX(-300deg) rotateY(-320deg) rotateZ(-9deg) scale(1.04); box-shadow:0 11px 12px rgba(0,0,0,.3); }
+        80%{ transform:translateY(3px) rotateX(-368deg) rotateY(-356deg) rotateZ(3deg) scale(.97); box-shadow:0 2px 6px rgba(0,0,0,.4); }
+        91%{ transform:translateY(-5px) rotateX(-360deg) rotateY(-360deg) rotateZ(0) scale(1.02); box-shadow:0 8px 10px rgba(0,0,0,.3); }
+        100%{ transform:translateY(0) rotateX(-360deg) rotateY(-360deg) rotateZ(0) scale(1); box-shadow:0 4px 10px rgba(0,0,0,.35); }
+      }
+      .die.settle{ animation:dieSettle .22s ease-out both; }
+      @keyframes dieSettle{ 0%{ transform:scale(1.1); } 100%{ transform:scale(1); } }
       .die i{ display:flex; align-items:center; justify-content:center; }
       .die i::after{ content:""; width:55%; height:55%; border-radius:50%; background:#222; opacity:0; }
       .die i.on::after{ opacity:1; }
@@ -187,9 +229,26 @@
       .modal .x{ position:absolute; top:8px; right:8px; width:36px; height:36px; min-height:36px; border-radius:50%; font-size:1.05rem; line-height:1; padding:0; display:flex; align-items:center; justify-content:center; background:var(--glass-strong); z-index:2; }
       .modal .mrow{ display:flex; gap:7px; flex-wrap:wrap; margin-top:12px; }
       .modal .mrow button{ flex:1; min-width:110px; }
-      .draw-card{ border-radius:12px; padding:16px; color:#fff; text-align:center; }
+      /* ভাগ্য/সুযোগ কার্ড: কাগজ উল্টে আসার মতো ফ্লিপ — প্রথমে কার্ডের পিঠ, তারপর ঘুরে মুখ */
+      .flip-wrap{ perspective:900px; }
+      .flip-inner{ position:relative; transform-style:preserve-3d; animation:cardFlip .72s cubic-bezier(.25,.75,.3,1) both; }
+      @keyframes cardFlip{
+        0%{ transform:rotateY(180deg) rotateZ(-4deg) scale(.82) translateY(14px); opacity:.35; }
+        55%{ transform:rotateY(28deg) rotateZ(1.5deg) scale(1.03) translateY(-3px); opacity:1; }
+        78%{ transform:rotateY(-7deg) scale(.99) translateY(1px); }
+        100%{ transform:rotateY(0) rotateZ(0) scale(1) translateY(0); opacity:1; }
+      }
+      .flip-back{ position:absolute; inset:0; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#fff; font-weight:800; backface-visibility:hidden; -webkit-backface-visibility:hidden; transform:rotateY(180deg); box-shadow:0 10px 26px rgba(0,0,0,.4); overflow:hidden; }
+      .flip-back::after{ content:""; position:absolute; inset:7px; border:1.5px solid rgba(255,255,255,.7); border-radius:8px; pointer-events:none; }
+      .flip-back.bhagya{ background:repeating-linear-gradient(45deg,#c22a72 0 14px,#a81f5e 14px 28px); }
+      .flip-back.sujog{ background:repeating-linear-gradient(45deg,#1b6e41 0 14px,#124d2d 14px 28px); }
+      .flip-back .fb-icon{ font-size:2rem; line-height:1; text-shadow:0 2px 6px rgba(0,0,0,.4); }
+      .draw-card{ border-radius:12px; padding:16px; color:#fff; text-align:center; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:0 10px 26px rgba(0,0,0,.4); }
       .draw-card.bhagya{ background:linear-gradient(150deg,#e0488a,#b82368); }
       .draw-card.sujog{ background:linear-gradient(150deg,#1b6e41,#124d2d); }
+      @media (prefers-reduced-motion: reduce){
+        .die.rolling,.die.rolling.d2,.die.settle,.pawn.hop,.pawn.land,.deck-card.deck-draw,.flip-inner{ animation-duration:.01s !important; animation-delay:0s !important; }
+      }
       .draw-card .dc-t{ font-family:"Tiro Bangla",serif; font-weight:800; font-size:1.2rem; margin-bottom:6px; }
       .draw-card p{ margin:0; line-height:1.6; font-size:1rem; }
       .kv{ display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px dotted var(--line); font-size:.92rem; }
@@ -235,7 +294,7 @@
             <div class="deck-card deck-sujog"><div class="dc-in"><span class="dc-icon">❓</span><span class="dc-name">সুযোগ গ্রহণ</span></div></div>
             <div class="center-mid">
               <span class="turn-pill" id="turnPill"><span class="pawn" style="background:#999">?</span><span>খেলা শুরু হয়নি</span></span>
-              <div class="dice-row"><div class="die" id="die1"></div><div class="die" id="die2"></div></div>
+              <div class="dice-row"><div class="die" id="die1"></div><div class="die d2" id="die2"></div></div>
               <div class="cmsg" id="centerMsg">পাশের প্যানেল থেকে খেলা সাজিয়ে শুরু করুন।</div>
               <div class="btn-row">
                 <button class="primary" id="rollBtn" disabled>🎲 Roll dice</button>
@@ -414,7 +473,7 @@ var G=null;
 function freshState(){
   return { started:false, players:[], cur:0, owners:{}, houses:{}, mortgaged:{},
     sujogDeck:shuffle(SUJOG.map(function(_,i){return i;})), bhagyaDeck:shuffle(BHAGYA.map(function(_,i){return i;})),
-    phase:"idle", doubles:0, lastSum:0, auction:false, code:String(10000+Math.floor(Math.random()*90000)) };
+    phase:"idle", doubles:0, lastSum:0, auction:false, animating:false, code:String(10000+Math.floor(Math.random()*90000)) };
 }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
 G=freshState();
@@ -470,7 +529,7 @@ function renderTiles(){
     var h=G.houses[i]||0;
     hs.textContent = G.mortgaged[i] ? "বন্ধক" : (h===5 ? "🏨 টোল প্লাজা" : (h>0 ? "👷 লাইনম্যান ×"+bn(h) : ""));
     var th="";
-    G.players.forEach(function(p,pi){ if(p.pos===i && !p.bankrupt) th+='<span class="pawn" style="background:'+PCOLORS[pi]+'">'+esc(p.name.charAt(0))+"</span>"; });
+    G.players.forEach(function(p,pi){ if(p.pos===i && !p.bankrupt) th+='<span class="pawn" data-pi="'+pi+'" style="background:'+PCOLORS[pi]+'">'+esc(p.name.charAt(0))+"</span>"; });
     tk.innerHTML=th;
   });
 }
@@ -506,8 +565,8 @@ function renderCenter(msg){
   else pill.innerHTML='<span class="pawn" style="background:#999">?</span><span>খেলা শুরু হয়নি</span>';
   if(msg!=null) $("centerMsg").textContent=msg;
   var p2=G.started?cur():null;
-  $("rollBtn").disabled = !G.started || G.phase!=="roll" || G.auction || modalOpen();
-  $("endBtn").disabled = !G.started || G.phase!=="action" || G.auction || modalOpen();
+  $("rollBtn").disabled = !G.started || G.phase!=="roll" || G.auction || G.animating || modalOpen();
+  $("endBtn").disabled = !G.started || G.phase!=="action" || G.auction || G.animating || modalOpen();
   $("jailPayBtn").classList.toggle("hidden", !(G.started && p2 && p2.inJail && G.phase==="roll" && p2.money>=50));
   $("jailCardBtn").classList.toggle("hidden", !(G.started && p2 && p2.inJail && G.phase==="roll" && p2.getOut>0));
 }
@@ -554,30 +613,72 @@ $("endBtn").onclick=function(){ endTurn(); };
 $("jailPayBtn").onclick=function(){ var p=cur(); p.money-=50; p.inJail=false; p.jailTurns=0; log(p.name+" জামিন "+fmt(50)+" দিয়ে ছাড়া পেলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
 $("jailCardBtn").onclick=function(){ var p=cur(); p.getOut--; p.inJail=false; p.jailTurns=0; log(p.name+" জেল-মুক্তি কার্ড ব্যবহার করলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
 
+/* পাশা অ্যানিমেশন: মুখগুলো দ্রুত বদলাতে বদলাতে 3D লাফ — শেষে আসল সংখ্যায় থামে */
+function animateDice(d1,d2,done){
+  var e1=$("die1"), e2=$("die2");
+  e1.classList.remove("settle"); e2.classList.remove("settle");
+  e1.classList.add("rolling"); e2.classList.add("rolling");
+  var ticks=0;
+  var iv=setInterval(function(){
+    ticks++;
+    drawDie(e1,1+Math.floor(Math.random()*6));
+    drawDie(e2,1+Math.floor(Math.random()*6));
+    if(ticks>=9){
+      clearInterval(iv);
+      drawDie(e1,d1); drawDie(e2,d2);
+      e1.classList.remove("rolling"); e2.classList.remove("rolling");
+      e1.classList.add("settle"); e2.classList.add("settle");
+      setTimeout(function(){ e1.classList.remove("settle"); e2.classList.remove("settle"); done(); },140);
+    }
+  },72);
+}
 function doRoll(){
+  if(G.animating) return;
   var p=cur();
   var d1=1+Math.floor(Math.random()*6), d2=1+Math.floor(Math.random()*6);
-  drawDie($("die1"),d1); drawDie($("die2"),d2);
-  G.lastSum=d1+d2; var dbl=d1===d2;
-  log(p.name+" পাশা পেলেন "+bn(d1)+" + "+bn(d2)+" = "+bn(d1+d2)+(dbl?" (ডাবলস!)":""));
-  if(p.inJail){
-    if(dbl){ p.inJail=false; p.jailTurns=0; log(p.name+" ডাবলস পেয়ে হাজত থেকে ছাড়া পেলেন!"); moveAndResolve(d1+d2,false); }
-    else{ p.jailTurns++; if(p.jailTurns>=3){ p.money-=50; p.inJail=false; p.jailTurns=0; log(p.name+" তৃতীয়বারে জামিন "+fmt(50)+" দিয়ে বের হলেন।"); moveAndResolve(d1+d2,false); }
-      else { log(p.name+" হাজতেই থাকলেন ("+bn(p.jailTurns)+"/৩)।"); G.phase="action"; G.doubles=0; afterResolve(); } }
-    return;
-  }
-  if(dbl){ G.doubles++; if(G.doubles>=3){ log(p.name+" পরপর ৩ বার ডাবলস — সরাসরি হাজতে!"); sendToJail(p); G.phase="action"; afterResolve(); return; } }
-  else G.doubles=0;
-  G.lastDouble=dbl;
-  moveAndResolve(d1+d2, dbl);
+  G.animating=true; renderCenter(p.name+" পাশা ছুঁড়লেন… 🎲");
+  animateDice(d1,d2,function(){
+    G.lastSum=d1+d2; var dbl=d1===d2;
+    log(p.name+" পাশা পেলেন "+bn(d1)+" + "+bn(d2)+" = "+bn(d1+d2)+(dbl?" (ডাবলস!)":""));
+    if(p.inJail){
+      if(dbl){ p.inJail=false; p.jailTurns=0; log(p.name+" ডাবলস পেয়ে হাজত থেকে ছাড়া পেলেন!"); moveAndResolve(d1+d2,false); }
+      else{ p.jailTurns++; if(p.jailTurns>=3){ p.money-=50; p.inJail=false; p.jailTurns=0; log(p.name+" তৃতীয়বারে জামিন "+fmt(50)+" দিয়ে বের হলেন।"); moveAndResolve(d1+d2,false); }
+        else { log(p.name+" হাজতেই থাকলেন ("+bn(p.jailTurns)+"/৩)।"); G.phase="action"; G.doubles=0; G.animating=false; afterResolve(); } }
+      return;
+    }
+    if(dbl){ G.doubles++; if(G.doubles>=3){ log(p.name+" পরপর ৩ বার ডাবলস — সরাসরি হাজতে!"); sendToJail(p); G.phase="action"; G.animating=false; afterResolve(); return; } }
+    else G.doubles=0;
+    G.lastDouble=dbl;
+    moveAndResolve(d1+d2, dbl);
+  });
 }
+/* ঘুটি চালা: এক লাফে নয় — ঘর ধরে ধরে, প্রতিটা ঘরে ছোট্ট হপ দিয়ে আস্তে আস্তে এগোয় */
 function moveAndResolve(steps, dbl){
-  var p=cur(); var old=p.pos; p.pos=(p.pos+steps)%40;
-  if(p.pos<old){ p.money+=200; log(p.name+" ইজারা অফিস পার হয়ে সরকারি ভাতা "+fmt(200)+" পেলেন।"); }
-  renderTiles();
-  resolveTile(p, dbl);
+  var p=cur(), pi=G.cur, done=0;
+  G.animating=true; renderCenter(p.name+"-এর ঘুটি এগোচ্ছে…");
+  function step(){
+    if(done>=steps){
+      var landTile=$("tile"+p.pos);
+      if(landTile){ landTile.classList.add("land-glow"); setTimeout(function(){ landTile.classList.remove("land-glow"); },650); }
+      var lp=document.querySelector('#tile'+p.pos+' .pawn[data-pi="'+pi+'"]');
+      if(lp) lp.classList.add("land");
+      G.animating=false;
+      resolveTile(p, dbl);
+      return;
+    }
+    done++;
+    p.pos=(p.pos+1)%40;
+    if(p.pos===0){ p.money+=200; log(p.name+" ইজারা অফিস পার হয়ে সরকারি ভাতা "+fmt(200)+" পেলেন।"); toast(p.name+" ভাতা "+fmt(200)+" পেলেন 🏛️"); }
+    renderTiles();
+    var tile=$("tile"+p.pos);
+    if(tile){ tile.classList.add("step-glow"); setTimeout(function(){ tile.classList.remove("step-glow"); },300); }
+    var pawnEl=document.querySelector('#tile'+p.pos+' .pawn[data-pi="'+pi+'"]');
+    if(pawnEl) pawnEl.classList.add("hop");
+    setTimeout(step, 305);
+  }
+  setTimeout(step, 60);
 }
-function sendToJail(p){ p.pos=10; p.inJail=true; p.jailTurns=0; G.doubles=0; log(p.name+" থানা-হাজতে গেলেন!"); renderTiles(); }
+function sendToJail(p){ p.pos=10; p.inJail=true; p.jailTurns=0; G.doubles=0; log(p.name+" থানা-হাজতে গেলেন!"); renderTiles(); var pi=G.players.indexOf(p); var el=document.querySelector('#tile10 .pawn[data-pi="'+pi+'"]'); if(el) el.classList.add("land"); var t10=$("tile10"); if(t10){ t10.classList.add("land-glow"); setTimeout(function(){ t10.classList.remove("land-glow"); },650); } }
 
 function calcRent(i, owner){
   var t=TILES[i];
@@ -730,7 +831,10 @@ function drawCard(p, kind){
   var card=(kind==="sujog"?SUJOG:BHAGYA)[deck.pop()];
   applyCard(p, card);
   log(p.name+" "+(kind==="sujog"?"সুযোগ":"ভাগ্য")+" কার্ড তুললেন: "+card.t);
-  openModal("", '<div class="draw-card '+kind+'"><div class="dc-t">'+(kind==="sujog"?"❓ সুযোগ গ্রহণ":"🎁 ভাগ্য পরীক্ষা")+'</div><p>'+esc(card.t)+'</p></div><div class="mrow"><button class="primary" onclick="document.getElementById(\'modalX\').click()">ঠিক আছে</button></div>');
+  /* বোর্ডের ডেকটা আগে উঠে আসে, তারপর কার্ডটা কাগজের মতো উল্টে বের হয় */
+  var deckEl=document.querySelector(kind==="sujog"?".deck-sujog":".deck-bhagya");
+  if(deckEl){ deckEl.classList.remove("deck-draw"); void deckEl.offsetWidth; deckEl.classList.add("deck-draw"); setTimeout(function(){ deckEl.classList.remove("deck-draw"); },850); }
+  openModal("", '<div class="flip-wrap"><div class="flip-inner"><div class="flip-back '+kind+'"><span class="fb-icon">'+(kind==="sujog"?"❓":"🎁")+'</span><span>'+(kind==="sujog"?"সুযোগ গ্রহণ":"ভাগ্য পরীক্ষা")+'</span></div><div class="draw-card '+kind+'"><div class="dc-t">'+(kind==="sujog"?"❓ সুযোগ গ্রহণ":"🎁 ভাগ্য পরীক্ষা")+'</div><p>'+esc(card.t)+'</p></div></div></div><div class="mrow"><button class="primary" onclick="document.getElementById(\'modalX\').click()">ঠিক আছে</button></div>');
   if(p.type==="bot") setTimeout(function(){ if(modalOpen()) closeModal(); },1000);
   renderAll();
 }
