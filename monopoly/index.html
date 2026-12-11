@@ -49,6 +49,15 @@
       .log-card{ flex:1; min-height:0; display:flex; flex-direction:column; }
       .log{ flex:1; overflow-y:auto; font-size:.8rem; line-height:1.45; color:var(--ink); min-height:0; padding-right:2px; }
       .log div{ border-bottom:1px dotted var(--line); padding:2.5px 0; white-space:pre-line; }
+      /* খেলার নিয়ম: ডিফল্টে গুটিয়ে শুধু ⓘ বাটন — ক্লিকে খোলে, আবার ক্লিকে মিনিমাইজ */
+      .rules-card{ padding:0; overflow:hidden; flex:none; }
+      .rules-toggle{ width:100%; display:flex; align-items:center; gap:9px; background:transparent; border:0; border-radius:12px; padding:9px 12px; text-align:left; min-height:2.75rem; }
+      .rules-toggle:hover:not(:disabled){ background:rgba(255,255,255,.07); }
+      .rules-i{ flex:none; width:1.55rem; height:1.55rem; border-radius:50%; border:2px solid var(--gold); color:var(--gold); display:flex; align-items:center; justify-content:center; font-family:Georgia,serif; font-style:italic; font-weight:800; font-size:1rem; line-height:1; }
+      .rules-label{ flex:1; min-width:0; font-size:1.02rem; font-weight:800; color:var(--text); }
+      .rules-chevron{ flex:none; color:var(--gold); font-size:.85rem; line-height:1; }
+      .rules-body{ padding:2px 12px 12px; max-height:min(48dvh,440px); overflow-y:auto; overscroll-behavior:contain; }
+      .rules-body[hidden]{ display:none; }
 
       /* ---------- Board ---------- */
       .board-wrap{ grid-column:2; grid-row:1; position:relative; display:grid; place-items:center; min-height:0; min-width:0; width:100%; height:100%; container-type:size; }
@@ -825,8 +834,13 @@
           <h2>📜 খেলার লগ</h2>
           <div class="log" id="gameLog"></div>
         </div>
-        <div class="card">
-          <h2>ℹ️ নিয়ম এক নজরে</h2>
+        <div class="card rules-card" id="rulesCard">
+          <button type="button" class="rules-toggle" id="rulesToggle" aria-expanded="false" aria-controls="rulesBody" aria-label="খেলার নিয়ম দেখুন">
+            <span class="rules-i" aria-hidden="true">i</span>
+            <span class="rules-label">খেলার নিয়ম</span>
+            <span class="rules-chevron" id="rulesChevron" aria-hidden="true">▼</span>
+          </button>
+          <div class="rules-body" id="rulesBody" hidden>
           <p class="small" style="margin:0">
             • <b>খেলা:</b> বাজারের ইজারা নাও, অন্যের গাড়ি তোমার গেটে ঢুকলে টোল আদায় করো; নিজের গাড়ি অন্যের গেটে ঢুকলে টোল দাও। লাইনম্যান-টোল প্লাজা বসিয়ে আয় বাড়াও, বন্ধুদের সঙ্গে আনন্দে খেলো!<br/>
             • খালি বাজারে গাড়ি ঢুকলে ডাক-মূল্যে সেই বাজারের ইজারা নাও, না নিলে নিলাম হবে।<br/>
@@ -836,6 +850,7 @@
             • <b>সুযোগ গ্রহণ</b> ও <b>ভাগ্য পরীক্ষা</b> ঘরে পড়লে কার্ড ওঠে এলোমেলো (র‍্যান্ডম) ক্রমে — প্রতিটি খেলায় দুই ডেক নতুন করে শাফল হয়, কোন কার্ড আসবে আগে থেকে জানা যায় না।<br/>
             • ইজারা অফিস পার হলে সরকারি ভাতা ৳২০০। দেউলিয়া হলে বাদ — শেষে টিকে থাকলেই <b>চাঁদা-সম্রাট</b>!<br/><br/>এটি একটি কাল্পনিক মজার খেলা। বোর্ডের নামগুলো পরিচিত জায়গার নাম মাত্র — কোনো জায়গা, ব্যক্তি বা প্রতিষ্ঠানের বিরুদ্ধে অভিযোগ নয়।
           </p>
+          </div>
         </div>
       </aside>
 
@@ -5143,6 +5158,23 @@ function quickStartGame(){
     showHome();
   }
 })();
+</script>
+<script>
+  /* খেলার নিয়ম ⓘ টগল: ডিফল্টে মিনিমাইজ, ক্লিকে খোলে, আবার ক্লিকে গুটিয়ে যায় */
+  (function(){
+    var btn=document.getElementById("rulesToggle");
+    var body=document.getElementById("rulesBody");
+    var chev=document.getElementById("rulesChevron");
+    if(!btn||!body) return;
+    btn.addEventListener("click",function(){
+      var open=body.hidden;
+      body.hidden=!open;
+      btn.setAttribute("aria-expanded",open?"true":"false");
+      btn.setAttribute("aria-label",open?"খেলার নিয়ম মিনিমাইজ করুন":"খেলার নিয়ম দেখুন");
+      if(chev) chev.textContent=open?"▲":"▼";
+      if(open) body.scrollTop=0;
+    });
+  })();
 </script>
 </body>
 </html>
