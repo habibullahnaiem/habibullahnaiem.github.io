@@ -279,22 +279,14 @@
       @keyframes waitPulse{ 0%,100%{ opacity:.25; transform:scale(.8); } 50%{ opacity:1; transform:scale(1.15); } }
       /* মোবাইল বার/ড্রয়ার ডেস্কটপে লুকানো — ফোনের মিডিয়া কুয়েরিতে চালু হয় */
       #mobileBar{ display:none; }
+      /* মোবাইল পোর্ট্রেটের মাঝের অংশ (লগ + নিয়োগ/বন্ধক/লেনদেন) — শুধু পোর্ট্রেটে দেখা যায় */
+      #mobileMid{ display:none; }
       .drawer-close{ display:none; }
       #drawerBackdrop{ display:none; }
       .prop-item{ display:flex; align-items:center; gap:7px; font-size:.85rem; padding:5px 6px; border-bottom:1px dotted var(--line); cursor:pointer; }
       .prop-item .swatch{ width:11px; height:11px; border-radius:3px; flex:none; border:1px solid rgba(0,0,0,.3); }
       .small{ font-size:.8rem; color:var(--muted); line-height:1.55; }
       .hidden{ display:none !important; }
-
-      /* ---------- পোর্ট্রেটে ঘোরানোর হালকা নির্দেশ ---------- */
-      .rotate-hint{ display:none; }
-      @media (orientation:portrait) and (max-width:900px){
-        .rotate-hint{ display:flex; position:fixed; top:6px; left:6px; right:6px; z-index:45; align-items:center; gap:8px; background:linear-gradient(135deg,#f2b544,#f29b2c); color:var(--gold-ink); font-weight:800; font-size:.82rem; line-height:1.32; padding:6px 8px 6px 13px; border-radius:18px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
-        .rotate-hint span{ flex:1; min-width:0; }
-        .rotate-hint .rh-x{ min-height:1.7rem; width:1.7rem; padding:0; border-radius:50%; background:rgba(0,0,0,.15); border:none; color:var(--gold-ink); font-size:.8rem; flex:none; }
-        .game{ padding-top:66px; }
-        body.hint-off .game{ padding-top:5px; }
-      }
 
       /* ---------- মাঝারি স্ক্রিন ---------- */
       @media (max-width:1184px){
@@ -442,21 +434,44 @@
         .mobile-actions button{ font-size:.86rem; min-height:2.75rem; }
         .m-chip{ font-size:.8rem; padding:4px 6px; } .m-turn{ font-size:.84rem; }
       }
-      /* ফোন পোর্ট্রেট: বোর্ড পুরো প্রস্থ, নিচে কন্ট্রোল বার (ঘোরানোর বার্তা আগের মতোই) */
+      /* ফোন পোর্ট্রেট: বোর্ড একদম উপরে পুরো প্রস্থ জুড়ে, নিচে ছয়জন প্লেয়ারের
+         জায়গা আগের মতোই, আর মাঝখানের বাকি জায়গাটুকুতে খেলার লগ (স্ক্রলযোগ্য,
+         বাকি উচ্চতা অনুযায়ী নিজে মিলে যায়) + নিয়োগ/বন্ধক/লেনদেন বাটন —
+         ড্রয়ার না খুলেই চোখে পড়ে ও চাপা যায়। লগ-কার্ড ও বাটন তিনটে আসল
+         জিনিসই JS দিয়ে এখানে আনা হয় (placeMobileMid), পোর্ট্রেট ছাড়লেই
+         আগের জায়গায় ফিরে যায় — ডেস্কটপ/ল্যান্ডস্কেপ অপরিবর্তিত। */
       @media (orientation:portrait) and (max-width:900px){
-        .game{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto;
-          padding:5px 5px max(6px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
-        body:not(.hint-off) .game{ padding-top:62px; }
-        body:not(.hint-off) .side{ padding-top:78px; }
-        body:not(.hint-off) .card{ scroll-margin-top:78px; }
-        #mobileBar{ grid-column:1; grid-row:2; }
-        #mobileStatus{ flex-direction:row; flex-wrap:wrap; align-items:stretch; }
-        .m-turn{ flex:1 1 100%; }
+        .game{ grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; gap:6px;
+          padding:4px 4px max(6px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+        /* বোর্ড উপরে একদম বরাবর: পুরো প্রস্থের স্কয়ার; খুব খাটো ফোনে সামান্য
+           ছোট হয়ে মাঝের লগের জন্য জায়গা ছাড়ে, যাতে কিছু কাটা না পড়ে */
+        .board-wrap{ grid-column:1; grid-row:1; width:100%;
+          height:max(200px, min(calc(100vw - 8px), calc(100dvh - 330px))); }
+        /* মাঝখান: লগ বাকি উচ্চতা নেয়, নিচে কাজের বাটনের সারি */
+        #mobileMid{ grid-column:1; grid-row:2; display:flex; flex-direction:column; gap:6px; min-height:0; min-width:0; }
+        #mobileLogSlot{ flex:1; min-height:0; display:flex; }
+        #mobileLogSlot .log-card{ flex:1; min-height:0; width:100%; padding:7px 9px;
+          background:rgba(17,18,20,.92); border-radius:14px; }
+        #mobileLogSlot .log-card h2{ font-size:.92rem; margin:0 0 3px; color:var(--gold); }
+        #mobileLogSlot .log{ flex:1; min-height:0; max-height:none; overflow-y:auto;
+          overscroll-behavior:contain; font-size:.84rem; line-height:1.45; }
+        #mobileWorkSlot{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; flex:none; }
+        #mobileWorkSlot button{ min-height:2.65rem; font-size:.95rem; padding:.4rem .3rem; border-radius:.75rem; white-space:nowrap; }
+        #mobileWorkSlot #tradeBtn{ grid-column:auto !important; }
+        /* বাটন তিনটে মাঝখানে চলে গেলে ইজারা-ড্রয়ারে খালি গ্রিডটা দেখাবে না */
+        body.mobile-mid-on #myPropsCard .btn-grid{ display:none; }
+        /* নিচে ছয়জন প্লেয়ারের জায়গা আগের মতোই */
+        #mobileBar{ grid-column:1; grid-row:3; padding:6px; gap:5px; }
+        #mobileStatus{ flex-direction:row; flex-wrap:wrap; align-items:stretch; gap:4px; }
+        .m-turn{ flex:1 1 100%; font-size:.88rem; line-height:1.25; }
         .m-chip{ flex:1 1 40%; }
-        body.many-players .m-chip{ flex:1 1 29%; font-size:.78rem; padding:4px 6px; gap:4px; }
-        body.many-players .m-chip .dot{ width:10px; height:10px; }
-        .mobile-actions{ grid-template-columns:repeat(5,1fr); margin-top:0; }
-        .mobile-actions button{ font-size:.8rem; padding:.45rem .15rem; }
+        body.many-players .m-chip{ flex:1 1 29%; font-size:.75rem; padding:3px 5px; gap:3px; }
+        body.many-players .m-chip .dot{ width:9px; height:9px; }
+        .m-chip .botmode-btn{ min-height:1.55rem; font-size:.7rem; padding:.08rem .4rem; }
+        /* লগ মাঝখানেই দেখা যাচ্ছে বলে নিচের লগ বাটন আর লাগে না */
+        .mobile-actions{ grid-template-columns:repeat(4,1fr); margin-top:0; gap:6px; }
+        #mLogBtn{ display:none; }
+        .mobile-actions button{ font-size:.8rem; line-height:1.2; min-height:2.65rem; padding:.35rem .15rem; }
       }
 
       /* ---------- Modals (সব পপ-আপে কর্নারে ক্রস বাটন) ---------- */
@@ -553,7 +568,6 @@
       #homeScreen{ position:fixed; inset:0; z-index:65; overflow-y:auto; overscroll-behavior:contain;
         background:radial-gradient(1000px 620px at 85% -10%, rgba(139,92,246,.16), transparent 60%), radial-gradient(820px 560px at -10% 110%, rgba(229,178,66,.09), transparent 55%), var(--bg);
         padding:22px 16px calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
-      body.home-open .rotate-hint{ display:none !important; }
       .home-inner{ max-width:880px; margin:0 auto; }
       .home-head{ text-align:center; margin:6px 0 18px; }
       .home-title{ font-size:clamp(1.7rem,5.4vw,2.5rem); font-weight:800; line-height:1.2; color:var(--gold); margin:0; }
@@ -657,8 +671,6 @@
     </style>
   </head>
   <body class="home-open">
-    <div class="rotate-hint" id="rotateHint"><span>🔄 ফোন ঘুরিয়ে ল্যান্ডস্কেপ করুন — তাহলেই বোর্ডটা বড় করে খেলা যাবে</span><button class="rh-x" id="rotateDismiss" aria-label="নির্দেশ বন্ধ করুন">✕</button></div>
-
     <!-- মোড-বাছাই হোম: পেজ খুললেই প্রথমে এটাই আসে। অনলাইন (হোস্ট/অতিথি)
          শুধু একটা মোড — একা বটের সঙ্গে বা এক ফোনে সবাই মিলেও খেলা যায়। -->
     <section id="homeScreen" aria-label="খেলার মোড বেছে নিন">
@@ -903,6 +915,13 @@
           </div>
         </div>
       </section>
+
+      <!-- মোবাইল পোর্ট্রেটের মাঝখান: বোর্ড ও ছয়জনের মাঝের জায়গায় লগ + নিয়োগ/বন্ধক/লেনদেন
+           (আসল লগ-কার্ড ও বাটনগুলো JS এখানে আনে, অন্য লেআউটে আগের জায়গায় ফেরত যায়) -->
+      <div id="mobileMid" aria-label="খেলার লগ ও কাজের বাটন">
+        <div id="mobileLogSlot"></div>
+        <div id="mobileWorkSlot"></div>
+      </div>
 
       <!-- মোবাইল কন্ট্রোল বার/রেল: পালা + সবার টাকা সবসময় চোখের সামনে, প্যানেল ড্রয়ারে -->
       <div id="mobileBar" aria-label="মোবাইল কন্ট্রোল">
@@ -2480,7 +2499,6 @@ $("setupBtn").onclick=function(){ openSetup(); };
 
 buildBoard();
 renderAll();
-$("rotateDismiss").onclick=function(){ $("rotateHint").style.display="none"; document.body.classList.add("hint-off"); };
 </script>
 <script>
 /* PeerJS 1.5.4 পেজের ভেতরেই এমবেড করা (Apache-2.0/MIT) — CDN ব্যর্থ হলেও অনলাইন লাইব্রেরি সবসময় লোড হবে */
@@ -5231,6 +5249,32 @@ function injectBotModeModalToggle(){
   document.getElementById("mPlayersBtn").onclick=function(){ openDrawer("r","playersCard"); };
   document.getElementById("mPropsBtn").onclick=function(){ openDrawer("r","myPropsCard"); };
   document.getElementById("mLogBtn").onclick=function(){ openDrawer("l","logCard"); };
+  /* মোবাইল পোর্ট্রেটে বোর্ড উপরে, নিচে ছয়জন — মাঝখানের জায়গায় আসল লগ-কার্ড
+     আর নিয়োগ/বন্ধক/লেনদেন বাটন তিনটে এনে বসানো হয় (নকল নয়, একই নোড —
+     তাই লগের লেখা, বাটনের disabled অবস্থা, অনলাইন সিঙ্ক সব আগের মতোই চলে)।
+     পোর্ট্রেট ছাড়লেই (ল্যান্ডস্কেপ/ডেস্কটপ) সব আগের জায়গায় ফিরে যায়। */
+  var portraitMQ=window.matchMedia("(orientation:portrait) and (max-width:900px)");
+  function placeMobileMid(){
+    var logCard=document.getElementById("logCard"), rulesCard=document.getElementById("rulesCard");
+    var logSlot=document.getElementById("mobileLogSlot"), workSlot=document.getElementById("mobileWorkSlot");
+    var propsGrid=document.querySelector("#myPropsCard .btn-grid");
+    if(!logCard||!rulesCard||!logSlot||!workSlot||!propsGrid) return;
+    var workBtns=["buildBtn","mortgageBtn","tradeBtn"].map(function(id){ return document.getElementById(id); });
+    if(portraitMQ.matches){
+      if(logCard.parentNode!==logSlot) logSlot.appendChild(logCard);
+      workBtns.forEach(function(b){ if(b&&b.parentNode!==workSlot) workSlot.appendChild(b); });
+      document.body.classList.add("mobile-mid-on");
+      var L=document.getElementById("gameLog");
+      if(L) L.scrollTop=L.scrollHeight;
+    } else {
+      if(logCard.parentNode!==rulesCard.parentNode) rulesCard.parentNode.insertBefore(logCard, rulesCard);
+      workBtns.forEach(function(b){ if(b&&b.parentNode!==propsGrid) propsGrid.appendChild(b); });
+      document.body.classList.remove("mobile-mid-on");
+    }
+  }
+  placeMobileMid();
+  if(portraitMQ.addEventListener) portraitMQ.addEventListener("change", placeMobileMid);
+  else if(portraitMQ.addListener) portraitMQ.addListener(placeMobileMid);
   document.getElementById("drawerBackdrop").onclick=closeDrawers;
   document.querySelectorAll("[data-close-drawer]").forEach(function(b){ b.onclick=closeDrawers; });
   document.addEventListener("keydown", function(ev){ if(ev.key==="Escape") closeDrawers(); });
