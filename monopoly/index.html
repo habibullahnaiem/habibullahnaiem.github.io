@@ -133,12 +133,12 @@
       /* আসল 3D ছক্কা: ছয় মুখের কিউব — সামনে ১, পেছনে ৬, ডানে ৩, বামে ৪, উপরে ২, নিচে ৫; বিপরীত জোড়া ১–৬, ২–৫, ৩–৪ (যোগফল ৭)।
          ছোঁড়ার সময় (flip) কিউবটা 3D-তে উপরে উঠে গড়িয়ে ঘোরে — তখন উপর-তির্যক কোণে একাধিক মুখ দেখা যায়।
          কিন্তু বোর্ডে পড়ে থামলেই point of view একদম সরাসরি উপর থেকে (top view): ক্যামেরা মাথার উপরে চলে যায়, কিউব চ্যাপ্টা 2D ছবি হয়ে যায় — শুধু ফলাফলের একটা মুখই পুরো স্কয়ার জুড়ে দেখা যায়, পাশের কোনো মুখ নয় (নিচের .flat নিয়মগুলো ও JS-এর flattenCube দেখুন)।
-         এজ sharp নয়: প্রতিটা মুখের কোণা কিউবের ~২৪% গোল, ভেতরে নরম bevel-আলো, পেছনে ভরাট প্যানেল (গোল কোণার ফাঁক দিয়ে ভেতর দেখা যায় না) আর নিচে নরম ছায়া। */
+         এজ sharp নয়: প্রতিটা মুখের কোণা কিউবের ~২৪% গোল, ভেতরে নরম bevel-আলো, ভিতরে ভরাট কোর (গোল কোণার ফাঁক দিয়ে ভিতর/পেছন দেখা যায় না — যেকোনো কোণে ডাইসটা ভরাটই দেখায়) আর নিচে নরম ছায়া। */
       /* থেমে যাওয়া (2D top view) অবস্থা: perspective বন্ধ, সব মুখ একই সমান সাদা — একটাই মুখ চ্যাপ্টা স্কয়ার হিসেবে দেখা যায়; ছায়া ঠিক নিচে ছোট ও হালকা, যেন উপর থেকে সরাসরি দেখা হচ্ছে */
       .dice-row.flat{ perspective:none; }
       .dice-row.flat .die-scene::after{ left:14%; right:14%; bottom:-6px; height:6px; background:radial-gradient(ellipse at center, rgba(18,38,18,.34), rgba(18,38,18,0) 68%); }
       .dice-row.flat .cube .face{ background:linear-gradient(145deg,#ffffff,#f4f1e6); box-shadow:inset 0 0 0 1px rgba(110,105,70,.18); }
-      .dice-row.flat .cube::before{ display:none; }
+      .dice-row.flat .cube .core{ display:none; }
       .die-scene{ --ds:clamp(34px, 5em, 56px); position:relative; width:var(--ds); height:var(--ds); flex:none; }
       /* মাটির ছায়া: ফ্লিপের উচ্চতা অনুযায়ী WAAPI-তে ছড়ায়/হালকা হয়, নামলে ঘন হয় */
       .die-scene::after{ content:""; position:absolute; left:5%; right:5%; bottom:-10px; height:11px; border-radius:50%; background:radial-gradient(ellipse at center, rgba(14,32,14,.55), rgba(14,32,14,0) 68%); will-change:transform,opacity; }
@@ -148,7 +148,17 @@
       .dice-row.rolling .die-scene::before{ opacity:.5; }
       .die-tilt{ position:relative; z-index:1; width:100%; height:100%; transform-style:preserve-3d; transform:rotateX(-26deg) rotateY(24deg); }
       .cube{ position:relative; width:100%; height:100%; transform-style:preserve-3d; will-change:transform; }
-      .cube::before{ content:""; position:absolute; inset:1px; background:#e7e4d3; border-radius:calc(var(--ds)*.24); transform:translateZ(calc(var(--ds)/-2 + 1px)); }
+      /* ভরাট কোর: মুখগুলোর ঠিক ভিতরে (প্রতিদিকে ~৫% ভেতরে) ছয় মুখের একটা শক্ত বাক্স। গোল কোণার কারণে এজে-এজে যে ফাঁক থাকে,
+         টাম্বলের যেকোনো কোণ থেকে সেই ফাঁক দিয়ে এই কোরের গায়েই চোখ পড়ে — ভিতর ফাঁপা বা পেছনের বোর্ড দেখা যায় না, ডাইসটা একটা ভরাট বস্তুই মনে হয়।
+         কোরের মুখ প্রায় চৌকো (কোণা সামান্যই গোল) যাতে কোণায় কোনো ছিদ্রই না থাকে; রঙ মুখের চেয়ে একটু গাঢ়, দিক অনুযায়ী আলো-ছায়াসহ — ফাঁকটা গোল এজের bevel হিসেবেই পড়ে। */
+      .cube .core{ position:absolute; inset:calc(var(--ds)*.05); transform-style:preserve-3d; }
+      .cube .core i{ position:absolute; inset:0; border-radius:calc(var(--ds)*.015); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+      .cube .core .c-front{ background:linear-gradient(160deg,#efece0,#d9d5c2); transform:rotateY(0deg) translateZ(calc(var(--ds)*.45)); }
+      .cube .core .c-back{ background:linear-gradient(160deg,#ccc9b6,#aaa78f); transform:rotateY(180deg) translateZ(calc(var(--ds)*.45)); }
+      .cube .core .c-right{ background:linear-gradient(160deg,#d8d5c2,#b8b5a1); transform:rotateY(90deg) translateZ(calc(var(--ds)*.45)); }
+      .cube .core .c-left{ background:linear-gradient(160deg,#e6e3d3,#c9c6b2); transform:rotateY(-90deg) translateZ(calc(var(--ds)*.45)); }
+      .cube .core .c-top{ background:linear-gradient(145deg,#f7f4e9,#e8e4d2); transform:rotateX(90deg) translateZ(calc(var(--ds)*.45)); }
+      .cube .core .c-bottom{ background:linear-gradient(145deg,#b3b09b,#8f8c76); transform:rotateX(-90deg) translateZ(calc(var(--ds)*.45)); }
       /* বেভেল-সহ মুখ: কিনারায় আলো, ভেতরে নরম ছায়া — ফ্লিপের সময়ও সমতল লাগে না */
       .cube .face{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:10%; background:linear-gradient(145deg,#ffffff,#e9e6d8); border:1px solid rgba(96,90,58,.42); border-radius:calc(var(--ds)*.24); backface-visibility:hidden; -webkit-backface-visibility:hidden;
         box-shadow:inset 0 0 0 2px rgba(255,255,255,.5), inset 3px 5px 9px rgba(255,255,255,.75), inset -4px -6px 11px rgba(74,64,24,.2), inset 0 -10px 14px rgba(60,50,10,.14); }
@@ -1339,7 +1349,7 @@ function buildBoard(){
 var PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function buildCube(el){
   var faces=[["front",1],["back",6],["right",3],["left",4],["top",2],["bottom",5]];
-  el.innerHTML=faces.map(function(f){
+  el.innerHTML='<div class="core" aria-hidden="true"><i class="c-back"></i><i class="c-bottom"></i><i class="c-left"></i><i class="c-right"></i><i class="c-top"></i><i class="c-front"></i></div>'+faces.map(function(f){
     var p=PIPS[f[1]], cells="";
     for(var k=0;k<9;k++) cells+="<i class='"+(p.indexOf(k)>=0?"on":"")+"'></i>";
     return '<div class="face '+f[0]+'" data-v="'+f[1]+'">'+cells+"</div>";
