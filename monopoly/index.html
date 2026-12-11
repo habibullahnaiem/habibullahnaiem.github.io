@@ -175,6 +175,12 @@
       /* হোস্ট-রুম সত্যিই সক্রিয় (peer open) না হলে কোড/QR ধূসর — ব্যবহারযোগ্য বলে ভুল হবে না */
       #togetherCard .code-chip, #togetherCard .qr-wrap{ opacity:.35; filter:grayscale(.75); transition:opacity .3s ease; }
       #togetherCard.room-live .code-chip, #togetherCard.room-live .qr-wrap{ opacity:1; filter:none; }
+      .share-row{ display:flex; gap:6px; margin-top:8px; }
+      .share-row input{ flex:1; min-width:0; font-size:.72rem; color:var(--muted); }
+      .share-row button{ flex:none; white-space:nowrap; }
+      /* রিমোট খেলোয়াড়ের সিদ্ধান্তের অপেক্ষায় হোস্টের স্ক্রিনে মডাল/ক্রয়-বাক্স নিষ্ক্রিয় — সিদ্ধান্ত যাবে তার নিজের ডিভাইস থেকেই */
+      .decision-wait button{ pointer-events:none; opacity:.5; }
+      .net-wait{ background:rgba(229,178,66,.14); border:1px solid var(--gold-edge); color:var(--gold); font-weight:800; font-size:.85rem; border-radius:8px; padding:6px 10px; margin-bottom:8px; text-align:center; }
       .join-row{ display:flex; gap:6px; margin-top:6px; }
       .join-row input{ flex:1; min-width:0; text-align:center; font-size:1.15rem; font-weight:800; letter-spacing:.3em; }
       .join-row button{ flex:none; white-space:nowrap; }
@@ -349,6 +355,10 @@
           <div class="qr-wrap">
             <canvas id="qrCanvas" width="118" height="118" aria-label="যোগদানের QR কোড"></canvas>
             <span class="small" style="text-align:center">বন্ধুর ফোনে QR স্ক্যান করলেই<br/>সরাসরি রুমে ঢুকে যাবে</span>
+          </div>
+          <div class="share-row">
+            <input id="shareLinkInput" readonly aria-label="যোগদানের শেয়ার-লিংক" />
+            <button id="copyLinkBtn" type="button">🔗 লিংক কপি</button>
           </div>
           <div class="net-status" id="hostStatus">⏳ রুম তৈরি হচ্ছে… ইন্টারনেট থাকলে কয়েক সেকেন্ডে কোডটি সক্রিয় হবে।</div>
           <div class="room-list" id="roomList"></div>
@@ -866,7 +876,6 @@ function showAuction(){
 function auctionNext(){
   var act=auctionActivePlayers();
   if(act.length===0 || (act.length===1 && AUC.leader===act[0])){ finishAuction(); return; }
-  if(act.length===1 && AUC.leader==null){ finishAuction(); return; }
   var n=AUC.turn;
   do{ n=(n+1)%G.players.length; }while(G.players[n].bankrupt||AUC.passed[n]);
   AUC.turn=n; showAuction(); auctionAdvance();
@@ -881,7 +890,6 @@ function auctionPass(){
   var p=G.players[AUC.turn]; AUC.passed[AUC.turn]=true; log(p.name+" নিলামে পাস করলেন।");
   var act=auctionActivePlayers();
   if(act.length===0 || (act.length===1 && AUC.leader===act[0])){ finishAuction(); return; }
-  if(act.length===1 && AUC.leader==null){ finishAuction(); return; }
   var n=AUC.turn; do{ n=(n+1)%G.players.length; }while(G.players[n].bankrupt||AUC.passed[n]);
   AUC.turn=n; showAuction(); auctionAdvance();
 }
@@ -895,7 +903,7 @@ function auctionAdvance(){
     if(AUC.bid+10<=limit && (AUC.leader!==AUC.turn)) auctionBid(AUC.bid<50?10:50);
     else { AUC.passed[AUC.turn]=true; log(p.name+" নিলামে পাস করলেন।");
       var act=auctionActivePlayers();
-      if(act.length<=1){ finishAuction(); return; }
+      if(act.length===0 || (act.length===1 && AUC.leader===act[0])){ finishAuction(); return; }
       var n=AUC.turn; do{ n=(n+1)%G.players.length; }while(G.players[n].bankrupt||AUC.passed[n]);
       AUC.turn=n; showAuction(); auctionAdvance(); }
   },650);
@@ -1212,14 +1220,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 "use strict";
 /* ================= অনলাইন: WebRTC ফোন-টু-ফোন (PeerJS সিগন্যালিং, হোস্ট অথরিটেটিভ) =================
-   হোস্ট Peer id = "chanda-majar-"+কোড। অতিথি ওই id-তে কানেক্ট করে।
-   হোস্ট পুরো G স্টেট ব্রডকাস্ট করে; অতিথি শুধু নিজের পালায় অ্যাকশন পাঠায়।
-   সংযোগ ছুটলে ওই আসন type="bot" (মিডিয়াম বট) হয়ে যায়। */
-var NET={ peer:null, conns:{}, isHost:false, isGuest:false, hostConn:null, mySeat:-1, myName:"", guestSeq:0, seats:{}, hostCode:null, joining:false };
+   হোস্ট Peer id = "chanda-majar-khela-"+কোড। অতিথি ওই id-তে কানেক্ট করে।
+   সিঙ্কের নিয়ম: হোস্টের প্রতিটি অবস্থা-বদল (লগ, রেন্ডার, মডাল, ক্রয়-বাক্স) সঙ্গে সঙ্গে
+   ব্রডকাস্ট হয় + দেড় সেকেন্ডের হার্টবিট — তাই পালার মাঝখানের ঘটনাও (পাশা, ঘুটির ধাপ,
+   কেনা, নিলাম, কার্ড, লেনদেন) অতিথির ফোনে পৌঁছায়, শুধু পালা-বদল নয়।
+   সিদ্ধান্ত যার, বাটন শুধু তার ডিভাইসেই সক্রিয়: হোস্টের স্ক্রিনে রিমোট সিদ্ধান্তের
+   মডাল নিষ্ক্রিয় থাকে, অন্য অতিথির স্ক্রিনে বাটন disabled থাকে, আর হোস্ট আসন
+   যাচাই করেই সিদ্ধান্ত কার্যকর করে।
+   সংযোগ ছুটা ধরা হয় তিন পথে: DataConnection close, ICE state, আর ping হার্টবিট —
+   ছুটলেই লগে লেখা ওঠে, আসন মিডিয়াম বট নেয়, আটকে থাকা সিদ্ধান্ত বটই শেষ করে। */
+var NET={ peer:null, conns:{}, isHost:false, isGuest:false, hostConn:null, mySeat:-1, myName:"", guestSeq:0, seats:{}, hostCode:null, joining:false,
+  pendingTrade:null, decisionSeat:null, decisionKind:null, localModal:false, dismissedModal:null, pingTimer:null, lastStateAt:0, hostLostWarned:false };
 var PEER_PREFIX="chanda-majar-khela-";
 function netSetHostStatus(html){ var el=document.getElementById("hostStatus"); if(el) el.innerHTML=html; }
 function netSetJoinStatus(html){ var el=document.getElementById("joinStatus"); if(el) el.innerHTML=html; }
 function setRoomLive(on){ var c=document.getElementById("togetherCard"); if(c) c.classList.toggle("room-live", !!on); }
+function shareLink(){ return "https://naiem.iam.bd/monopoly?join="+G.code; }
+function paintShareLink(){ var el=document.getElementById("shareLinkInput"); if(el&&el.value!==shareLink()) el.value=shareLink(); }
 /* হোস্টের পাঠানো HTML অতিথির পেজে বসানোর আগে কঠোর allowlist স্যানিটাইজ:
    শুধু নিরাপদ ট্যাগ/অ্যাট্রিবিউট থাকে — কোনো স্ক্রিপ্ট, ইভেন্ট-হ্যান্ডলার বা এমবেড ঢুকতে পারে না */
 var SAN_TAGS={ DIV:1,SPAN:1,P:1,B:1,STRONG:1,I:1,EM:1,U:1,BR:1,BUTTON:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,SMALL:1,SUB:1,SUP:1 };
@@ -1241,10 +1258,10 @@ function sanitizeHTML(html){
   return doc.body.innerHTML;
 }
 function drawQR(){
+  paintShareLink();
   var cv=document.getElementById("qrCanvas"); if(!cv||typeof qrcode==="undefined") return;
-  var link="https://naiem.iam.bd/monopoly?join="+G.code;
   try{
-    var qr=qrcode(0,"M"); qr.addData(link); qr.make();
+    var qr=qrcode(0,"M"); qr.addData(shareLink()); qr.make();
     var n=qr.getModuleCount(), margin=2, cell=Math.max(2, Math.floor(152/(n+margin*2))), dim=cell*(n+margin*2);
     cv.width=dim; cv.height=dim;
     var ctx=cv.getContext("2d");
@@ -1259,34 +1276,118 @@ function renderRoomList(){
   Object.keys(NET.seats).forEach(function(cid){ var s=NET.seats[cid]; rows+='<div class="seat"><span>🙋 '+esc(s.name)+'</span><b>'+(s.online?'<span style="color:var(--good)">● অনলাইন</span>':"🤖 বট নিয়েছে")+"</b></div>"; });
   el.innerHTML=rows;
 }
+/* এখন কার সিদ্ধান্তের অপেক্ষা — কেনা/কার্ডে বর্তমান খেলোয়াড়, নিলামে যার দর দেওয়ার পালা,
+   লেনদেনে যাকে প্রস্তাব দেওয়া হয়েছে */
+function decisionInfo(){
+  if(NET.pendingTrade&&document.getElementById("trAccept")) return { seat:NET.pendingTrade.to, kind:"trade" };
+  if(typeof AUC!=="undefined"&&AUC&&!AUC.over) return { seat:AUC.turn, kind:"auction" };
+  var bb=document.getElementById("buyBox");
+  if(G.started&&G.phase==="buy"&&bb&&bb.classList.contains("show")) return { seat:G.cur, kind:"buy" };
+  if(document.getElementById("cardOkBtn")) return { seat:G.cur, kind:"card" };
+  return null;
+}
+/* হোস্টের স্ক্রিনে রিমোট সিদ্ধান্তের মডাল/বাক্স নিষ্ক্রিয় + অপেক্ষার ব্যানার;
+   স্ন্যাপশটে এই ব্যানার/ক্লাস বাদ যায়, যাতে সিদ্ধান্ত-গ্রহীতার ফোনে বাটন সক্রিয় থাকে */
+function paintDecisionWait(){
+  if(!NET.isHost) return;
+  var di=decisionInfo();
+  [["modalRoot",".modal"],["buyBox",null]].forEach(function(pair){
+    var root=document.getElementById(pair[0]); if(!root) return;
+    var box=pair[1]?root.querySelector(pair[1]):root;
+    if(!box) return;
+    var wait=di&&G.players[di.seat]&&G.players[di.seat].type==="remote"&&(pair[0]==="buyBox"?di.kind==="buy":di.kind!=="buy");
+    box.classList.toggle("decision-wait", !!wait);
+    var old=box.querySelector(".net-wait");
+    if(wait&&!old){
+      var b=document.createElement("div"); b.className="net-wait";
+      b.textContent="⏳ "+G.players[di.seat].name+" নিজের ফোন থেকে সিদ্ধান্ত দিচ্ছেন…";
+      box.insertBefore(b, box.firstChild);
+    } else if(!wait&&old) old.parentNode.removeChild(old);
+  });
+}
+/* কার পালা নয়, তার Roll/নির্মাণ/বন্ধক/লেনদেন বাটন বন্ধ — হোস্ট রিমোটের পালা খেলতে পারবে না,
+   অতিথি অন্যের পালায় বাটন চাপতে পারবে না */
+function gateControls(){
+  if(!G.started) return;
+  var ids=["rollBtn","jailPayBtn","jailCardBtn","buildBtn","mortgageBtn","tradeBtn"];
+  var lock=false;
+  if(NET.isHost&&cur()&&cur().type==="remote") lock=true;
+  if(NET.isGuest&&G.cur!==NET.mySeat) lock=true;
+  if(lock) ids.forEach(function(id){ var el=document.getElementById(id); if(el) el.disabled=true; });
+}
+function cleanCloneHTML(el){
+  if(!el) return "";
+  var c=el.cloneNode(true);
+  Array.prototype.slice.call(c.querySelectorAll(".net-wait")).forEach(function(n){ n.parentNode.removeChild(n); });
+  Array.prototype.slice.call(c.querySelectorAll(".decision-wait")).forEach(function(n){ n.classList.remove("decision-wait"); });
+  if(c.classList) c.classList.remove("decision-wait");
+  return c.innerHTML;
+}
 function snapshotState(){
   var logEl=document.getElementById("gameLog");
   var bb=document.getElementById("buyBox"), mr=document.getElementById("modalRoot");
+  var di=decisionInfo();
   return JSON.parse(JSON.stringify({ started:G.started, players:G.players, cur:G.cur, owners:G.owners, houses:G.houses, mortgaged:G.mortgaged, phase:G.phase, doubles:G.doubles, lastSum:G.lastSum, code:G.code,
+    decisionSeat: di?di.seat:null, decisionKind: di?di.kind:null,
     logHTML: logEl ? logEl.innerHTML : "",
     centerMsg: (document.getElementById("centerMsg")||{}).textContent||"",
-    buyHTML: bb ? bb.innerHTML : "", buyShow: bb ? bb.classList.contains("show") : false,
-    modalHTML: mr ? mr.innerHTML : "",
+    buyHTML: cleanCloneHTML(bb), buyShow: bb ? bb.classList.contains("show") : false,
+    modalHTML: cleanCloneHTML(mr),
     auction: (typeof AUC!=="undefined"&&AUC) ? { tile:AUC.tile, bid:AUC.bid, leader:AUC.leader, turn:AUC.turn } : null,
     diceT: [ (document.getElementById("die1")||{}).style ? document.getElementById("die1").style.transform : "", (document.getElementById("die2")||{}).style ? document.getElementById("die2").style.transform : "" ],
     diceFlat: document.querySelector(".dice-row") ? document.querySelector(".dice-row").classList.contains("flat") : true }));
 }
 function broadcastState(){
   if(!NET.isHost) return;
+  var cids=Object.keys(NET.conns).filter(function(cid){ var c=NET.conns[cid]; return c&&c.open; });
+  if(!cids.length) return;
   var msg={ type:"state", state:snapshotState() };
-  Object.keys(NET.conns).forEach(function(cid){ var c=NET.conns[cid]; if(c&&c.open){ try{ c.send(msg); }catch(e){} } });
+  cids.forEach(function(cid){ try{ NET.conns[cid].send(msg); }catch(e){} });
 }
+/* ঘন ঘন বদল (ঘুটির ধাপ, লগের লাইন) এক ব্রডকাস্টে জড়ো হয় — ৭০ms-এর বেশি দেরি নয় */
+var _bcTimer=null;
+function scheduleBroadcast(){
+  if(!NET.isHost||_bcTimer) return;
+  _bcTimer=setTimeout(function(){ _bcTimer=null; broadcastState(); }, 70);
+}
+/* হার্টবিট: কোনো হুক মিস হলেও দেড় সেকেন্ডে অতিথি হালনাগাদ অবস্থা পেয়ে যাবে */
+setInterval(function(){ if(NET.isHost) broadcastState(); }, 1500);
 function applyRemoteState(st){
+  NET.lastStateAt=Date.now(); NET.hostLostWarned=false;
+  NET.decisionSeat=(st.decisionSeat==null?null:st.decisionSeat);
+  NET.decisionKind=st.decisionKind||null;
   var code=G.code;
   G.started=st.started; G.players=st.players; G.cur=st.cur; G.owners=st.owners; G.houses=st.houses; G.mortgaged=st.mortgaged; G.phase=st.phase; G.doubles=st.doubles; G.lastSum=st.lastSum; G.code=st.code||code;
   G.auction=!!st.auction;
   renderAll(st.centerMsg || (st.started ? (st.players[st.cur] ? st.players[st.cur].name+"-এর পালা" : "") : "হোস্ট খেলা সাজাচ্ছেন…"));
-  if(st.logHTML!=null) document.getElementById("gameLog").innerHTML=sanitizeHTML(st.logHTML);
+  if(st.logHTML!=null){
+    var lh=sanitizeHTML(st.logHTML), logEl=document.getElementById("gameLog");
+    if(logEl.innerHTML!==lh){ logEl.innerHTML=lh; logEl.scrollTop=logEl.scrollHeight; }
+  }
   var bb=document.getElementById("buyBox");
-  if(bb){ bb.innerHTML=sanitizeHTML(st.buyHTML||""); bb.className="cbox buybox"+(st.buyShow?" show":""); }
+  if(bb){
+    var bh=sanitizeHTML(st.buyHTML||"");
+    if(bb.innerHTML!==bh) bb.innerHTML=bh;
+    bb.className="cbox buybox"+(st.buyShow?" show":"");
+    /* কেনার সিদ্ধান্ত যার, বাটন শুধু তার ফোনেই সক্রিয় */
+    if(st.buyShow&&NET.decisionSeat!==NET.mySeat)
+      Array.prototype.slice.call(bb.querySelectorAll("button")).forEach(function(b){ b.disabled=true; });
+  }
   var mr=document.getElementById("modalRoot");
-  if(mr){ var mh=sanitizeHTML(st.modalHTML||""); if(mr.innerHTML!==mh) mr.innerHTML=mh; }
-  if(st.diceT){ var d1=document.getElementById("die1"), d2=document.getElementById("die2"); if(d1&&st.diceT[0]) d1.style.transform=st.diceT[0]; if(d2&&st.diceT[1]) d2.style.transform=st.diceT[1]; var row=document.querySelector(".dice-row"); if(row) row.classList.toggle("flat", !!st.diceFlat); }
+  if(mr){
+    var mh=sanitizeHTML(st.modalHTML||"");
+    var mine=NET.decisionSeat!=null&&NET.decisionSeat===NET.mySeat;
+    if(mine) NET.localModal=false; /* নিজের সিদ্ধান্তের মডাল লোকাল ফর্মের ওপরে আসবে */
+    if(!NET.localModal&&mh!==NET.dismissedModal){
+      if(mr.innerHTML!==mh) mr.innerHTML=mh;
+      if(mh&&!mine)
+        /* অন্যের সিদ্ধান্ত/তথ্যের মডাল: দেখা যাবে, কিন্তু বাটন চলবে না (✕ দিয়ে নিজের স্ক্রিনে বন্ধ করা যাবে) */
+        Array.prototype.slice.call(mr.querySelectorAll("button")).forEach(function(b){ if(b.id!=="modalX") b.disabled=true; });
+    }
+    if(!mh) NET.dismissedModal=null;
+  }
+  if(st.diceT){ var d1=document.getElementById("die1"), d2=document.getElementById("die2"); if(d1&&st.diceT[0]&&d1.style.transform!==st.diceT[0]) d1.style.transform=st.diceT[0]; if(d2&&st.diceT[1]&&d2.style.transform!==st.diceT[1]) d2.style.transform=st.diceT[1]; var row=document.querySelector(".dice-row"); if(row) row.classList.toggle("flat", !!st.diceFlat); }
+  gateControls();
 }
 /* হোস্ট: রুম খোলা — কোড বদলালে (নতুন খেলা) peer-ও নতুন কোডে আবার রেজিস্টার হয়,
    সিগন্যালিং সকেট ছুটলে reconnect হয়, যাতে অতিথি সবসময় হোস্টকে খুঁজে পায় */
@@ -1297,7 +1398,7 @@ function initHostPeer(){
   try{ NET.peer=new Peer(PEER_PREFIX+G.code); }catch(e){ netSetHostStatus("⚠️ রুম খুলতে সমস্যা হয়েছে — পেজ রিফ্রেশ করুন।"); return; }
   NET.peer.on("open", function(){
     NET.isHost=true; setRoomLive(true);
-    netSetHostStatus('<span class="ok">✅ রুম খোলা আছে</span> — কোড <b>'+bn(G.code)+'</b> বা QR বন্ধুদের দিন। তারা “যোগ দিন” চাপলেই এখানে নাম দেখা যাবে।');
+    netSetHostStatus('<span class="ok">✅ রুম খোলা আছে</span> — কোড <b>'+bn(G.code)+'</b>, QR বা লিংক বন্ধুদের দিন। তারা “যোগ দিন” চাপলেই এখানে নাম দেখা যাবে।');
     drawQR(); renderRoomList();
   });
   NET.peer.on("connection", function(conn){
@@ -1305,6 +1406,16 @@ function initHostPeer(){
       NET.conns[conn.peer]=conn;
       conn.on("data", function(msg){ hostOnMessage(conn, msg); });
       conn.on("close", function(){ hostOnDisconnect(conn); });
+      conn.on("error", function(){ hostOnDisconnect(conn); });
+      /* ট্যাব বন্ধ হলে close ইভেন্ট সবসময় আসে না — ICE state দিয়েও ধরা হয় */
+      try{
+        var pc=conn.peerConnection;
+        if(pc) pc.oniceconnectionstatechange=function(){
+          var s=pc.iceConnectionState;
+          if(s==="failed"||s==="closed") hostOnDisconnect(conn);
+          else if(s==="disconnected") setTimeout(function(){ if(pc.iceConnectionState==="disconnected"||pc.iceConnectionState==="failed") hostOnDisconnect(conn); }, 6000);
+        };
+      }catch(e){}
       conn.send({ type:"state", state:snapshotState() });
     });
   });
@@ -1335,19 +1446,31 @@ function syncHostPeer(){
   if(typeof Peer==="undefined") return;
   if(!NET.peer||NET.peer.destroyed||NET.hostCode!==G.code) initHostPeer();
 }
-/* ওয়াচডগ: হোস্ট peer সিগন্যালিং থেকে ছুটে থাকলে টেনে ফেরত আনা */
+/* ওয়াচডগ: হোস্ট peer সিগন্যালিং থেকে ছুটে থাকলে টেনে ফেরত আনা;
+   অতিথির ping ১০ সেকেন্ড না এলে তাকে অফলাইন ধরে বটকে আসন দেওয়া */
 setInterval(function(){
+  if(NET.isHost){
+    var now=Date.now();
+    Object.keys(NET.seats).forEach(function(cid){
+      var s=NET.seats[cid];
+      if(s.online&&s.lastSeen&&now-s.lastSeen>10000&&NET.conns[cid]) hostOnDisconnect(NET.conns[cid]);
+    });
+  }
   if(NET.isGuest||NET.joining) return;
   if(NET.peer&&!NET.peer.destroyed&&NET.peer.disconnected){ try{ NET.peer.reconnect(); }catch(e){} }
   else syncHostPeer();
-}, 15000);
+}, 4000);
 function hostOnMessage(conn, msg){
   if(!msg) return;
+  var known=NET.seats[conn.peer];
+  if(known) known.lastSeen=Date.now();
+  if(msg.type==="ping") return;
   if(msg.type==="hello"){
+    if(known&&known.online){ conn.send({ type:"welcome", name:known.name, seat:known.seat }); conn.send({ type:"state", state:snapshotState() }); return; }
     var nm=String(msg.name||"অতিথি").slice(0,14);
-    var seat=1+Object.keys(NET.seats).length;
+    var seat=1+Object.keys(NET.seats).filter(function(cid){ return NET.seats[cid].online||G.started; }).length;
     if(seat>3){ conn.send({ type:"full" }); return; }
-    NET.seats[conn.peer]={ name:nm, online:true, seat:seat };
+    NET.seats[conn.peer]={ name:nm, online:true, seat:seat, lastSeen:Date.now() };
     log("🙋 "+nm+" রুমে যোগ দিলেন — আসন "+bn(seat+1)+" (খেলোয়াড় "+bn(seat+1)+")। হোস্ট খেলা সাজালে এই নামেই আসন বসবে।");
     toast(nm+" যোগ দিলেন 🙋");
     renderRoomList();
@@ -1355,42 +1478,124 @@ function hostOnMessage(conn, msg){
     conn.send({ type:"state", state:snapshotState() });
     return;
   }
-  if(msg.type==="action"){
-    /* সিদ্ধান্ত যার ফোনে তার কাছেই যাবে: seat-index দিয়ে যাচাই — শুধু বর্তমান পালার আসনের ফোন থেকেই অ্যাকশন কার্যকর */
-    var sInfo=NET.seats[conn.peer];
-    if(!sInfo||!G.started) return;
-    var isTurnSeat = sInfo.seat===G.cur;
-    if(msg.action==="roll"&&isTurnSeat&&G.phase==="roll") doRoll();
-    else if(msg.action==="endTurn"&&isTurnSeat&&G.phase==="action") endTurn();
-    else if(msg.action==="click"){
-      /* কেনা/স্কিপ, কার্ড OK, নিলামের দর/পাস, জামিন — সব সিদ্ধান্ত-বাটন: হোস্টের DOM-এ একই বাটনটা ক্লিক করে দেওয়া হয় */
+  if(msg.type!=="action") return;
+  /* সিদ্ধান্ত যার ফোনে তার কাছেই যাবে: seat-index দিয়ে যাচাই —
+     পালা/সিদ্ধান্ত যার নয়, তার পাঠানো অ্যাকশন কার্যকর হবে না */
+  var sInfo=NET.seats[conn.peer];
+  if(!sInfo||!sInfo.online||!G.started) return;
+  var seat=sInfo.seat, isTurnSeat=seat===G.cur;
+  if(msg.action==="roll"&&isTurnSeat&&G.phase==="roll"&&!modalOpen()) doRoll();
+  else if(msg.action==="endTurn"&&isTurnSeat&&G.phase==="action"&&!modalOpen()) endTurn();
+  else if(msg.action==="tradePropose"&&isTurnSeat&&!G.auction&&msg.trade){
+    var tr=msg.trade, partner=+tr.to;
+    if(partner>=0&&partner<G.players.length&&partner!==seat&&!G.players[partner].bankrupt){
+      var trade={ from:seat, to:partner,
+        giveMoney:Math.max(0,Math.floor(+tr.giveMoney||0)), giveProp:(tr.giveProp==null?null:+tr.giveProp),
+        getMoney:Math.max(0,Math.floor(+tr.getMoney||0)), getProp:(tr.getProp==null?null:+tr.getProp) };
+      var okMoney=trade.giveMoney<=G.players[seat].money&&trade.getMoney<=G.players[partner].money;
+      var okProps=(trade.giveProp==null||G.owners[trade.giveProp]===seat)&&(trade.getProp==null||G.owners[trade.getProp]===partner);
+      var empty=!trade.giveMoney&&trade.giveProp==null&&!trade.getMoney&&trade.getProp==null;
+      if(okMoney&&okProps&&!empty) decideTrade(trade);
+    }
+  }
+  else if(msg.action==="build"&&isTurnSeat&&!G.auction){ buildChange(+msg.tile, +msg.dir); }
+  else if(msg.action==="mortgage"&&isTurnSeat&&!G.auction){
+    var mi=+msg.tile;
+    if(G.owners[mi]===seat&&!G.mortgaged[mi]&&!(TILES[mi].type==="prop"&&groupTiles(TILES[mi].group).some(function(x){ return (G.houses[x]||0)>0; }))){
+      G.mortgaged[mi]=true; G.players[seat].money+=TILES[mi].price/2;
+      log(G.players[seat].name+" "+TILES[mi].name+" বন্ধক রেখে "+fmt(TILES[mi].price/2)+" পেলেন।"); renderAll();
+    }
+  }
+  else if(msg.action==="unmortgage"&&isTurnSeat&&!G.auction){
+    var ui=+msg.tile, cost=Math.ceil(TILES[ui].price/2*1.1);
+    if(G.owners[ui]===seat&&G.mortgaged[ui]&&G.players[seat].money>=cost){
+      G.players[seat].money-=cost; G.mortgaged[ui]=false;
+      log(G.players[seat].name+" "+TILES[ui].name+" খালাস করলেন ("+fmt(cost)+")।"); renderAll();
+    }
+  }
+  else if(msg.action==="click"){
+    var di=decisionInfo();
+    var allowed=false;
+    if(msg.id==="jailPayBtn"||msg.id==="jailCardBtn") allowed=isTurnSeat;
+    else if(di&&di.seat===seat) allowed=true;
+    if(allowed){
       var el=null;
       if(msg.id){ var cand=document.getElementById(msg.id);
-        /* অতিথি শুধু সিদ্ধান্ত-বাটনই ক্লিক করতে পারে: মডাল/ক্রয়-বাক্সের বাটন বা জামিন/মুক্তি বাটন — অন্য কোনো কন্ট্রোল নয় */
         if(cand&&cand.tagName==="BUTTON"&&(cand.closest("#modalRoot")||cand.closest("#buyBox")||msg.id==="jailPayBtn"||msg.id==="jailCardBtn")) el=cand; }
-      if(!el&&msg.bid!=null) el=document.querySelector('[data-bid="'+msg.bid+'"]');
+      if(!el&&msg.bid!=null&&di&&di.kind==="auction") el=document.querySelector('[data-bid="'+msg.bid+'"]');
       if(!el&&msg.text){ var btns=document.querySelectorAll("#modalRoot button, #buyBox button"); for(var bi=0;bi<btns.length;bi++){ if(btns[bi].textContent.trim()===msg.text){ el=btns[bi]; break; } } }
-      if(el) el.click();
+      if(el&&!el.disabled) el.click();
     }
-    setTimeout(broadcastState, 350);
-    setTimeout(broadcastState, 1400);
   }
+  scheduleBroadcast();
+  setTimeout(broadcastState, 500);
 }
+/* সংযোগ ছুটলে: লগ + ব্যাজ + আসন মিডিয়াম বটের; আটকে থাকা সিদ্ধান্তও বটই শেষ করে,
+   যাতে খেলা কারো অপেক্ষায় ঝুলে না থাকে */
 function hostOnDisconnect(conn){
   var s=NET.seats[conn.peer];
-  if(s){ s.online=false; log("📴 "+s.name+"-এর সংযোগ ছুটে গেছে — আসনটি মিডিয়াম বট নিয়ে নিল 🤖");
-    var sp=G.players[s.seat]; if(sp&&sp.type!=="bot"){ sp.type="bot"; }
-    toast(s.name+" অফলাইন — বট খেলছে 🤖");
+  if(s&&s.online){
+    s.online=false;
+    if(!G.started){
+      /* খেলা শুরুর আগে ছুটলে আসন খালি হয়ে যায় — বাকিদের আসন গুছিয়ে আবার জানানো হয় */
+      log("📴 "+s.name+" রুম ছেড়ে গেলেন।");
+      delete NET.seats[conn.peer];
+      var rest=Object.keys(NET.seats).sort(function(a,b){ return NET.seats[a].seat-NET.seats[b].seat; });
+      rest.forEach(function(cid,idx){
+        NET.seats[cid].seat=idx+1;
+        if(NET.conns[cid]&&NET.conns[cid].open) NET.conns[cid].send({ type:"welcome", name:NET.seats[cid].name, seat:idx+1 });
+      });
+    } else {
+      log("📴 "+s.name+"-এর সংযোগ ছুটে গেছে — আসনটি মিডিয়াম বট নিয়ে নিল 🤖");
+      var sp=G.players[s.seat]; if(sp&&sp.type!=="bot") sp.type="bot";
+      toast(s.name+" অফলাইন — বট খেলছে 🤖");
+      resumeBotSeat(s.seat);
+    }
   }
   delete NET.conns[conn.peer];
+  try{ conn.close(); }catch(e){}
   renderRoomList(); renderAll(); broadcastState();
-  if(typeof maybeBot==="function") maybeBot();
+}
+function resumeBotSeat(seat){
+  if(!G.started) return;
+  var p=G.players[seat]; if(!p||p.type!=="bot") return;
+  if(typeof AUC!=="undefined"&&AUC&&!AUC.over&&AUC.turn===seat){ auctionAdvance(); return; }
+  if(NET.pendingTrade&&NET.pendingTrade.to===seat&&document.getElementById("trAccept")){
+    var tr=NET.pendingTrade;
+    if(tradeValue(tr.giveMoney,tr.giveProp)>=tradeValue(tr.getMoney,tr.getProp)*0.9){ modalOnClose=null; execTrade(tr); }
+    else closeModal();
+    return;
+  }
+  if(G.cur!==seat) return;
+  var bb=document.getElementById("buyBox");
+  if(G.phase==="buy"&&bb&&bb.classList.contains("show")){
+    var i=p.pos, t=TILES[i];
+    hideBuy();
+    var want=p.money>t.price+120||completesSet(seat,i);
+    if(want&&p.money>=t.price){ buyTile(seat,i,t.price); afterResolve(); }
+    else { log(p.name+" "+t.name+"-এর ডাক নিলেন না — নিলাম হবে!"); startAuction(i); }
+    return;
+  }
+  if(document.getElementById("cardOkBtn")){ setTimeout(function(){ if(document.getElementById("cardOkBtn")) closeModal(); }, 800); return; }
+  maybeBot(); maybeBotAction();
 }
 /* অতিথি: কোড বসিয়ে যোগ দেওয়া — হোস্টকে তাৎক্ষণিক না পেলে কয়েকবার retry হয়
    (হোস্টের peer তখনো রেজিস্টার/reconnect হচ্ছে হতে পারে), সব ব্যর্থ হলে তবেই “পাওয়া যাচ্ছে না” */
 var JOIN={ code:"", attempt:0, max:5, timer:null, done:false };
+function stopPing(){ if(NET.pingTimer){ clearInterval(NET.pingTimer); NET.pingTimer=null; } }
+function startPing(){
+  stopPing();
+  NET.pingTimer=setInterval(function(){
+    if(NET.isGuest&&NET.hostConn&&NET.hostConn.open){ try{ NET.hostConn.send({ type:"ping" }); }catch(e){} }
+    if(NET.isGuest&&NET.lastStateAt&&Date.now()-NET.lastStateAt>12000&&!NET.hostLostWarned){
+      NET.hostLostWarned=true;
+      netSetJoinStatus('<span class="warn-t">📴 হোস্টের সাড়া পাওয়া যাচ্ছে না</span> — হোস্টের পেজ বন্ধ হয়ে গেলে খেলা থামে। হোস্ট ফিরলে আবার “যোগ দিন” চাপুন।');
+      document.getElementById("joinBtn").disabled=false;
+    }
+  }, 3000);
+}
 function joinFail(msg){
-  JOIN.done=true; NET.joining=false; NET.isGuest=false; NET.hostConn=null;
+  JOIN.done=true; NET.joining=false; NET.isGuest=false; NET.hostConn=null; stopPing();
   if(JOIN.timer){ clearTimeout(JOIN.timer); JOIN.timer=null; }
   netSetJoinStatus(msg);
   document.getElementById("joinBtn").disabled=false;
@@ -1417,9 +1622,10 @@ function tryConnectHost(){
   var opened=false;
   JOIN.timer=setTimeout(function(){ if(!opened) joinRetry("নির্ধারিত সময়ে সাড়া মেলেনি।"); }, 8000);
   conn.on("open", function(){
-    opened=true; JOIN.done=true; NET.joining=false; NET.isGuest=true;
+    opened=true; JOIN.done=true; NET.joining=false; NET.isGuest=true; NET.lastStateAt=Date.now();
     if(JOIN.timer){ clearTimeout(JOIN.timer); JOIN.timer=null; }
     conn.send({ type:"hello", name:NET.myName });
+    startPing();
     netSetJoinStatus('<span class="ok">✅ রুমে ঢুকেছেন!</span> — হোস্ট খেলা শুরু করলেই বোর্ড এখানে সিঙ্ক হবে। আপনার পালা এলে এই ফোনেই Roll বাটন চালু হবে।');
     log("📱 হোস্টের রুমে যোগ দিলেন (কোড "+bn(JOIN.code)+")।");
     document.getElementById("joinBtn").disabled=false;
@@ -1432,6 +1638,7 @@ function tryConnectHost(){
   });
   conn.on("close", function(){
     if(JOIN.done&&NET.isGuest){
+      stopPing();
       netSetJoinStatus('<span class="warn-t">📴 হোস্টের সঙ্গে সংযোগ ছুটে গেছে</span> — হোস্ট পেজ বন্ধ করলে খেলা থামে। আবার যোগ দিতে “যোগ দিন” চাপুন।');
       document.getElementById("joinBtn").disabled=false;
     }
@@ -1470,17 +1677,105 @@ function sendAction(action, extra){
   if(NET.isGuest&&NET.hostConn&&NET.hostConn.open){ var m={ type:"action", action:action }; if(extra) for(var k in extra) m[k]=extra[k]; try{ NET.hostConn.send(m); return true; }catch(e){} }
   return false;
 }
-/* অতিথি মোডে লোকাল ক্লিক হোস্টে ফরোয়ার্ড: Roll/পালা-শেষ বাটন */
+/* ================= হুক: প্রতিটি অবস্থা-বদলই ব্রডকাস্টে যায় ================= */
 (function(){
+  var _log=log;
+  log=function(msg){ _log(msg); scheduleBroadcast(); };
+  var _renderTiles=renderTiles;
+  renderTiles=function(){ _renderTiles(); scheduleBroadcast(); };
+  var _renderPlayers=renderPlayers;
+  renderPlayers=function(){ _renderPlayers(); scheduleBroadcast(); };
+  var _renderCenter=renderCenter;
+  renderCenter=function(msg){ _renderCenter(msg); gateControls(); paintDecisionWait(); scheduleBroadcast(); };
+  var _openModal=openModal;
+  openModal=function(title, bodyHTML, onClose){ _openModal(title, bodyHTML, onClose); paintDecisionWait(); scheduleBroadcast(); };
+  var _closeModal=closeModal;
+  closeModal=function(){
+    _closeModal();
+    if(NET.isHost&&!document.getElementById("trAccept")) NET.pendingTrade=null;
+    if(NET.isGuest&&!document.getElementById("modalRoot").firstChild) NET.localModal=false;
+    paintDecisionWait(); scheduleBroadcast();
+  };
+  var _hideBuy=hideBuy;
+  hideBuy=function(){ _hideBuy(); scheduleBroadcast(); };
+  /* অতিথির ফোনে খেলার ইঞ্জিন চলবে না — অবস্থা শুধু হোস্টের কাছ থেকে আসে */
+  var _doRoll=doRoll, _endTurn=endTurn, _maybeBot=maybeBot, _maybeBotAction=maybeBotAction;
+  doRoll=function(){ if(NET.isGuest) return; _doRoll(); };
+  endTurn=function(){ if(NET.isGuest) return; _endTurn(); };
+  maybeBot=function(){ if(NET.isGuest) return; _maybeBot(); };
+  maybeBotAction=function(){ if(NET.isGuest) return; _maybeBotAction(); };
+  /* লেনদেন: প্রস্তাব যার কাছে, সিদ্ধান্ত তার ডিভাইসেই — হোস্টের স্ক্রিনে শুধু অপেক্ষার বার্তা */
+  var _decideTrade=decideTrade;
+  decideTrade=function(tr){
+    NET.pendingTrade=tr;
+    _decideTrade(tr);
+    if(document.getElementById("trAccept")){
+      var target=G.players[tr.to], from=G.players[tr.from];
+      if(target.type==="remote"||from.type==="remote"){
+        var ps=document.querySelectorAll("#modalRoot .modal p");
+        if(ps.length) ps[0].textContent="প্রস্তাবটি "+target.name+"-এর কাছে গেছে — তিনি নিজের ডিভাইসেই সিদ্ধান্ত দেবেন।";
+      }
+      paintDecisionWait(); scheduleBroadcast();
+    } else NET.pendingTrade=null;
+  };
+  var _execTrade=execTrade;
+  execTrade=function(tr){ NET.pendingTrade=null; _execTrade(tr); scheduleBroadcast(); };
+  /* অতিথি মোডে লোকাল ক্লিক হোস্টে ফরোয়ার্ড: Roll/পালা-শেষ বাটন */
   var rb=document.getElementById("rollBtn");
   if(rb) rb.addEventListener("click", function(ev){ if(NET.isGuest){ ev.stopImmediatePropagation(); sendAction(G.phase==="action"?"endTurn":"roll"); } }, true);
-  /* অতিথির সব সিদ্ধান্ত-বাটন (কেনা/স্কিপ, কার্ড ঠিক আছে, নিলামের দর/পাস, জামিন/মুক্তি কার্ড) হোস্টে ফরোয়ার্ড */
+  /* অতিথির নিজের ফর্ম (নির্মাণ/বন্ধক/লেনদেন/বিবরণ) লোকালেই খুলবে — হার্টবিট সেটা মুছবে না */
+  ["buildBtn","mortgageBtn","tradeBtn"].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b) b.addEventListener("click", function(){ if(NET.isGuest) NET.localModal=true; }, true);
+  });
   document.addEventListener("click", function(ev){
     if(!NET.isGuest) return;
+    var tile=ev.target&&ev.target.closest?ev.target.closest(".tile"):null;
+    if(tile&&!document.getElementById("modalRoot").firstChild) NET.localModal=true;
     var b=ev.target&&ev.target.closest?ev.target.closest("button"):null; if(!b) return;
-    if(b.id==="rollBtn"||b.id==="joinBtn") return;
+    if(b.id==="rollBtn"||b.id==="joinBtn"||b.id==="copyLinkBtn") return;
+    if(b.hasAttribute&&b.hasAttribute("data-view")){ NET.localModal=true; return; }
     var inScope=b.closest("#modalRoot")||b.closest("#buyBox")||b.id==="jailPayBtn"||b.id==="jailCardBtn";
     if(!inScope) return;
+    /* নিজের লোকাল ফর্মের বাটন: অর্থবহ অ্যাকশন হিসেবে হোস্টে যায় */
+    if(NET.localModal&&b.closest("#modalRoot")){
+      if(b.id==="modalX") return; /* লোকালেই বন্ধ হবে */
+      if(b.id==="trGo"){
+        ev.stopImmediatePropagation(); ev.preventDefault();
+        var partner=document.getElementById("trPartner");
+        sendAction("tradePropose", { trade:{
+          to: partner?+partner.value:-1,
+          giveMoney:Math.max(0,+(document.getElementById("trGiveMoney")||{}).value||0),
+          giveProp:(document.getElementById("trGiveProp")||{}).value===""?null:+(document.getElementById("trGiveProp")||{}).value,
+          getMoney:Math.max(0,+(document.getElementById("trGetMoney")||{}).value||0),
+          getProp:(document.getElementById("trGetProp")||{}).value===""?null:+(document.getElementById("trGetProp")||{}).value
+        }});
+        NET.localModal=false; closeModal();
+        toast("⏳ প্রস্তাব পাঠানো হয়েছে — সিদ্ধান্ত প্রতিপক্ষের ডিভাইসে যাবে।");
+        return;
+      }
+      if(b.hasAttribute("data-b")){
+        ev.stopImmediatePropagation(); ev.preventDefault();
+        sendAction("build", { tile:+b.getAttribute("data-i"), dir:+b.getAttribute("data-b") });
+        NET.localModal=false; closeModal(); toast("⏳ নির্মাণের নির্দেশ পাঠানো হয়েছে…");
+        return;
+      }
+      if(b.hasAttribute("data-m")||b.hasAttribute("data-u")){
+        ev.stopImmediatePropagation(); ev.preventDefault();
+        if(b.hasAttribute("data-m")) sendAction("mortgage", { tile:+b.getAttribute("data-m") });
+        else sendAction("unmortgage", { tile:+b.getAttribute("data-u") });
+        NET.localModal=false; closeModal(); toast("⏳ নির্দেশ পাঠানো হয়েছে…");
+        return;
+      }
+      return; /* লোকাল ফর্মের বাকি বাটন (সেগমেন্ট ইত্যাদি) লোকালেই চলবে */
+    }
+    /* অন্যের সিদ্ধান্ত/তথ্যের মডাল: ✕ চাপলে শুধু নিজের স্ক্রিনে বন্ধ হয়, হোস্টের খেলা ছোঁয় না */
+    if(b.id==="modalX"&&NET.decisionSeat!==NET.mySeat){
+      ev.stopImmediatePropagation(); ev.preventDefault();
+      NET.dismissedModal=document.getElementById("modalRoot").innerHTML;
+      document.getElementById("modalRoot").innerHTML="";
+      return;
+    }
     ev.stopImmediatePropagation(); ev.preventDefault();
     sendAction("click", { id:b.id||"", bid:b.getAttribute?b.getAttribute("data-bid"):null, text:b.textContent.trim() });
     toast("⏳ সিদ্ধান্ত হোস্টের কাছে পাঠানো হয়েছে…");
@@ -1489,13 +1784,26 @@ function sendAction(action, extra){
   var _startGame=startGame;
   startGame=function(players){
     Object.keys(NET.seats).forEach(function(cid){ var s=NET.seats[cid]; if(s.online&&players[s.seat]){ players[s.seat].name=s.name; players[s.seat].type="remote"; } });
+    NET.pendingTrade=null;
     _startGame(players);
-    setTimeout(broadcastState,200);
+    broadcastState();
   };
   document.getElementById("joinBtn").onclick=joinRoom;
   var inp=document.getElementById("joinCodeInput");
   inp.addEventListener("input", function(){ inp.value=inp.value.replace(/[^0-9০-৯]/g,"").slice(0,5); });
   inp.addEventListener("keydown", function(ev){ if(ev.key==="Enter") joinRoom(); });
+  /* শেয়ার-লিংক কপি (কোড/QR-এর পাশাপাশি) */
+  var copyBtn=document.getElementById("copyLinkBtn");
+  if(copyBtn) copyBtn.onclick=function(){
+    var link=shareLink(), done=function(){ toast("🔗 লিংক কপি হয়েছে — বন্ধুকে পাঠান, খুললেই রুমে ঢুকে যাবে।"); };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function(){ fallbackCopy(); });
+    else fallbackCopy();
+    function fallbackCopy(){
+      var el=document.getElementById("shareLinkInput");
+      if(el){ el.focus(); el.select(); try{ document.execCommand("copy"); done(); return; }catch(e){} }
+      toast("লিংকটি সিলেক্ট করে কপি করুন: "+link);
+    }
+  };
   /* QR স্ক্যান করে এলে ?join=কোড (বা #join=কোড) — কোড বসিয়েই সরাসরি রুমে অটো-জয়েন,
      আলাদা করে “যোগ দিন” চাপতে হয় না */
   try{
@@ -1509,7 +1817,7 @@ function sendAction(action, extra){
   }catch(e){}
   /* রেন্ডারের পর হোস্ট স্টেট ব্রডকাস্ট + কোড বদলালে হোস্ট-peer সিঙ্ক (হুক) */
   var _renderAll=renderAll;
-  renderAll=function(msg){ _renderAll(msg); drawQR(); syncHostPeer(); setTimeout(broadcastState,60); };
+  renderAll=function(msg){ _renderAll(msg); drawQR(); syncHostPeer(); gateControls(); paintDecisionWait(); scheduleBroadcast(); };
   initHostPeer(); drawQR(); renderRoomList();
 })();
 </script>
