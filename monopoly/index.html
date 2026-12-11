@@ -518,6 +518,8 @@ function modalOpen(){ return !!$("modalRoot").firstChild; }
 /* ================= গেম স্টেট ================= */
 var PCOLORS=["#e53935","#1e88e5","#fb8c00","#8e24aa"];
 var G=null;
+/* কেনার সিদ্ধান্ত ঝুলে থাকা ঘর — টাকা বদলালেই (বন্ধক/বিক্রি/লেনদেন) কেনার বাক্স এই ঘর দিয়েই আবার আঁকা হয় */
+var pendingBuyTile=null;
 function freshState(){
   return { started:false, players:[], cur:0, owners:{}, houses:{}, mortgaged:{},
     sujogDeck:shuffle(SUJOG.map(function(_,i){return i;})), bhagyaDeck:shuffle(BHAGYA.map(function(_,i){return i;})),
@@ -646,7 +648,7 @@ function renderCenter(msg){
   $("jailPayBtn").classList.toggle("hidden", !(G.started && p2 && p2.inJail && G.phase==="roll" && p2.money>=50));
   $("jailCardBtn").classList.toggle("hidden", !(G.started && p2 && p2.inJail && G.phase==="roll" && p2.getOut>0));
 }
-function renderAll(msg){ renderTiles(); renderPlayers(); renderCenter(msg); }
+function renderAll(msg){ renderTiles(); renderPlayers(); renderCenter(msg); refreshBuyBox(); }
 
 /* ================= সেটআপ ================= */
 var setupCount=2, setupTypes=["human","bot"];
@@ -685,8 +687,8 @@ function startGame(players){
 
 /* ================= পাশা ও চলাচল ================= */
 $("rollBtn").onclick=function(){ if(G.phase==="roll") doRoll(); else if(G.phase==="action") endTurn(); };
-$("jailPayBtn").onclick=function(){ var p=cur(); p.money-=50; p.inJail=false; p.jailTurns=0; log(p.name+" জামিন "+fmt(50)+" দিয়ে ছাড়া পেলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
-$("jailCardBtn").onclick=function(){ var p=cur(); p.getOut--; p.inJail=false; p.jailTurns=0; log(p.name+" জেল-মুক্তি কার্ড ব্যবহার করলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
+$("jailPayBtn").onclick=function(){ var p=cur(); if(!G.started||!p||!p.inJail||G.phase!=="roll"||p.money<50) return; p.money-=50; p.inJail=false; p.jailTurns=0; log(p.name+" জামিন "+fmt(50)+" দিয়ে ছাড়া পেলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
+$("jailCardBtn").onclick=function(){ var p=cur(); if(!G.started||!p||!p.inJail||G.phase!=="roll"||p.getOut<=0) return; p.getOut--; p.inJail=false; p.jailTurns=0; log(p.name+" জেল-মুক্তি কার্ড ব্যবহার করলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
 
 /* পাশা অ্যানিমেশন: আসল 3D কিউব উপরে উঠে গড়িয়ে ঘোরে (দুই পুরো পাক +), শেষে ছোঁড়া সংখ্যার মুখটাই সামনে এসে থামে */
 var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -821,7 +823,32 @@ function afterResolve(){
 }
 
 /* ================= কেনা ও নিলাম ================= */
-function hideBuy(){ $("buyBox").className="cbox buybox"; $("buyBox").innerHTML=""; }
+function hideBuy(){ pendingBuyTile=null; $("buyBox").className="cbox buybox"; $("buyBox").innerHTML=""; }
+/* কেনার বাক্স সবসময় বর্তমান টাকা দিয়ে আঁকা হয় — বন্ধক/লাইনম্যান-বিক্রি/লেনদেনে টাকা বদলালে
+   renderAll এটাকে আবার ডাকে, তাই টাকা তুলে এলে "কিনুন" চালু হয়, টাকা খরচ হয়ে গেলে বন্ধ হয়।
+   (আগে বাক্সটা একবারই আঁকা হতো — বন্ধক দিয়ে টাকা হাতে এলেও বাটন disabled-ই থেকে যেত।) */
+function refreshBuyBox(){
+  if(!G||!G.started||G.phase!=="buy"||pendingBuyTile==null) return;
+  var p=cur(), i=pendingBuyTile, t=TILES[i];
+  if(!p||!t||p.pos!==i||G.owners[i]!=null) return;
+  var rentTxt = t.type==="prop" ? "চাঁদা "+fmt(t.rents[0])+" – "+fmt(t.rents[5]) : (t.type==="station" ? "চাঁদা — ১টি: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০" : "চাঁদা পাশা ×৪ / ×১০");
+  $("buyBox").className="cbox buybox show";
+  $("buyBox").innerHTML='<h3>🛒 ক্রয় বিবরণ</h3><div class="bname">'+esc(t.name)+'</div><div class="binfo">'+
+    "ডাক-মূল্য: <b>"+fmt(t.price)+"</b><br>"+rentTxt+"<br>বন্ধক মূল্য: "+fmt(t.price/2)+"<br>আপনার হাতে: <b>"+fmt(p.money)+"</b>"+
+    (p.money<t.price?'<br><span class="warn">⚠️ টাকা কম — বন্ধক, লাইনম্যান-বিক্রি বা লেনদেনে টাকা তুলে এলে কিনতে পারবেন; ছেড়ে দিলে নিলাম হবে।</span>':"")+
+    (t.fact?'<br><span class="bfact" style="color:#4a5a44">'+(t.type==="station"?"": "বাস্তব তথ্য: ")+esc(t.fact)+"</span>":"")+"</div>"+
+    '<div class="btn-row"><button class="primary" id="bbBuy" '+(p.money<t.price?"disabled":"")+'>কিনুন</button><button id="bbDetail">বিবরণ</button><button id="bbSkip">স্কিপ</button></div>';
+  $("bbBuy").onclick=function(){
+    if(G.phase!=="buy"||pendingBuyTile!==i||G.owners[i]!=null) return;
+    if(cur().money<t.price){ toast("টাকা কম — আগে বন্ধক/বিক্রি/লেনদেনে টাকা তুলুন!"); refreshBuyBox(); return; }
+    hideBuy(); buyTile(G.cur,i,t.price); afterResolve();
+  };
+  $("bbDetail").onclick=function(){ showTileDetails(i); };
+  $("bbSkip").onclick=function(){
+    if(G.phase!=="buy"||pendingBuyTile!==i||G.owners[i]!=null) return;
+    hideBuy(); log(cur().name+" "+t.name+" ছেড়ে দিলেন — নিলাম শুরু!"); startAuction(i);
+  };
+}
 function offerBuy(p,i){
   var t=TILES[i];
   if(p.type==="bot"){
@@ -830,18 +857,9 @@ function offerBuy(p,i){
     else { log(p.name+" "+t.name+"-এর ডাক নিলেন না — নিলাম হবে!"); startAuction(i); return; }
     afterResolve(); return;
   }
-  G.phase="buy";
-  var rentTxt = t.type==="prop" ? "চাঁদা "+fmt(t.rents[0])+" – "+fmt(t.rents[5]) : (t.type==="station" ? "চাঁদা — ১টি: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০" : "চাঁদা পাশা ×৪ / ×১০");
-  $("buyBox").className="cbox buybox show";
-  $("buyBox").innerHTML='<h3>🛒 ক্রয় বিবরণ</h3><div class="bname">'+esc(t.name)+'</div><div class="binfo">'+
-    "ডাক-মূল্য: <b>"+fmt(t.price)+"</b><br>"+rentTxt+"<br>বন্ধক মূল্য: "+fmt(t.price/2)+"<br>আপনার হাতে: <b>"+fmt(p.money)+"</b>"+
-    (p.money<t.price?'<br><span class="warn">⚠️ টাকা কম — কিনতে পারবেন না, ছেড়ে দিলে নিলাম হবে।</span>':"")+
-    (t.fact?'<br><span class="bfact" style="color:#4a5a44">'+(t.type==="station"?"": "বাস্তব তথ্য: ")+esc(t.fact)+"</span>":"")+"</div>"+
-    '<div class="btn-row"><button class="primary" id="bbBuy" '+(p.money<t.price?"disabled":"")+'>কিনুন</button><button id="bbDetail">বিবরণ</button><button id="bbSkip">স্কিপ</button></div>';
+  G.phase="buy"; pendingBuyTile=i;
+  refreshBuyBox();
   renderCenter(p.name+" পড়েছেন "+t.name+"-এ — কিনবেন নাকি ছেড়ে দেবেন?");
-  $("bbBuy").onclick=function(){ hideBuy(); buyTile(G.cur,i,t.price); afterResolve(); };
-  $("bbDetail").onclick=function(){ showTileDetails(i); };
-  $("bbSkip").onclick=function(){ hideBuy(); log(p.name+" "+t.name+" ছেড়ে দিলেন — নিলাম শুরু!"); startAuction(i); };
   renderPlayers(); renderTiles();
 }
 function completesSet(pi,i){ var t=TILES[i]; if(t.type!=="prop") return false; return groupTiles(t.group).every(function(x){ return x===i || G.owners[x]===pi; }); }
@@ -870,7 +888,8 @@ function showAuction(){
     '<div class="mrow"><button data-bid="10">+৳১০</button><button data-bid="50">+৳৫০</button><button data-bid="100">+৳১০০</button></div>'+
     '<div class="mrow"><button class="danger" id="aucPass">পাস</button></div>',
     function(){ if(AUC&&!AUC.over) auctionPass(); });
-  document.querySelectorAll("[data-bid]").forEach(function(b){ b.onclick=function(){ auctionBid(+b.getAttribute("data-bid")); }; });
+  var bidTurn=AUC.turn;
+  document.querySelectorAll("[data-bid]").forEach(function(b){ b.onclick=function(){ if(!AUC||AUC.over||AUC.turn!==bidTurn) return; auctionBid(+b.getAttribute("data-bid")); }; });
   $("aucPass").onclick=function(){ closeModal(); };
 }
 function auctionNext(){
@@ -919,6 +938,8 @@ function finishAuction(){
     var pay=Math.max(10, bid+adj);
     if(adj) log("কার্ডের প্রভাবে "+p.name+"-এর দরে "+(adj<0?"ছাড়":"বাড়তি")+" "+fmt(Math.abs(adj))+" — মোট "+fmt(pay));
     buyTile(leader,i,pay);
+    /* কার্ডের বাড়তি দরে হাতের টাকার বেশি লেগে গেলে ঋণাত্মক হতে পারে — সঙ্গে সঙ্গে সচ্ছলতা যাচাই */
+    checkSolvency(p);
   } else log("কেউ দর দিলো না — "+TILES[i].name+" সরকারের খাসেই রইল।");
   G.phase="action";
   renderAll(cur().name+" — পালা চালিয়ে যান।");
@@ -998,9 +1019,13 @@ function showPlayerProps(pi){
 $("buildBtn").onclick=function(){
   if(!G.started||G.auction) return;
   var p=cur(), pi=G.cur;
-  var groups={}; ownedTiles(pi).forEach(function(i){ var t=TILES[i]; if(t.type==="prop"&&ownsGroup(pi,t.group)) groups[t.group]=true; });
+  var groups={}; ownedTiles(pi).forEach(function(i){ var t=TILES[i]; if(t.type==="prop"&&ownsGroup(pi,t.group)&&!groupTiles(t.group).some(function(x){ return G.mortgaged[x]; })) groups[t.group]=true; });
   var keys=Object.keys(groups);
-  if(!keys.length){ toast("আগে একই রঙের পুরো এরিয়া সংগ্রহ করুন!"); return; }
+  if(!keys.length){
+    var hasFull=ownedTiles(pi).some(function(i){ var t=TILES[i]; return t.type==="prop"&&ownsGroup(pi,t.group); });
+    toast(hasFull?"এরিয়ার জায়গা বন্ধক আছে — আগে খালাস করুন, তারপর নির্মাণ।":"আগে একই রঙের পুরো এরিয়া সংগ্রহ করুন!");
+    return;
+  }
   var body=keys.map(function(g){
     return "<h3 style='margin:10px 0 4px'>"+esc(GROUPS[g].name)+" এরিয়া — লাইনম্যান খরচ "+fmt(GROUPS[g].house)+"</h3>"+
     groupTiles(g).map(function(i){ var h=G.houses[i]||0;
@@ -1010,10 +1035,13 @@ $("buildBtn").onclick=function(){
   document.querySelectorAll("[data-b]").forEach(function(b){ b.onclick=function(){ buildChange(+b.getAttribute("data-i"), +b.getAttribute("data-b")); }; });
 };
 function buildChange(i,dir){
-  var p=cur(), pi=G.cur, t=TILES[i], g=t.group, cost=GROUPS[g].house;
+  var p=cur(), pi=G.cur, t=TILES[i];
+  if(!t||t.type!=="prop"||G.owners[i]!==pi||!ownsGroup(pi,t.group)) return;
+  var g=t.group, cost=GROUPS[g].house;
   var tiles=groupTiles(g), h=G.houses[i]||0;
   var hs=tiles.map(function(x){ return G.houses[x]||0; });
   if(dir>0){
+    if(tiles.some(function(x){ return G.mortgaged[x]; })){ toast("এরিয়ার কোনো জায়গা বন্ধক থাকলে নির্মাণ করা যাবে না — আগে খালাস করুন।"); return; }
     if(h>=5){ toast("এখানে টোল প্লাজা হয়ে গেছে!"); return; }
     if(h>Math.min.apply(null,hs)){ toast("সমভাবে বসান — আগে বাকিগুলোতে বসান।"); return; }
     if(p.money<cost){ toast("টাকা কম!"); return; }
@@ -1029,6 +1057,8 @@ function buildChange(i,dir){
 }
 
 /* ================= বন্ধক ================= */
+/* খালাসের খরচ = বন্ধক-মূল্যের ১১০% = price*11/20 — price/2*1.1 লিখলে ভগ্নাংশের গোলমালে
+   কয়েকটা দামে (১০০/১৮০/২০০/২২০/৪০০) ১ টাকা বেশি কাটত */
 $("mortgageBtn").onclick=function(){
   if(!G.started||G.auction) return;
   var p=cur(), pi=G.cur, mine=ownedTiles(pi);
@@ -1036,12 +1066,12 @@ $("mortgageBtn").onclick=function(){
   var body=mine.map(function(i){ var t=TILES[i];
     var blocked = t.type==="prop" && groupTiles(t.group).some(function(x){ return (G.houses[x]||0)>0; });
     return '<div class="kv"><span>'+esc(t.name)+(G.mortgaged[i]?" (বন্ধক আছে)":blocked?" (লাইনম্যান আছে — আগে বিক্রি করুন)":"")+'</span>'+
-    (G.mortgaged[i] ? '<button data-u="'+i+'" style="min-height:2rem;padding:.1rem .6rem">খালাস '+fmt(Math.ceil(t.price/2*1.1))+"</button>"
+    (G.mortgaged[i] ? '<button data-u="'+i+'" style="min-height:2rem;padding:.1rem .6rem">খালাস '+fmt(Math.ceil(t.price*11/20))+"</button>"
                     : '<button data-m="'+i+'" '+(blocked?"disabled":"")+' style="min-height:2rem;padding:.1rem .6rem">বন্ধক '+fmt(t.price/2)+"</button>")+"</div>";
   }).join("");
   openModal("🏦 বন্ধক — "+esc(p.name), body+'<p class="small">বন্ধক রাখলে অর্ধেক মূল্য পাবেন, কিন্তু ওই জায়গায় চাঁদা বন্ধ থাকবে। খালাসে বন্ধক-মূল্যের ১০% বেশি লাগে।</p>');
-  document.querySelectorAll("[data-m]").forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute("data-m"); G.mortgaged[i]=true; cur().money+=TILES[i].price/2; log(cur().name+" "+TILES[i].name+" বন্ধক রেখে "+fmt(TILES[i].price/2)+" পেলেন।"); renderAll(); $("mortgageBtn").click(); }; });
-  document.querySelectorAll("[data-u]").forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute("data-u"); var c=Math.ceil(TILES[i].price/2*1.1); if(cur().money<c){ toast("খালাসের টাকা নেই!"); return; } cur().money-=c; G.mortgaged[i]=false; log(cur().name+" "+TILES[i].name+" খালাস করলেন ("+fmt(c)+")।"); renderAll(); $("mortgageBtn").click(); }; });
+  document.querySelectorAll("[data-m]").forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute("data-m"); if(G.owners[i]!==G.cur||G.mortgaged[i]) return; if(TILES[i].type==="prop"&&groupTiles(TILES[i].group).some(function(x){ return (G.houses[x]||0)>0; })){ toast("লাইনম্যান আছে — আগে বিক্রি করুন।"); return; } G.mortgaged[i]=true; cur().money+=TILES[i].price/2; log(cur().name+" "+TILES[i].name+" বন্ধক রেখে "+fmt(TILES[i].price/2)+" পেলেন।"); renderAll(); $("mortgageBtn").click(); }; });
+  document.querySelectorAll("[data-u]").forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute("data-u"); if(G.owners[i]!==G.cur||!G.mortgaged[i]) return; var c=Math.ceil(TILES[i].price*11/20); if(cur().money<c){ toast("খালাসের টাকা নেই!"); return; } cur().money-=c; G.mortgaged[i]=false; log(cur().name+" "+TILES[i].name+" খালাস করলেন ("+fmt(c)+")।"); renderAll(); $("mortgageBtn").click(); }; });
 };
 
 /* ================= লেনদেন ================= */
@@ -1081,7 +1111,7 @@ function decideTrade(tr){
   var target=G.players[tr.to];
   if(target.type==="bot"){
     var give=tradeValue(tr.giveMoney,tr.giveProp), get=tradeValue(tr.getMoney,tr.getProp);
-    if(give>=get*0.9){ execTrade(tr); toast(target.name+" প্রস্তাব মেনে নিলেন 🤝"); }
+    if(give>=get*0.9){ if(execTrade(tr)) toast(target.name+" প্রস্তাব মেনে নিলেন 🤝"); }
     else { closeModal(); toast(target.name+" প্রস্তাব ফিরিয়ে দিলেন।"); log(target.name+" লেনদেনের প্রস্তাব ফিরিয়ে দিলেন।"); renderAll(); }
     return;
   }
@@ -1093,6 +1123,16 @@ function decideTrade(tr){
 }
 function execTrade(tr){
   var a=G.players[tr.from], b=G.players[tr.to];
+  /* কার্যকর হওয়ার মুহূর্তে আবার যাচাই — প্রস্তাবের পর টাকা/মালিকানা বদলে গেলে
+     পুরনো প্রস্তাবে কারো টাকা ঋণাত্মক হবে না, একই লেনদেন দুবারও হবে না */
+  function houseBlocked(i){ var t=TILES[i]; return t&&t.type==="prop"&&groupTiles(t.group).some(function(x){ return (G.houses[x]||0)>0; }); }
+  var ok=!tr._done&&a&&b&&!a.bankrupt&&!b.bankrupt&&tr.from!==tr.to&&
+    tr.giveMoney>=0&&tr.getMoney>=0&&a.money>=tr.giveMoney&&b.money>=tr.getMoney&&
+    (tr.giveProp==null||(G.owners[tr.giveProp]===tr.from&&!houseBlocked(tr.giveProp)))&&
+    (tr.getProp==null||(G.owners[tr.getProp]===tr.to&&!houseBlocked(tr.getProp)))&&
+    (tr.giveMoney||tr.getMoney||tr.giveProp!=null||tr.getProp!=null);
+  if(!ok){ closeModal(); toast("⚠️ লেনদেনটি আর সম্ভব নয় — টাকা বা মালিকানা বদলে গেছে।"); log("লেনদেন বাতিল হলো — টাকা/মালিকানা বদলে গেছে।"); renderAll(); return false; }
+  tr._done=true;
   a.money-=tr.giveMoney; b.money+=tr.giveMoney;
   b.money-=tr.getMoney; a.money+=tr.getMoney;
   if(tr.giveProp!=null) G.owners[tr.giveProp]=tr.to;
@@ -1100,6 +1140,7 @@ function execTrade(tr){
   closeModal();
   log("🤝 লেনদেন হলো: "+a.name+" ↔ "+b.name);
   renderAll(cur().name+" — পালা চালিয়ে যান।");
+  return true;
 }
 
 /* ================= দেউলিয়া / জয় ================= */
@@ -1493,7 +1534,8 @@ function hostOnMessage(conn, msg){
         giveMoney:Math.max(0,Math.floor(+tr.giveMoney||0)), giveProp:(tr.giveProp==null?null:+tr.giveProp),
         getMoney:Math.max(0,Math.floor(+tr.getMoney||0)), getProp:(tr.getProp==null?null:+tr.getProp) };
       var okMoney=trade.giveMoney<=G.players[seat].money&&trade.getMoney<=G.players[partner].money;
-      var okProps=(trade.giveProp==null||G.owners[trade.giveProp]===seat)&&(trade.getProp==null||G.owners[trade.getProp]===partner);
+      var houseBlocked=function(i){ var t=TILES[i]; return t&&t.type==="prop"&&groupTiles(t.group).some(function(x){ return (G.houses[x]||0)>0; }); };
+      var okProps=(trade.giveProp==null||(G.owners[trade.giveProp]===seat&&!houseBlocked(trade.giveProp)))&&(trade.getProp==null||(G.owners[trade.getProp]===partner&&!houseBlocked(trade.getProp)));
       var empty=!trade.giveMoney&&trade.giveProp==null&&!trade.getMoney&&trade.getProp==null;
       if(okMoney&&okProps&&!empty) decideTrade(trade);
     }
@@ -1507,7 +1549,7 @@ function hostOnMessage(conn, msg){
     }
   }
   else if(msg.action==="unmortgage"&&isTurnSeat&&!G.auction){
-    var ui=+msg.tile, cost=Math.ceil(TILES[ui].price/2*1.1);
+    var ui=+msg.tile, cost=Math.ceil(TILES[ui].price*11/20);
     if(G.owners[ui]===seat&&G.mortgaged[ui]&&G.players[seat].money>=cost){
       G.players[seat].money-=cost; G.mortgaged[ui]=false;
       log(G.players[seat].name+" "+TILES[ui].name+" খালাস করলেন ("+fmt(cost)+")।"); renderAll();
@@ -1719,7 +1761,7 @@ function sendAction(action, extra){
     } else NET.pendingTrade=null;
   };
   var _execTrade=execTrade;
-  execTrade=function(tr){ NET.pendingTrade=null; _execTrade(tr); scheduleBroadcast(); };
+  execTrade=function(tr){ NET.pendingTrade=null; var r=_execTrade(tr); scheduleBroadcast(); return r; };
   /* অতিথি মোডে লোকাল ক্লিক হোস্টে ফরোয়ার্ড: Roll/পালা-শেষ বাটন */
   var rb=document.getElementById("rollBtn");
   if(rb) rb.addEventListener("click", function(ev){ if(NET.isGuest){ ev.stopImmediatePropagation(); sendAction(G.phase==="action"?"endTurn":"roll"); } }, true);
