@@ -312,14 +312,16 @@
         <div class="card">
           <h2>👥 খেলোয়াড় ও টাকা</h2>
           <div id="playersBox"><p class="small">এখনো খেলা শুরু হয়নি।</p></div>
-          <div class="btn-grid">
-            <button id="newGameBtn" class="gold">🔄 নতুন খেলা</button>
-            <button id="setupBtn">⚙️ খেলা সাজান</button>
+          <div id="preGameControls">
+            <div class="btn-grid">
+              <button id="newGameBtn" class="gold">🔄 নতুন খেলা</button>
+              <button id="setupBtn">⚙️ খেলা সাজান</button>
+            </div>
+            <p class="small" style="margin:8px 0 0">যেকোনো সময় "নতুন খেলা" চাপলেই চলমান খেলা কেটে নতুন খেলা শুরু করা যাবে।</p>
           </div>
-          <p class="small" style="margin:8px 0 0">যেকোনো সময় "নতুন খেলা" চাপলেই চলমান খেলা কেটে নতুন খেলা শুরু করা যাবে।</p>
         </div>
 
-        <div class="card">
+        <div class="card" id="togetherCard">
           <h2>📱 একসঙ্গে খেলুন</h2>
           <p class="small" style="margin-top:0">একই ফোনে পালা করে (pass-and-play) ২–৪ জন খেলতে পারবেন, চাইলে বটও যোগ হবে। নিচের ৫ সংখ্যার ছোট কোডটা এই ম্যাচের নম্বর — বন্ধুদের জানিয়ে দিলে সবাই বুঝবে কোন ম্যাচের কথা হচ্ছে:</p>
           <div class="code-chip" id="roomCode">—————</div>
@@ -558,6 +560,9 @@ function renderPlayers(){
   $("buildBtn").disabled=locked||!G.started; $("mortgageBtn").disabled=locked||!G.started; $("tradeBtn").disabled=locked||!G.started;
   $("auctionLockNote").classList.toggle("hidden", !locked);
   $("roomCode").textContent=bn(G.code);
+  /* খেলা শুরু হয়ে গেলে সেটআপের জিনিস আর দেখানোর দরকার নেই — "নতুন খেলা", "খেলা সাজান" ও "একসঙ্গে খেলুন" শুধু খেলা শুরুর আগেই দেখাবে (নমুনা গেমের মতো); খেলা শেষে/রিসেটে started=false হলেই আবার ফিরে আসবে */
+  var pgc=$("preGameControls"); if(pgc) pgc.classList.toggle("hidden", !!G.started);
+  var tgc=$("togetherCard"); if(tgc) tgc.classList.toggle("hidden", !!G.started);
 }
 function renderCenter(msg){
   var pill=$("turnPill");
