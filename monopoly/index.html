@@ -195,6 +195,19 @@
       .player-row .pname{ font-weight:700; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .player-row .psub{ font-size:.75rem; color:var(--muted); }
       .player-row .pmoney{ font-weight:800; font-size:1rem; color:var(--gold); white-space:nowrap; }
+      /* বট মোড টগল: খেলোয়াড়ের সারি/চিপ/সিদ্ধান্ত-বাক্সে — চালু থাকলে সোনালি জ্বলে */
+      .botmode-btn{ flex:none; min-height:2rem; padding:.22rem .55rem; border-radius:999px; font-size:.78rem; line-height:1.3; white-space:nowrap; }
+      .botmode-btn.on{ background:linear-gradient(135deg,#f2b544,#f29b2c); border-color:rgba(255,255,255,.35); color:var(--gold-ink); }
+      .player-row.botmode{ border-color:var(--gold-edge); background:rgba(229,178,66,.09); }
+      .player-row{ flex-wrap:wrap; }
+      .player-row .botmode-btn{ order:5; flex:1 1 100%; min-height:2.2rem; font-size:.86rem; }
+      .m-chip{ flex-wrap:wrap; }
+      .m-chip .botmode-btn{ min-height:1.7rem; font-size:.72rem; padding:.12rem .45rem; margin-left:auto; }
+      .buybox .botmode-btn{ width:100%; margin-top:7px; min-height:2.6rem; font-size:.92rem; }
+      .botmode-note{ color:var(--gold); font-weight:800; }
+      .modal .botmode-row{ margin-top:12px; display:flex; }
+      .modal .botmode-row .botmode-btn{ flex:1; min-height:2.9rem; font-size:.95rem; }
+      .spectator .botmode-btn{ margin-top:9px; min-height:2.6rem; font-size:.9rem; padding:.45rem .8rem; }
       .avatar{ width:30px; height:30px; border-radius:50%; color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none; border:2px solid rgba(255,255,255,.7); }
       .side .btn-grid{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
       .code-chip{ font-family:"Tiro Bangla","Noto Serif Bengali",Georgia,serif; font-size:1.3rem; letter-spacing:.35em; font-weight:800; color:var(--gold); text-align:center; background:var(--well); border:1px dashed var(--gold-edge); border-radius:10px; padding:6px 4px 6px 12px; }
@@ -848,6 +861,7 @@
             • পুরো এরিয়া থাকলে লাইনম্যান বসাও, ৪ জনের পর টোল প্লাজা — চাঁদা আরও বাড়বে।<br/>
             • সেতু/টানেল টোল-ঘর: ১টা ৳২৫, ২টা ৳৫০, ৩টা ৳১০০, ৪টা ৳২০০। লাইন (নেসকো/ওয়াসা): পাশা ×৪ বা ×১০।<br/>
             • <b>সুযোগ গ্রহণ</b> ও <b>ভাগ্য পরীক্ষা</b> ঘরে পড়লে কার্ড ওঠে এলোমেলো (র‍্যান্ডম) ক্রমে — প্রতিটি খেলায় দুই ডেক নতুন করে শাফল হয়, কোন কার্ড আসবে আগে থেকে জানা যায় না।<br/>
+            • <b>🤖 বট মোড:</b> খেলোয়াড়ের নামের পাশের টগল চালু করলে কিছুক্ষণ তোমার হয়ে <b>কঠিন বট</b> খেলবে — পাশা, কেনা, নিলাম, বন্ধক, লাইনম্যান, ঋণ, কার্ড, হাজত, লেনদেনের জবাব সবই। আবার টগল বন্ধ করলেই নিজে খেলা চালিয়ে যাবে।<br/>
             • ইজারা অফিস পার হলে সরকারি ভাতা ৳২০০। দেউলিয়া হলে বাদ — শেষে টিকে থাকলেই <b>চাঁদা-সম্রাট</b>!<br/><br/>এটি একটি কাল্পনিক মজার খেলা। বোর্ডের নামগুলো পরিচিত জায়গার নাম মাত্র — কোনো জায়গা, ব্যক্তি বা প্রতিষ্ঠানের বিরুদ্ধে অভিযোগ নয়।
           </p>
           </div>
@@ -1198,13 +1212,81 @@ var G=null;
 /* বটের কঠিনতা: সহজ বট হিসাব করে কম, মিডিয়াম আগের মতোই, কঠিন বট
    এরিয়া মেলাতে ও নিলামে আক্রমণাত্মক, লেনদেনে কড়া। অনলাইনে আসন নেওয়া
    বট সবসময় মিডিয়াম (botLevel না থাকলেও মিডিয়ামই ধরা হয়)। */
-function botLevelOf(p){ return (p&&p.botLevel)||"medium"; }
+/* বট মোড: মানুষ/রিমোট খেলোয়াড় টগল চালু করলে botMode=true থাকে, আসল type
+   বদলায় না — তাই টগল বন্ধ করলেই নিজের নিয়ন্ত্রণ ফিরে আসে, আর অনলাইনে
+   হোস্টের বটই সিদ্ধান্ত চালায় (অবস্থা সিঙ্কে botMode সব ফোনে যায়, সেভেও থাকে)।
+   বট মোডে সবসময় কঠিন (hard) বটের যুক্তি; আসল বটের কঠিনতা আগের মতোই। */
+function isBotControlled(p){ return !!p&&(p.type==="bot"||!!p.botMode); }
+function botLevelOf(p){ if(p&&p.botMode) return "hard"; return (p&&p.botLevel)||"medium"; }
 var BOT_TUNE={
   easy:  { buyReserve:450, aucMul:0.75, aucSetMul:1.0,  tradeRatio:0.75, buildReserve:500, jailCash:500 },
   medium:{ buyReserve:120, aucMul:1.05, aucSetMul:1.5,  tradeRatio:0.9,  buildReserve:200, jailCash:220 },
   hard:  { buyReserve:40,  aucMul:1.25, aucSetMul:1.9,  tradeRatio:1.05, buildReserve:80,  jailCash:120 }
 };
 function botTune(p){ return BOT_TUNE[botLevelOf(p)]||BOT_TUNE.medium; }
+/* কে কার টগল বদলাতে পারবে: অতিথি শুধু নিজের আসন; হোস্ট/লোকালে শুধু এই
+   ফোনের মানুষ-আসন (এক ফোনে প্রতিটি মানুষের আলাদা টগল, অনলাইনে হোস্ট
+   অতিথির টগল ছুঁতে পারবেন না); আসল বটের টগল নেই */
+function canToggleBotMode(pi){
+  if(!G||!G.started) return false;
+  var p=G.players[pi]; if(!p||p.bankrupt||p.type==="bot") return false;
+  if(typeof NET!=="undefined"&&NET.isGuest) return pi===NET.mySeat;
+  return p.type==="human";
+}
+function botModeBtnHTML(pi, compact, force){
+  var p=G.players[pi]; if(!p||p.bankrupt||p.type==="bot") return "";
+  /* force: সিদ্ধান্ত-বাক্সের বাটন হোস্টের স্ক্রিনে তৈরি হয়ে অতিথির ফোনে
+     সিঙ্কে যায় — হোস্ট নিজে সেটা চাপতে পারবেন না (toggleBotMode-এ অনুমতি
+     যাচাই হয়), কিন্তু যার সিদ্ধান্ত তার ফোনে বাটনটা থাকতেই হবে */
+  if(!force&&!canToggleBotMode(pi)) return "";
+  var on=!!p.botMode;
+  var label=compact?(on?"🤖 চালু":"🤖 বট মোড"):(on?"🤖 বট খেলছে — বন্ধ করুন":"🤖 বট মোড চালু করুন");
+  return '<button type="button" class="botmode-btn'+(on?" on":"")+'" data-botmode="'+pi+'" aria-pressed="'+(on?"true":"false")+'" title="'+esc(p.name)+'-এর বট মোড '+(on?"বন্ধ":"চালু")+' করুন" aria-label="'+esc(p.name)+'-এর বট মোড '+(on?"বন্ধ":"চালু")+' করুন">'+label+"</button>";
+}
+function bindBotModeButtons(root){
+  if(!root||!root.querySelectorAll) return;
+  root.querySelectorAll("[data-botmode]").forEach(function(b){
+    b.onclick=function(ev){ if(ev) ev.stopPropagation(); toggleBotMode(+b.getAttribute("data-botmode")); };
+  });
+}
+function toggleBotMode(pi){
+  if(!canToggleBotMode(pi)) return;
+  var p=G.players[pi], on=!p.botMode;
+  /* অতিথি: নির্দেশ হোস্টের কাছে যায় — হোস্টই অবস্থা বদলে বট চালায় ও
+     সবার ফোনে সিঙ্ক করে, যাতে সব স্ক্রিনে একই ফল দেখায় */
+  if(typeof NET!=="undefined"&&NET.isGuest){
+    if(typeof sendAction==="function"&&sendAction("botMode",{ on:on })) toast(on?"🤖 বট মোড চালু হচ্ছে — কঠিন বট আপনার হয়ে খেলবে।":"🧑 বট মোড বন্ধ হচ্ছে — নিয়ন্ত্রণ আপনার হাতে ফিরছে।");
+    else toast("📴 সংযোগ নেই — বট মোড বদলানো গেল না।");
+    return;
+  }
+  setBotMode(pi, on);
+}
+function setBotMode(pi, on){
+  var p=G.players[pi];
+  if(!G.started||!p||p.type==="bot"||p.bankrupt) return;
+  on=!!on;
+  if(!!p.botMode===on) return;
+  p.botMode=on;
+  log(on?"🤖 "+p.name+" বট মোড চালু করলেন — এখন থেকে কঠিন বট তার হয়ে খেলবে।"
+        :"🧑 "+p.name+" বট মোড বন্ধ করলেন — এখন থেকে নিজেই খেলবেন।");
+  renderAll();
+  if(on){
+    /* ঝুলে থাকা সিদ্ধান্ত (কেনা/নিলাম/ঋণ/কার্ড/লেনদেন) থাকলে বট সঙ্গে সঙ্গে
+       সেটা শেষ করে; পালা তার হলে পাশা/পালা-শেষও বটই চালায় */
+    if(typeof resumeBotSeat==="function") resumeBotSeat(pi);
+    else { maybeBot(); maybeBotAction(); }
+  } else {
+    /* নিয়ন্ত্রণ সঙ্গে সঙ্গে ফেরে: বটের অপেক্ষমাণ টাইমারগুলো চালু হওয়ার
+       মুহূর্তে botMode আবার যাচাই করে, তাই দ্বৈত চাল হয় না; ঝুলে থাকা
+       সিদ্ধান্তের বাক্স মানুষের সামনে আবার খুলে দেওয়া হয় */
+    if(typeof AUC!=="undefined"&&AUC&&!AUC.over&&AUC.turn===pi) showAuction(true);
+    else if(typeof DEBT!=="undefined"&&DEBT&&DEBT.seat===pi) showDebtDashboard();
+    else if(G.cur===pi&&G.phase==="buy"&&pendingBuyTile!=null) refreshBuyBox();
+    renderAll();
+  }
+  if(typeof scheduleBroadcast==="function") scheduleBroadcast();
+  if(typeof scheduleAutosave==="function") scheduleAutosave();
+}
 /* কেনার সিদ্ধান্ত ঝুলে থাকা ঘর — টাকা বদলালেই (বন্ধক/বিক্রি/লেনদেন) কেনার বাক্স এই ঘর দিয়েই আবার আঁকা হয় */
 var pendingBuyTile=null;
 /* প্রতিটি খেলা শুরুর সময় সুযোগ ও ভাগ্য — দুই ডেকই আলাদাভাবে শাফল (এলোমেলো)
@@ -1441,7 +1523,7 @@ function chargePlayer(pi, amount, reason, creditor, onDone, after){
     if(onDone) onDone(true);
     return true;
   }
-  if(p.type==="bot"){
+  if(isBotControlled(p)){
     autoRaise(pi, amount);
     if(p.money>=amount){
       p.money-=amount;
@@ -1588,13 +1670,15 @@ function renderPlayers(){
   if(!G.started){ box.innerHTML='<p class="small">এখনো খেলা শুরু হয়নি।</p>'; }
   else{
     box.innerHTML=G.players.map(function(p,pi){
-      return '<div class="player-row'+(pi===G.cur?" active":"")+(p.bankrupt?" bankrupt":"")+'">'+
+      return '<div class="player-row'+(pi===G.cur?" active":"")+(p.bankrupt?" bankrupt":"")+(p.botMode?" botmode":"")+'">'+
       '<span class="avatar" style="background:'+PCOLORS[pi]+'">'+esc(p.name.charAt(0))+"</span>"+
-      '<span class="pinfo"><span class="pname">'+esc(p.name)+(p.type==="bot"?" 🤖":"")+(p.inJail?" 🔒":"")+'</span><br><span class="psub">'+bn(ownedTiles(pi).length)+"টি ইজারা"+(p.getOut?" • মুক্তি কার্ড "+bn(p.getOut):"")+(p.bankrupt?" • দেউলিয়া":"")+'</span></span>'+
+      '<span class="pinfo"><span class="pname">'+esc(p.name)+(isBotControlled(p)?" 🤖":"")+(p.inJail?" 🔒":"")+'</span><br><span class="psub">'+(p.botMode?'<span class="botmode-note">বট খেলছে</span> • ':"")+bn(ownedTiles(pi).length)+"টি ইজারা"+(p.getOut?" • মুক্তি কার্ড "+bn(p.getOut):"")+(p.bankrupt?" • দেউলিয়া":"")+'</span></span>'+
       '<span class="pmoney">'+fmtSigned(p.money)+"</span>"+
+      botModeBtnHTML(pi, false)+
       '<button data-view="'+pi+'" style="min-height:2rem;padding:.2rem .55rem">View ›</button></div>';
     }).join("");
     box.querySelectorAll("[data-view]").forEach(function(b){ b.onclick=function(){ showPlayerProps(+b.getAttribute("data-view")); }; });
+    bindBotModeButtons(box);
   }
   var mp=$("myProps");
   if(G.started){
@@ -1633,7 +1717,7 @@ function renderPlayers(){
 }
 function renderCenter(msg){
   var pill=$("turnPill");
-  if(G.started){ var p=cur(); pill.innerHTML='<span class="pawn" style="background:'+PCOLORS[G.cur]+'">'+esc(p.name.charAt(0))+"</span><span>"+esc(p.name)+"-এর পালা</span>"; }
+  if(G.started){ var p=cur(); pill.innerHTML='<span class="pawn" style="background:'+PCOLORS[G.cur]+'">'+esc(p.name.charAt(0))+"</span><span>"+esc(p.name)+"-এর পালা"+(p.botMode?" 🤖 বট খেলছে":"")+"</span>"; }
   else pill.innerHTML='<span class="pawn" style="background:#999">?</span><span>খেলা শুরু হয়নি</span>';
   if(typeof DEBT!=="undefined"&&DEBT) msg=G.players[DEBT.seat].name+"-এর টাকা কম — হিসাবের বাক্সে বন্ধক/বিক্রি করে পরিশোধ করুন।";
   else if(G.debt) msg="পরিশোধ বাকি — হিসাবের বাক্স থেকে টাকা তুলে পরিশোধ করুন।";
@@ -1688,7 +1772,7 @@ function openSetup(){
   $("startBtn").onclick=function(){
     var players=[];
     for(var i=0;i<setupCount;i++){
-      players.push({ name:($("spName"+i).value||("খেলোয়াড় "+(i+1))).trim(), type:setupTypes[i]||"bot", botLevel:"medium", money:1500, pos:0, inJail:false, jailTurns:0, getOut:0, skip:false, noCollect:false, auctionMod:0, bankrupt:false });
+      players.push({ name:($("spName"+i).value||("খেলোয়াড় "+(i+1))).trim(), type:setupTypes[i]||"bot", botLevel:"medium", botMode:false, money:1500, pos:0, inJail:false, jailTurns:0, getOut:0, skip:false, noCollect:false, auctionMod:0, bankrupt:false });
     }
     if(hostNameEl&&players[0]) hostNameEl.value=players[0].name;
     startGame(players);
@@ -1706,13 +1790,13 @@ function startGame(players){
 }
 
 /* ================= পাশা ও চলাচল ================= */
-$("rollBtn").onclick=function(){ if(G.phase==="roll") doRoll(); else if(G.phase==="action") endTurn(); };
-$("jailPayBtn").onclick=function(){ var p=cur(); if(!G.started||!p||!p.inJail||G.phase!=="roll"||DEBT) return;
+$("rollBtn").onclick=function(){ if(G.started&&cur()&&isBotControlled(cur())) return; if(G.phase==="roll") doRoll(); else if(G.phase==="action") endTurn(); };
+$("jailPayBtn").onclick=function(){ var p=cur(); if(!G.started||!p||isBotControlled(p)||!p.inJail||G.phase!=="roll"||DEBT) return;
   chargePlayer(G.cur, 50, p.name+" থানা-হাজত থেকে ছাড়া পেতে জামিন "+fmt(50)+" দেবেন।", null, function(paid){
     if(paid){ p.inJail=false; p.jailTurns=0; G.phase="roll"; log(p.name+" জামিন "+fmt(50)+" দিয়ে ছাড়া পেলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); }
     else { G.phase="action"; afterResolve(); }
   }, { kind:"jailFree", seat:G.cur }); };
-$("jailCardBtn").onclick=function(){ var p=cur(); if(!G.started||!p||!p.inJail||G.phase!=="roll"||p.getOut<=0) return; p.getOut--; p.inJail=false; p.jailTurns=0; log(p.name+" জেল-মুক্তি কার্ড ব্যবহার করলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
+$("jailCardBtn").onclick=function(){ var p=cur(); if(!G.started||!p||isBotControlled(p)||!p.inJail||G.phase!=="roll"||p.getOut<=0) return; p.getOut--; p.inJail=false; p.jailTurns=0; log(p.name+" জেল-মুক্তি কার্ড ব্যবহার করলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
 
 /* পাশা অ্যানিমেশন: আসল 3D কিউব উপরে উঠে গড়িয়ে ঘোরে (দুই পুরো পাক +), শেষে ছোঁড়া সংখ্যার মুখটাই সামনে এসে থামে */
 var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1892,21 +1976,24 @@ function refreshBuyBox(){
     "ইজারা নিলে অন্যের গাড়ি এখানে ঢুকলেই আপনি গেটে টোল আদায় করবেন।<br>"+
     "ডাক-মূল্য: <b>"+fmt(t.price)+"</b><br>"+rentTxt+"<br>বন্ধক মূল্য: "+fmt(t.price/2)+"<br>আপনার হাতে: <b>"+fmt(p.money)+"</b>"+
     (p.money<t.price?'<br><span class="warn">⚠️ টাকা কম — বন্ধক, লাইনম্যান-বিক্রি বা লেনদেনে টাকা তুলে এলে কিনতে পারবেন; ছেড়ে দিলে নিলাম হবে।</span>':"")+"</div>"+
-    '<div class="btn-row"><button class="primary" id="bbBuy" '+(p.money<t.price?"disabled":"")+'>ইজারা নিন</button><button id="bbDetail">বিবরণ</button><button id="bbSkip">ছেড়ে দিন</button></div>';
+    '<div class="btn-row"><button class="primary" id="bbBuy" '+(p.money<t.price?"disabled":"")+'>ইজারা নিন</button><button id="bbDetail">বিবরণ</button><button id="bbSkip">ছেড়ে দিন</button></div>'+botModeBtnHTML(G.cur,false,true);
+  bindBotModeButtons($("buyBox"));
   $("bbBuy").onclick=function(){
+    if(isBotControlled(cur())) return;
     if(G.phase!=="buy"||pendingBuyTile!==i||G.owners[i]!=null) return;
     if(cur().money<t.price){ toast("টাকা কম — আগে বন্ধক/বিক্রি/লেনদেনে টাকা তুলুন!"); refreshBuyBox(); return; }
     hideBuy(); buyTile(G.cur,i,t.price); afterResolve();
   };
   $("bbDetail").onclick=function(){ showTileDetails(i); };
   $("bbSkip").onclick=function(){
+    if(isBotControlled(cur())) return;
     if(G.phase!=="buy"||pendingBuyTile!==i||G.owners[i]!=null) return;
     hideBuy(); log(cur().name+" "+t.name+" ছেড়ে দিলেন — নিলাম শুরু!"); startAuction(i);
   };
 }
 function offerBuy(p,i){
   var t=TILES[i];
-  if(p.type==="bot"){
+  if(isBotControlled(p)){
     var want = p.money>t.price+botTune(p).buyReserve || completesSet(G.cur,i);
     if(want && p.money>=t.price){ buyTile(G.cur,i,t.price); }
     else { log(p.name+" "+t.name+"-এর ডাক নিলেন না — নিলাম হবে!"); startAuction(i); return; }
@@ -1940,9 +2027,9 @@ function showAuction(keepScroll){
   if(!AUC||AUC.over) return;
   var prevModal=keepScroll?document.querySelector("#modalRoot .modal"):null, prevScroll=prevModal?prevModal.scrollTop:0;
   var i=AUC.tile, t=TILES[i], turnP=G.players[AUC.turn];
-  var rows=auctionActivePlayers().map(function(pi){ var p=G.players[pi]; return "<tr><td>"+(pi===AUC.leader?"🔨 ":"")+esc(p.name)+(pi===AUC.turn?" 👈 দর দিচ্ছেন":"")+"</td><td class='r'>"+fmtSigned(p.money)+"</td></tr>"; }).join("");
+  var rows=auctionActivePlayers().map(function(pi){ var p=G.players[pi]; return "<tr><td>"+(pi===AUC.leader?"🔨 ":"")+esc(p.name)+(isBotControlled(p)?" 🤖":"")+(pi===AUC.turn?" 👈 দর দিচ্ছেন":"")+"</td><td class='r'>"+fmtSigned(p.money)+"</td></tr>"; }).join("");
   var nextBid=AUC.bid+10, shortfall=Math.max(0,nextBid-turnP.money);
-  var isBot=turnP.type==="bot";
+  var isBot=isBotControlled(turnP);
   var note = isBot
     ? '<p class="cash-note">🤖 '+esc(turnP.name)+' ভাবছেন…</p>'
     : shortfall>0
@@ -1961,12 +2048,12 @@ function showAuction(keepScroll){
     +'<h3 class="raise-title">👥 সবার হাতে টাকা</h3>'
     +'<table class="bal-table"><tr><th>খেলোয়াড়</th><th style="text-align:right">হাতে টাকা</th></tr>'+rows+"</table>"
     +'<p class="small">✕ চাপলে বর্তমান দরদাতা পাস করবেন।</p>',
-    function(){ if(AUC&&!AUC.over) auctionPass(); });
+    function(){ if(AUC&&!AUC.over&&!isBotControlled(G.players[AUC.turn])) auctionPass(); });
   var bidTurn=AUC.turn;
-  document.querySelectorAll("[data-bid]").forEach(function(b){ b.onclick=function(){ if(!AUC||AUC.over||AUC.turn!==bidTurn) return; auctionBid(+b.getAttribute("data-bid")); }; });
+  document.querySelectorAll("[data-bid]").forEach(function(b){ b.onclick=function(){ if(!AUC||AUC.over||AUC.turn!==bidTurn||isBotControlled(G.players[bidTurn])) return; auctionBid(+b.getAttribute("data-bid")); }; });
   bindRaiseButtons();
   var newModal=document.querySelector("#modalRoot .modal"); if(newModal&&prevScroll) newModal.scrollTop=prevScroll;
-  $("aucPass").onclick=function(){ closeModal(); };
+  $("aucPass").onclick=function(){ if(AUC&&isBotControlled(G.players[AUC.turn])) return; closeModal(); };
 }
 function auctionNext(){
   var act=auctionActivePlayers();
@@ -1991,12 +2078,12 @@ function auctionPass(){
 function auctionAdvance(){
   if(!AUC||AUC.over) return;
   var p=G.players[AUC.turn];
-  if(!p||p.type!=="bot") return;
+  if(!p||!isBotControlled(p)) return;
   setTimeout(function(){
     if(!AUC||AUC.over) return;
     /* আসনের মালিক মাঝপথে ফিরে এলে (rejoin) বট আর তার হয়ে দর/পাস দেবে না — সিদ্ধান্ত মানুষটারই */
     var p2=G.players[AUC.turn];
-    if(!p2||p2.type!=="bot"){ showAuction(true); return; }
+    if(!p2||!isBotControlled(p2)){ showAuction(true); return; }
     var t=TILES[AUC.tile]; var tune=botTune(p2);
     var limit=Math.min(p2.money, Math.round(t.price*(completesSet(AUC.turn,AUC.tile)?tune.aucSetMul:tune.aucMul)));
     if(AUC.bid+10<=limit && (AUC.leader!==AUC.turn)) auctionBid(botLevelOf(p2)==="hard"&&AUC.bid>=50?50:(AUC.bid<50?10:50));
@@ -2060,7 +2147,7 @@ function drawCard(p, kind, onDone){
   }
   $("cardOkBtn").onclick=finishCard;
   /* বটের কার্ড নিজে নিজে বন্ধ হয়; মালিক ফিরে এলে (rejoin) "ঠিক আছে" তিনিই চাপবেন */
-  if(p.type==="bot") setTimeout(function(){ var b=$("cardOkBtn"); if(b&&p.type==="bot") b.click(); },1500);
+  if(isBotControlled(p)) setTimeout(function(){ var b=$("cardOkBtn"); if(b&&isBotControlled(p)) b.click(); },1500);
   renderAll();
 }
 /* প্রতিটা কার্ডেরই বাস্তব এফেক্ট থাকে: e.m হলো নিশ্চিত তাৎক্ষণিক লাভ/খরচ, তার ওপর k-ভিত্তিক বিশেষ এফেক্ট।
@@ -2083,7 +2170,7 @@ function applyCard(p, card){
   /* হাতে টাকা কম থাকলে খরচ এখনই কাটা হয় না — কার্ড দেখার পর হিসাব-ড্যাশবোর্ডে
      বন্ধক/বিক্রি করে মেটাতে হবে; হাতে থাকলে বা বট হলে সঙ্গে সঙ্গে কাটে */
   var deferred=0;
-  if(delta<0&&p.type!=="bot"&&p.money<-delta) deferred=-delta;
+  if(delta<0&&!isBotControlled(p)&&p.money<-delta) deferred=-delta;
   else p.money+=delta;
   return { txt:notes.join(" • "), deferred:deferred };
 }
@@ -2127,7 +2214,7 @@ function showPlayerProps(pi){
 
 /* ================= নির্মাণ (লাইনম্যান / টোল প্লাজা) ================= */
 $("buildBtn").onclick=function(){
-  if(!G.started||G.auction||G.debt) return;
+  if(!G.started||G.auction||G.debt||isBotControlled(cur())) return;
   var p=cur(), pi=G.cur;
   var groups={}; ownedTiles(pi).forEach(function(i){ var t=TILES[i]; if(t.type==="prop"&&ownsGroup(pi,t.group)&&!groupTiles(t.group).some(function(x){ return G.mortgaged[x]; })) groups[t.group]=true; });
   var keys=Object.keys(groups);
@@ -2169,7 +2256,7 @@ function buildChange(i,dir,pi){
 
 /* ================= বন্ধক / খালাস — আলাদা ভুক্তি ================= */
 $("mortgageBtn").onclick=function(){
-  if(!G.started||G.auction||G.debt) return;
+  if(!G.started||G.auction||G.debt||isBotControlled(cur())) return;
   var p=cur(), pi=G.cur, mine=ownedTiles(pi);
   if(!mine.length){ toast("বন্ধক রাখার মতো ইজারা নেই!"); return; }
   var freeTiles=mine.filter(function(i){ return !G.mortgaged[i]; });
@@ -2192,7 +2279,7 @@ $("mortgageBtn").onclick=function(){
 
 /* ================= লেনদেন ================= */
 $("tradeBtn").onclick=function(){
-  if(!G.started||G.auction||G.debt) return;
+  if(!G.started||G.auction||G.debt||isBotControlled(cur())) return;
   var pi=G.cur, p=cur();
   var others=G.players.map(function(x,i){ return i; }).filter(function(i){ return i!==pi&&!G.players[i].bankrupt; });
   if(!others.length){ toast("লেনদেনের মতো অন্য খেলোয়াড় নেই!"); return; }
@@ -2225,7 +2312,7 @@ function tradeDesc(tr){
 function tradeValue(m,i){ return (m||0)+(i!=null?TILES[i].price:0); }
 function decideTrade(tr){
   var target=G.players[tr.to];
-  if(target.type==="bot"){
+  if(isBotControlled(target)){
     var give=tradeValue(tr.giveMoney,tr.giveProp), get=tradeValue(tr.getMoney,tr.getProp);
     if(give>=get*botTune(target).tradeRatio){ if(execTrade(tr)) toast(target.name+" প্রস্তাব মেনে নিলেন 🤝"); }
     else { closeModal(); toast(target.name+" প্রস্তাব ফিরিয়ে দিলেন।"); log(target.name+" লেনদেনের প্রস্তাব ফিরিয়ে দিলেন।"); renderAll(); }
@@ -2268,7 +2355,7 @@ function netWorth(p,pi){
 function checkSolvency(p){
   var pi=G.players.indexOf(p);
   if(p.money>=0||p.bankrupt||DEBT) return;
-  if(p.type==="bot"){
+  if(isBotControlled(p)){
     autoRaise(pi, 0);
     if(p.money<0) declareBankrupt(pi);
   } else {
@@ -2322,7 +2409,7 @@ function endTurn(){
   do{ n=(n+1)%G.players.length; }while(G.players[n].bankrupt);
   G.cur=n; G.phase="roll";
   var np=cur();
-  if(np.skip){ np.skip=false; log(np.name+"-এর এই চাল বসে থাকতে হবে (কার্ডের প্রভাব)।"); renderAll(); setTimeout(endTurn, np.type==="bot"?400:900); return; }
+  if(np.skip){ np.skip=false; log(np.name+"-এর এই চাল বসে থাকতে হবে (কার্ডের প্রভাব)।"); renderAll(); setTimeout(endTurn, isBotControlled(np)?400:900); return; }
   log("এবার পালা: "+np.name);
   renderAll(np.name+(np.inJail?" হাজতে আছেন — ডাবলস, জামিন বা কার্ডে ছাড়া পান।":" — পাশা ফেলুন!"));
   maybeBot();
@@ -2330,11 +2417,11 @@ function endTurn(){
 var botTimer=null, botActionTimer=null;
 function maybeBot(){
   var p=cur();
-  if(!G.started||!p||p.type!=="bot"||G.phase!=="roll"||modalOpen()||G.auction||DEBT) return;
+  if(!G.started||!p||!isBotControlled(p)||G.phase!=="roll"||modalOpen()||G.auction||DEBT) return;
   if(botTimer) clearTimeout(botTimer);
   botTimer=setTimeout(function(){
     botTimer=null;
-    if(!G.started||!cur()||cur().type!=="bot"||G.phase!=="roll"||modalOpen()||DEBT) return;
+    if(!G.started||!cur()||!isBotControlled(cur())||G.phase!=="roll"||modalOpen()||DEBT) return;
     var p2=cur();
     if(p2.inJail){ if(p2.getOut>0){ p2.getOut--; p2.inJail=false; log(p2.name+" মুক্তি কার্ড ব্যবহার করলেন।"); } else if(p2.money>botTune(p2).jailCash){ p2.money-=50; p2.inJail=false; log(p2.name+" জামিন দিয়ে ছাড়া পেলেন।"); renderAll(); } }
     doRoll();
@@ -2342,17 +2429,24 @@ function maybeBot(){
 }
 function maybeBotAction(){
   var p=cur();
-  if(!p||p.type!=="bot"||G.phase!=="action"||G.auction||DEBT) return;
+  if(!p||!isBotControlled(p)||G.phase!=="action"||G.auction||DEBT) return;
   if(botActionTimer) clearTimeout(botActionTimer);
   botActionTimer=setTimeout(function(){
     botActionTimer=null;
-    if(!cur()||cur().type!=="bot"||G.phase!=="action"||modalOpen()||G.auction||DEBT) return;
+    if(!cur()||!isBotControlled(cur())||G.phase!=="action"||modalOpen()||G.auction||DEBT) return;
     var pi=G.cur, p2=cur();
+    /* বট মোডে কঠিন বট হাতে যথেষ্ট টাকা থাকলে বন্ধক খালাসও করে নেয়,
+       যাতে চাঁদা আবার চালু হয় (আসল বটের আচরণ আগের মতোই) */
+    if(p2.botMode){
+      var mort=ownedTiles(pi).filter(function(i){ return !!G.mortgaged[i]; })
+        .sort(function(a,b){ return TILES[b].price-TILES[a].price; });
+      mort.forEach(function(i){ var c=unmortgageCost(i); if(p2.money>c+botTune(p2).buildReserve) unmortgageTileFor(pi,i,true); });
+    }
     /* বট: সম্ভব হলে লাইনম্যান বসায় */
     ownedTiles(pi).forEach(function(i){ var t=TILES[i]; if(t.type==="prop"&&ownsGroup(pi,t.group)){ var cost=GROUPS[t.group].house; var h=G.houses[i]||0; var hs=groupTiles(t.group).map(function(x){ return G.houses[x]||0; }); if(h<5&&h<=Math.min.apply(null,hs)&&p2.money>cost+botTune(p2).buildReserve){ p2.money-=cost; G.houses[i]=h+1; log(p2.name+" "+t.name+"-এ লাইনম্যান/প্লাজা বসালেন।"); } } });
     if(p2.money<0) autoRaise(pi, 0);
     renderAll();
-    setTimeout(function(){ if(G.phase==="action"&&cur()&&cur().type==="bot"&&!modalOpen()&&!DEBT) endTurn(); },700);
+    setTimeout(function(){ if(G.phase==="action"&&cur()&&isBotControlled(cur())&&!modalOpen()&&!DEBT) endTurn(); },700);
   },800);
 }
 
@@ -2448,7 +2542,7 @@ function paintShareLink(){ var el=document.getElementById("shareLinkInput"); if(
    শুধু নিরাপদ ট্যাগ/অ্যাট্রিবিউট থাকে — কোনো স্ক্রিপ্ট, ইভেন্ট-হ্যান্ডলার বা এমবেড ঢুকতে পারে না */
 var SAN_TAGS={ DIV:1,SPAN:1,P:1,B:1,STRONG:1,I:1,EM:1,U:1,BR:1,BUTTON:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,SMALL:1,SUB:1,SUP:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TD:1,TH:1 };
 var SAN_DROP={ SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,FORM:1,INPUT:1,SELECT:1,TEXTAREA:1,IMG:1,SVG:1,MATH:1,VIDEO:1,AUDIO:1,SOURCE:1 };
-var SAN_ATTRS={ "class":1, "id":1, "data-bid":1, "disabled":1, "data-raise-m":1, "data-raise-sell":1, "data-context":1 };
+var SAN_ATTRS={ "class":1, "id":1, "data-bid":1, "disabled":1, "data-raise-m":1, "data-raise-u":1, "data-raise-sell":1, "data-context":1, "data-botmode":1, "aria-pressed":1 };
 function sanitizeHTML(html){
   if(!html) return "";
   var doc=new DOMParser().parseFromString(String(html), "text/html");
@@ -2537,7 +2631,7 @@ function updateHostStartUI(guestCount){
   }
 }
 function makePlayer(name, type, botLevel){
-  return { name:name, type:type, botLevel:botLevel||"medium", money:1500, pos:0, inJail:false, jailTurns:0, getOut:0, skip:false, noCollect:false, auctionMod:0, bankrupt:false };
+  return { name:name, type:type, botLevel:botLevel||"medium", botMode:false, money:1500, pos:0, inJail:false, jailTurns:0, getOut:0, skip:false, noCollect:false, auctionMod:0, bankrupt:false };
 }
 /* হোস্টের এক-চাপে শুরু: হোস্ট + বসে থাকা অতিথিরা ঠিক তাদের আসনেই;
    কেউ না এলে হোস্ট + ১ বট — কোনো অতিথি কখনো আসন ছাড়া ঝুলে থাকবে না */
@@ -3080,13 +3174,13 @@ function loadGameState(s, opts){
 }
 function resumeAfterLoad(s){
   if(DEBT){
-    if(G.players[DEBT.seat]&&G.players[DEBT.seat].type==="bot") botSettleDebt();
+    if(G.players[DEBT.seat]&&isBotControlled(G.players[DEBT.seat])) botSettleDebt();
     else showDebtDashboard();
     paintDecisionWait(); scheduleBroadcast(); return;
   }
   if(AUC){ showAuction(); auctionAdvance(); paintDecisionWait(); scheduleBroadcast(); return; }
   if(G.phase==="buy"&&pendingBuyTile!=null){
-    if(cur()&&cur().type==="bot") resumeBotSeat(G.cur);
+    if(cur()&&isBotControlled(cur())) resumeBotSeat(G.cur);
     else { refreshBuyBox(); paintDecisionWait(); }
     scheduleBroadcast(); return;
   }
@@ -3125,9 +3219,10 @@ function updateMobileBar(){
       : G.auction ? "🔨 নিলাম চলছে" : esc(cur().name)+"-এর পালা";
     var chips='<div class="m-turn">'+turnTxt+"</div>";
     G.players.forEach(function(p,pi){
-      chips+='<div class="m-chip'+(pi===G.cur?" active":"")+(p.bankrupt?" bankrupt":"")+'"><span class="dot" style="background:'+PCOLORS[pi]+'"></span><span class="m-name">'+esc(p.name)+(p.inJail?" 🔒":"")+'</span><span class="m-money">'+fmtSigned(p.money)+"</span></div>";
+      chips+='<div class="m-chip'+(pi===G.cur?" active":"")+(p.bankrupt?" bankrupt":"")+'"><span class="dot" style="background:'+PCOLORS[pi]+'"></span><span class="m-name">'+esc(p.name)+(isBotControlled(p)?" 🤖":"")+(p.botMode?" বট খেলছে":"")+(p.inJail?" 🔒":"")+'</span><span class="m-money">'+fmtSigned(p.money)+"</span>"+botModeBtnHTML(pi,true)+"</div>";
     });
     st.innerHTML=chips;
+    bindBotModeButtons(st);
   } else if(NET.mode!=="online"){
     st.innerHTML='<div class="m-turn">🏠 মোড বেছে নিন</div>';
   } else if(NET.role==="guest"){
@@ -3162,43 +3257,44 @@ function decisionInfo(){
    কে, কীসের সিদ্ধান্ত নিচ্ছেন সেটাই পরিষ্কার করে দেখানো হয় */
 function decisionSpectator(di){
   var p=G.players[di.seat]; if(!p) return null;
-  var nm=p.name;
+  var nm=p.name, bm=!!p.botMode;
   if(di.kind==="buy"){
     var i=(pendingBuyTile!=null?pendingBuyTile:p.pos), t=TILES[i];
-    return { title:"👀 "+nm+" সিদ্ধান্ত নিচ্ছেন…",
+    return { title:bm?"🤖 "+nm+"-এর হয়ে বট সিদ্ধান্ত নিচ্ছে…":"👀 "+nm+" সিদ্ধান্ত নিচ্ছেন…",
       detail:nm+"-এর গাড়ি ঢুকেছে «"+t.name+"»-এ — ইজারার ডাক-মূল্য "+fmt(t.price)+"। তার হাতে আছে "+fmt(p.money)+"।",
-      note:"ইজারা নিন/ছেড়ে দিন বাটন শুধু "+nm+"-এর ফোনেই আছে। তিনি ইজারা নিলে এখানেই খবর পাবেন; ছেড়ে দিলে নিলাম হবে।" };
+      note:bm?"বট মোড চালু আছে — কঠিন বটই ইজারা নেওয়া/ছাড়ার সিদ্ধান্ত নিচ্ছে।":"ইজারা নিন/ছেড়ে দিন বাটন শুধু "+nm+"-এর ফোনেই আছে। তিনি ইজারা নিলে এখানেই খবর পাবেন; ছেড়ে দিলে নিলাম হবে।" };
   }
   if(di.kind==="auction"&&AUC){
     var t2=TILES[AUC.tile];
     return { title:"🔨 নিলাম চলছে — "+t2.name,
-      detail:"এখন দর দিচ্ছেন "+nm+"। সর্বোচ্চ দর: "+(AUC.leader==null?"এখনো কেউ দেননি":fmt(AUC.bid)+" ("+G.players[AUC.leader].name+")")+" • ডাক-মূল্য "+fmt(t2.price)+"।",
-      note:"দর দেওয়ার বাটন শুধু "+nm+"-এর ফোনেই আছে — আপনি দর্শক হিসেবে দেখছেন।" };
+      detail:"এখন দর দিচ্ছেন "+nm+(bm?" (বট মোডে কঠিন বট)":"")+"। সর্বোচ্চ দর: "+(AUC.leader==null?"এখনো কেউ দেননি":fmt(AUC.bid)+" ("+G.players[AUC.leader].name+")")+" • ডাক-মূল্য "+fmt(t2.price)+"।",
+      note:bm?"বট মোড চালু আছে — কঠিন বটই দর দিচ্ছে।":"দর দেওয়ার বাটন শুধু "+nm+"-এর ফোনেই আছে — আপনি দর্শক হিসেবে দেখছেন।" };
   }
   if(di.kind==="debt"&&DEBT){
-    return { title:"💸 "+nm+" পরিশোধের হিসাব করছেন…",
+    return { title:bm?"🤖 "+nm+"-এর হয়ে বট পরিশোধ মেটাচ্ছে…":"💸 "+nm+" পরিশোধের হিসাব করছেন…",
       detail:DEBT.reason+" তার হাতে "+fmtSigned(p.money)+", দিতে হবে "+fmt(DEBT.amount)+"।",
-      note:"বন্ধক/বিক্রি ও পরিশোধের সিদ্ধান্ত "+nm+"-এর ফোনেই হচ্ছে।" };
+      note:bm?"বট মোড চালু আছে — কঠিন বটই বন্ধক/বিক্রি করে পরিশোধ মেটাচ্ছে।":"বন্ধক/বিক্রি ও পরিশোধের সিদ্ধান্ত "+nm+"-এর ফোনেই হচ্ছে।" };
   }
   if(di.kind==="card"){
     var lines=document.querySelectorAll("#gameLog div");
     var last=lines.length?lines[lines.length-1].textContent:"";
     return { title:"🃏 "+nm+" কার্ড তুললেন", detail:last,
-      note:"“ঠিক আছে” বাটন "+nm+"-এর ফোনেই আছে — চাপলেই খেলা এগোবে।" };
+      note:bm?"বট মোড চালু আছে — কার্ডের পর খেলা নিজে নিজেই এগোবে।":"“ঠিক আছে” বাটন "+nm+"-এর ফোনেই আছে — চাপলেই খেলা এগোবে।" };
   }
   if(di.kind==="trade"&&NET.pendingTrade){
     var tr=NET.pendingTrade;
     function side(m,ti){ var a=[]; if(m)a.push(fmt(m)); if(ti!=null)a.push(TILES[ti].name); return a.join(" + ")||"কিছু না"; }
     return { title:"🔄 লেনদেনের প্রস্তাব — সিদ্ধান্তের অপেক্ষা",
       detail:G.players[tr.from].name+" দেবেন: "+side(tr.giveMoney,tr.giveProp)+" • "+nm+" দেবেন: "+side(tr.getMoney,tr.getProp)+"।",
-      note:"মেনে নিন/ফিরিয়ে দিন বাটন শুধু "+nm+"-এর ফোনেই আছে।" };
+      note:bm?"বট মোড চালু আছে — কঠিন বটই প্রস্তাবের জবাব দিচ্ছে।":"মেনে নিন/ফিরিয়ে দিন বাটন শুধু "+nm+"-এর ফোনেই আছে।" };
   }
   return { title:"⏳ "+nm+" সিদ্ধান্ত নিচ্ছেন…", detail:"", note:"সিদ্ধান্ত তার ফোনেই হচ্ছে।" };
 }
-function spectatorHTML(spec){
+function spectatorHTML(spec, di){
   return '<div class="spectator"><h3>'+esc(spec.title)+"</h3>"
     +(spec.detail?"<p>"+esc(spec.detail)+"</p>":"")
-    +(spec.note?'<p class="spec-note">'+esc(spec.note)+"</p>":"")+"</div>";
+    +(spec.note?'<p class="spec-note">'+esc(spec.note)+"</p>":"")
+    +(di?botModeBtnHTML(di.seat,false):"")+"</div>";
 }
 /* হোস্টের স্ক্রিনে অন্যের (রিমোট/বট) সিদ্ধান্তের বাক্স ঢাকা থাকে দর্শক-প্যানেলে —
    আসল বাটন DOM-এ থাকে শুধু ফরোয়ার্ড ক্লিকের জন্য, চোখে দেখা বা চাপা যায় না।
@@ -3207,7 +3303,7 @@ function paintDecisionWait(){
   if(!NET.isHost) return;
   var di=decisionInfo();
   var decider=di?G.players[di.seat]:null;
-  var spec=(di&&decider&&(decider.type==="remote"||decider.type==="bot"))?decisionSpectator(di):null;
+  var spec=(di&&decider&&(decider.type==="remote"||isBotControlled(decider)))?decisionSpectator(di):null;
   [["modalRoot",".modal"],["buyBox",null]].forEach(function(pair){
     var root=document.getElementById(pair[0]); if(!root) return;
     var box=pair[1]?root.querySelector(pair[1]):root;
@@ -3216,12 +3312,13 @@ function paintDecisionWait(){
     box.classList.toggle("decision-wait", wait);
     var old=box.querySelector(".net-wait");
     if(wait){
-      var html=spectatorHTML(spec);
+      var html=spectatorHTML(spec, di);
       if(!old){
         var b=document.createElement("div"); b.className="net-wait";
         b.innerHTML=html;
         box.insertBefore(b, box.firstChild);
       } else if(old.innerHTML!==html) old.innerHTML=html;
+      bindBotModeButtons(box);
     } else if(old) old.parentNode.removeChild(old);
   });
 }
@@ -3247,10 +3344,10 @@ function gateControls(){
   if(!G.started) return;
   var ids=["rollBtn","jailPayBtn","jailCardBtn","buildBtn","mortgageBtn","tradeBtn"];
   var lock=false;
-  if(NET.isHost&&cur()&&cur().type==="remote") lock=true;
-  /* অনলাইন খেলায় বটের পালায়ও হোস্ট বটের হয়ে নির্মাণ/বন্ধক/লেনদেন করতে পারবেন না */
-  if(NET.isHost&&cur()&&cur().type==="bot"&&Object.keys(NET.seats).length) lock=true;
-  if(NET.isHost&&typeof DEBT!=="undefined"&&DEBT&&G.players[DEBT.seat]&&G.players[DEBT.seat].type!=="human"&&Object.keys(NET.seats).length) lock=true;
+  /* বট/রিমোট/বট-মোডের পালায় এই ফোন থেকে পাশা/নির্মাণ/বন্ধক/লেনদেন চলবে না —
+     সিদ্ধান্ত বটের বা যার পালা তার ডিভাইসেরই */
+  if(cur()&&(cur().type==="remote"||isBotControlled(cur()))) lock=true;
+  if(typeof DEBT!=="undefined"&&DEBT&&G.players[DEBT.seat]&&(G.players[DEBT.seat].type==="remote"||isBotControlled(G.players[DEBT.seat]))) lock=true;
   if(NET.isGuest&&G.cur!==NET.mySeat) lock=true;
   if(NET.isGuest&&NET.decisionKind==="debt"&&NET.decisionSeat!==NET.mySeat) lock=true;
   if(lock) ids.forEach(function(id){ var el=document.getElementById(id); if(el) el.disabled=true; });
@@ -3345,19 +3442,19 @@ function applyRemoteState(st){
   /* আলাদা আলাদা স্ক্রিন: সিদ্ধান্ত আমার হলে বাটনসহ বাক্স আমার ফোনে;
      অন্যের হলে আমার স্ক্রিনে শুধু দর্শক-প্যানেল — বাটনসহ বাক্স আসেই না */
   var bb=document.getElementById("buyBox"), mr=document.getElementById("modalRoot");
-  var mine=!!di&&di.seat===NET.mySeat;
+  var mine=!!di&&di.seat===NET.mySeat&&!(G.players[NET.mySeat]&&G.players[NET.mySeat].botMode);
   if(mine&&di.kind!=="buy") NET.localModal=false; /* নিজের সিদ্ধান্তের মডাল লোকাল ফর্মের ওপরে আসবে (কেনার সময় বিবরণ লোকালেই থাকবে) */
   if(di&&!mine){
     if(bb){
-      var sh=spectatorHTML(di);
-      if(bb.innerHTML!==sh) bb.innerHTML=sh;
+      var sh=spectatorHTML(di, di);
+      if(bb.innerHTML!==sh){ bb.innerHTML=sh; bindBotModeButtons(bb); }
       bb.className="cbox buybox show";
     }
     if(mr&&!NET.localModal&&mr.innerHTML) mr.innerHTML="";
   } else if(di&&di.kind==="buy"){
     if(bb){
       var bh=sanitizeHTML(st.buyHTML||"");
-      if(bb.innerHTML!==bh) bb.innerHTML=bh;
+      if(bb.innerHTML!==bh){ bb.innerHTML=bh; bindBotModeButtons(bb); }
       bb.className="cbox buybox"+(st.buyShow?" show":"");
     }
     if(mr&&!NET.localModal&&mr.innerHTML) mr.innerHTML="";
@@ -3369,6 +3466,7 @@ function applyRemoteState(st){
         if(mr.innerHTML!==mh){
           var prevM=mr.querySelector(".modal"), prevSc=prevM?prevM.scrollTop:0;
           mr.innerHTML=mh;
+          bindBotModeButtons(mr);
           var newM=mr.querySelector(".modal"); if(newM&&prevSc) newM.scrollTop=prevSc;
         }
         if(mh&&!mine)
@@ -3507,7 +3605,7 @@ function seatGuest(conn, nm, seat, how){
   NET.seats[conn.peer]={ name:nm, online:true, seat:seat, lastSeen:Date.now() };
   NET.conns[conn.peer]=conn;
   if(G.started){
-    G.players[seat].name=nm; G.players[seat].type="remote";
+    G.players[seat].name=nm; G.players[seat].type="remote"; G.players[seat].botMode=false;
     log("🙋 "+nm+" চলমান খেলায় যোগ দিলেন — আসন "+bn(seat+1)+" এখন থেকে তার ফোনে চলবে।");
     toast(nm+" খেলায় যোগ দিলেন 🙋");
   } else {
@@ -3522,6 +3620,9 @@ function seatGuest(conn, nm, seat, how){
 }
 /* ফিরে আসা মানুষের ঝুলে থাকা সিদ্ধান্ত আবার তার সামনে — বট আর সেটা শেষ করবে না */
 function resumeHumanSeat(seat){
+  /* ফিরে আসা খেলোয়াড়ের বট মোড চালু থাকলে বটই সিদ্ধান্ত চালিয়ে যাবে —
+     টগল বন্ধ করলেই তিনি নিজে সিদ্ধান্ত নেবেন */
+  if(G.players[seat]&&G.players[seat].botMode){ renderAll(); resumeBotSeat(seat); paintDecisionWait(); scheduleBroadcast(); return; }
   if(typeof AUC!=="undefined"&&AUC&&!AUC.over&&AUC.turn===seat) showAuction(true);
   else if(DEBT&&DEBT.seat===seat) showDebtDashboard();
   else if(G.cur===seat&&G.phase==="buy"&&pendingBuyTile!=null) refreshBuyBox();
@@ -3600,7 +3701,12 @@ function hostOnMessage(conn, msg){
   var sInfo=NET.seats[conn.peer];
   if(!sInfo||!sInfo.online||!G.started) return;
   var seat=sInfo.seat, isTurnSeat=seat===G.cur;
-  if(msg.action==="roll"&&isTurnSeat&&G.phase==="roll"&&!modalOpen()&&!DEBT) doRoll();
+  /* বট মোড টগল: অতিথি শুধু নিজের আসনেরটাই বদলাতে পারবেন (seat সংযোগ
+     থেকেই আসে); বট মোড চালু থাকলে তার হাতে-চালানো অ্যাকশন উপেক্ষা হয়,
+     যাতে বটের সিদ্ধান্তের সঙ্গে দ্বৈত চাল না হয় */
+  if(msg.action==="botMode") setBotMode(seat, !!msg.on);
+  else if(G.players[seat]&&G.players[seat].botMode){ /* বটই খেলছে */ }
+  else if(msg.action==="roll"&&isTurnSeat&&G.phase==="roll"&&!modalOpen()&&!DEBT) doRoll();
   else if(msg.action==="endTurn"&&isTurnSeat&&G.phase==="action"&&!modalOpen()&&!DEBT) endTurn();
   /* নিলাম/ঋণের পপ-আপ থেকে বন্ধক/লাইনম্যান-বিক্রি: সিদ্ধান্ত যার (দরদাতা/ঋণী), শুধু তার আসন থেকেই চলবে */
   else if(msg.action==="raise"){
@@ -3674,7 +3780,10 @@ function hostOnDisconnect(conn, voluntary){
         if(NET.conns[cid]&&NET.conns[cid].open) NET.conns[cid].send({ type:"welcome", name:NET.seats[cid].name, seat:idx+1 });
       });
     } else {
-      log(voluntary
+      var wasBotMode=!!(G.players[s.seat]&&G.players[s.seat].botMode);
+      log(wasBotMode
+        ? "📴 "+s.name+"-এর সংযোগ ছুটে গেছে — বট মোডেই আসনটি কঠিন বট চালিয়ে যাবে 🤖 একই কোডে ফিরলে আসন ফেরত পাবেন।"
+        : voluntary
         ? "🚪 "+s.name+" খেলা ছেড়ে গেলেন — আসনটি মিডিয়াম বট নিয়ে নিল 🤖 একই কোডে ফিরলে আসন ফেরত পাবেন।"
         : "📴 "+s.name+"-এর সংযোগ ছুটে গেছে — আসনটি মিডিয়াম বট নিয়ে নিল 🤖 একই কোডে ফিরলে আসন ফেরত পাবেন।");
       var sp=G.players[s.seat]; if(sp&&sp.type!=="bot") sp.type="bot";
@@ -3688,26 +3797,26 @@ function hostOnDisconnect(conn, voluntary){
 }
 function resumeBotSeat(seat){
   if(!G.started) return;
-  var p=G.players[seat]; if(!p||p.type!=="bot") return;
+  var p=G.players[seat]; if(!p||!isBotControlled(p)) return;
   if(DEBT&&DEBT.seat===seat){ botSettleDebt(); return; }
-  if(typeof AUC!=="undefined"&&AUC&&!AUC.over&&AUC.turn===seat){ auctionAdvance(); return; }
+  if(typeof AUC!=="undefined"&&AUC&&!AUC.over&&AUC.turn===seat){ showAuction(true); auctionAdvance(); return; }
   if(NET.pendingTrade&&NET.pendingTrade.to===seat&&document.getElementById("trAccept")){
     var tr=NET.pendingTrade;
-    if(tradeValue(tr.giveMoney,tr.giveProp)>=tradeValue(tr.getMoney,tr.getProp)*0.9){ modalOnClose=null; execTrade(tr); }
+    if(tradeValue(tr.giveMoney,tr.giveProp)>=tradeValue(tr.getMoney,tr.getProp)*botTune(p).tradeRatio){ modalOnClose=null; execTrade(tr); }
     else closeModal();
     return;
   }
   if(G.cur!==seat) return;
   var bb=document.getElementById("buyBox");
   if(G.phase==="buy"&&bb&&bb.classList.contains("show")){
-    var i=p.pos, t=TILES[i];
+    var i=(pendingBuyTile!=null?pendingBuyTile:p.pos), t=TILES[i];
     hideBuy();
-    var want=p.money>t.price+120||completesSet(seat,i);
+    var want=p.money>t.price+botTune(p).buyReserve||completesSet(seat,i);
     if(want&&p.money>=t.price){ buyTile(seat,i,t.price); afterResolve(); }
     else { log(p.name+" "+t.name+"-এর ডাক নিলেন না — নিলাম হবে!"); startAuction(i); }
     return;
   }
-  if(document.getElementById("cardOkBtn")){ setTimeout(function(){ var b=document.getElementById("cardOkBtn"); if(b&&G.players[seat]&&G.players[seat].type==="bot") b.click(); }, 800); return; }
+  if(document.getElementById("cardOkBtn")){ setTimeout(function(){ var b=document.getElementById("cardOkBtn"); if(b&&G.players[seat]&&isBotControlled(G.players[seat])) b.click(); }, 800); return; }
   maybeBot(); maybeBotAction();
 }
 /* অতিথি: কোড বসিয়ে যোগ দেওয়া — হোস্টকে তাৎক্ষণিক না পেলে কয়েকবার retry হয়
@@ -4882,6 +4991,21 @@ function quickStartGame(){
   registerOfflineCache();
 })();
 
+/* সিদ্ধান্তের মডাল (নিলাম/ঋণ/কার্ড/লেনদেন) খোলা থাকলেও টগল হাতের কাছে:
+   মডালের ভেতরেই বট মোড বাটন বসে, যাতে ঝুলে থাকা সিদ্ধান্তের মাঝখানেও
+   টগল চালু করে বটকে সিদ্ধান্ত শেষ করতে দেওয়া যায় */
+function injectBotModeModalToggle(){
+  var modal=document.querySelector("#modalRoot .modal");
+  if(!modal||modal.querySelector("[data-botmode]")) return;
+  var di=decisionInfo();
+  if(!di||!G.players[di.seat]||G.players[di.seat].type==="bot"||G.players[di.seat].bankrupt) return;
+  var row=document.createElement("div");
+  row.className="botmode-row";
+  row.innerHTML=botModeBtnHTML(di.seat,false,true);
+  modal.appendChild(row);
+  bindBotModeButtons(row);
+}
+
 /* ================= হুক: প্রতিটি অবস্থা-বদলই ব্রডকাস্টে যায় ================= */
 (function(){
   var _log=log;
@@ -4893,7 +5017,7 @@ function quickStartGame(){
   var _renderCenter=renderCenter;
   renderCenter=function(msg){ _renderCenter(msg); gateControls(); paintDecisionWait(); updateMobileBar(); scheduleBroadcast(); };
   var _openModal=openModal;
-  openModal=function(title, bodyHTML, onClose){ _openModal(title, bodyHTML, onClose); paintDecisionWait(); scheduleBroadcast(); };
+  openModal=function(title, bodyHTML, onClose){ _openModal(title, bodyHTML, onClose); injectBotModeModalToggle(); paintDecisionWait(); scheduleBroadcast(); };
   var _closeModal=closeModal;
   closeModal=function(){
     _closeModal();
@@ -4938,6 +5062,7 @@ function quickStartGame(){
     var tile=ev.target&&ev.target.closest?ev.target.closest(".tile"):null;
     if(tile&&!document.getElementById("modalRoot").firstChild) NET.localModal=true;
     var b=ev.target&&ev.target.closest?ev.target.closest("button"):null; if(!b) return;
+    if(b.hasAttribute&&b.hasAttribute("data-botmode")) return; /* টগলের নিজের হ্যান্ডলারই হোস্টে পাঠাবে */
     if(b.id==="rollBtn"||b.id==="joinBtn"||b.id==="copyLinkBtn") return;
     if(b.hasAttribute&&b.hasAttribute("data-view")){ NET.localModal=true; return; }
     var inScope=b.closest("#modalRoot")||b.closest("#buyBox")||b.id==="jailPayBtn"||b.id==="jailCardBtn";
@@ -5017,7 +5142,7 @@ function quickStartGame(){
   startGame=function(players){
     /* শুরু করার অধিকার শুধু হোস্টের — অতিথির ফোন থেকে কোনো পথেই খেলা শুরু হবে না */
     if(NET.isGuest||NET.joining||NET.role!=="host"){ toast("🙋 আপনি অতিথি — হোস্ট “খেলা শুরু করুন” চাপলেই খেলা চালু হবে।"); return; }
-    Object.keys(NET.seats).forEach(function(cid){ var s=NET.seats[cid]; if(s.online&&players[s.seat]){ players[s.seat].name=s.name; players[s.seat].type="remote"; } });
+    Object.keys(NET.seats).forEach(function(cid){ var s=NET.seats[cid]; if(s.online&&players[s.seat]){ players[s.seat].name=s.name; players[s.seat].type="remote"; players[s.seat].botMode=false; } });
     NET.pendingTrade=null; NET.hostSeat=0; NET.gateway=null; NET.showRoom=false; NET.prevDecision=null; NET.migrateSave=null;
     if(NET.mode==="home") NET.mode="pass";
     _startGame(players);
