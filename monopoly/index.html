@@ -51,7 +51,8 @@
 
       /* ---------- Board ---------- */
       .board-wrap{ grid-column:2; grid-row:1; position:relative; display:grid; place-items:center; min-height:0; min-width:0; width:100%; height:100%; container-type:size; }
-      .board{ --size:min(100cqw, 100cqh); position:relative; width:var(--size); height:var(--size); display:grid; grid-template-columns:1.6fr repeat(9,1fr) 1.6fr; grid-template-rows:1.6fr repeat(9,1fr) 1.6fr; gap:2px; padding:3px; background:var(--grid); border-radius:6px; box-shadow:0 20px 60px rgba(0,0,0,.6); font-size:calc(var(--size) / 62); overflow:hidden; }
+      /* বোর্ডের বক্সটা স্কয়ার নয় — আগের চেয়ে আরেকটু লম্বা (উঁচু) ও চিকন (সরু): প্রস্থ উচ্চতার ৮৮%, তাই উপর/নিচের ঘরগুলো লম্বা-চিকন হয়; দুই পাশের কলাম/সারির fr-অনুপাত ও সাইড প্যানেল আগের মতোই রাখা হয়েছে, শুধু বাইরের আকারটা বদলেছে */
+      .board{ --bw:min(100cqw, 88cqh); --bh:calc(var(--bw) / .88); position:relative; width:var(--bw); height:var(--bh); display:grid; grid-template-columns:1.6fr repeat(9,1fr) 1.6fr; grid-template-rows:1.6fr repeat(9,1fr) 1.6fr; gap:2px; padding:3px; background:var(--grid); border-radius:6px; box-shadow:0 20px 60px rgba(0,0,0,.6); font-size:calc(var(--bw) / 62); overflow:hidden; }
       .tile{ position:relative; background:var(--cell); color:#1b1b1f; display:flex; flex-direction:column; align-items:center; text-align:center; overflow:hidden; cursor:pointer; padding:0; gap:1px; border-radius:0; }
       /* শুধু ইজারা-জায়গার (prop) ঘরেই উপরে রঙের বার — টোল/সেবা/বিশেষ ঘরে কোনো রঙের বার নয়, সেখানে বড় আইকন (নমুনা গেমের মতো) */
       .tile .bar{ width:100%; height:1.55em; min-height:9px; max-height:17px; border-bottom:2px solid var(--grid); flex:none; }
