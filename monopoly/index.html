@@ -396,6 +396,31 @@
       .draw-card .dc-t{ font-family:"Tiro Bangla",serif; font-weight:800; font-size:1.2rem; margin-bottom:6px; }
       .draw-card p{ margin:0; line-height:1.6; font-size:1rem; }
       .kv{ display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px dotted var(--line); font-size:.92rem; }
+      /* ---------- টাকার হিসাব-বোর্ড (নিলাম + ঋণ/চাঁদা ড্যাশবোর্ড) ---------- */
+      .cash-board{ background:var(--well); border:1px solid var(--gold-edge); border-radius:12px; padding:10px 12px; margin:10px 0; }
+      .cash-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; }
+      .cash-cell{ min-width:0; }
+      .cash-cell .cc-label{ display:block; font-size:.78rem; color:var(--muted); line-height:1.35; }
+      .cash-cell .cc-val{ display:block; font-size:1.28rem; font-weight:800; line-height:1.3; color:var(--ink); white-space:nowrap; }
+      .cash-cell.due .cc-val{ color:var(--gold); }
+      .cash-cell.short .cc-val{ color:#ff9d9f; }
+      .cash-cell.ok .cc-val{ color:var(--good); }
+      .cash-bar{ height:10px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden; margin-top:9px; }
+      .cash-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,#f29b2c,#46c08a); }
+      .pf0{width:0%}.pf10{width:10%}.pf20{width:20%}.pf30{width:30%}.pf40{width:40%}.pf50{width:50%}.pf60{width:60%}.pf70{width:70%}.pf80{width:80%}.pf90{width:90%}.pf100{width:100%}
+      .cash-note{ margin:8px 0 0; font-size:.88rem; line-height:1.55; }
+      .cash-note.bad{ color:#ff9d9f; font-weight:700; }
+      .cash-note.good{ color:var(--good); font-weight:800; }
+      .raise-title{ margin:12px 0 4px; font-size:1rem; color:var(--gold); }
+      .auc-actions{ display:grid; grid-template-columns:repeat(3,1fr) .8fr; gap:7px; margin-top:12px; }
+      .auc-actions button{ min-width:0; padding:.5rem .3rem; }
+      .raise-row{ display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dotted var(--line); font-size:.92rem; }
+      .raise-row .swatch{ width:12px; height:12px; border-radius:3px; flex:none; border:1px solid rgba(0,0,0,.35); }
+      .sw-brown{background:#8d5a2b}.sw-lblue{background:#7ec3e8}.sw-pink{background:#d93a96}.sw-orange{background:#f28c13}.sw-red{background:#e53935}.sw-yellow{background:#f2c618}.sw-green{background:#2e9e4f}.sw-purple{background:#5e35b1}.sw-none{background:#e8e8e8}
+      .raise-row .rname{ flex:1; min-width:0; line-height:1.4; }
+      .raise-row .rname small{ display:block; color:var(--muted); font-size:.78rem; line-height:1.35; }
+      .raise-row button{ flex:none; min-height:2.75rem; padding:.45rem .8rem; white-space:nowrap; }
+      @media (max-width:480px){ .cash-cell .cc-val{ font-size:1.08rem; } .raise-row{ font-size:.88rem; } .raise-row button{ padding:.45rem .55rem; } }
       .bal-table{ width:100%; border-collapse:collapse; font-size:.9rem; margin:6px 0; }
       .bal-table td,.bal-table th{ padding:5px 6px; border-bottom:1px solid var(--line); text-align:left; }
       .bal-table .r{ text-align:right; font-weight:800; color:var(--gold); }
@@ -535,7 +560,7 @@
             <button id="mortgageBtn">🏦 বন্ধক</button>
             <button id="tradeBtn" style="grid-column:1/-1">🔄 লেনদেন</button>
           </div>
-          <p class="small hidden" id="auctionLockNote" style="color:var(--danger);font-weight:700">🔨 নিলাম চলছে — এই সময় বন্ধক, বিক্রি বা নির্মাণ করা যাবে না।</p>
+          <p class="small hidden" id="auctionLockNote" style="color:var(--gold);font-weight:700">🔨 নিলাম চলছে — দরদাতা নিলামের বাক্স থেকেই বন্ধক/লাইনম্যান বিক্রি করে দর দিতে পারবেন। নির্মাণ ও লেনদেন এই সময় বন্ধ।</p>
           <div id="myProps"><p class="small">কারো ইজারা নেই এখনো।</p></div>
         </div>
       </aside>
@@ -657,6 +682,7 @@ function $(id){ return document.getElementById(id); }
 var BN="০১২৩৪৫৬৭৮৯";
 function bn(n){ return String(n).replace(/[0-9]/g,function(d){return BN[+d];}); }
 function fmt(n){ return "৳"+bn(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
+function fmtSigned(n){ return (n<0?"−":"")+fmt(n); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 function toast(msg){ $("toastRoot").innerHTML='<div class="toast">'+esc(msg)+"</div>"; setTimeout(function(){ $("toastRoot").innerHTML=""; },2600); }
 function log(msg){ var L=$("gameLog"); var d=document.createElement("div"); d.textContent=msg; L.appendChild(d); while(L.children.length>120) L.removeChild(L.firstChild); L.scrollTop=L.scrollHeight; }
@@ -679,7 +705,7 @@ var pendingBuyTile=null;
 function freshState(){
   return { started:false, players:[], cur:0, owners:{}, houses:{}, mortgaged:{},
     sujogDeck:shuffle(SUJOG.map(function(_,i){return i;})), bhagyaDeck:shuffle(BHAGYA.map(function(_,i){return i;})),
-    phase:"idle", doubles:0, lastSum:0, auction:false, animating:false, code:String(10000+Math.floor(Math.random()*90000)) };
+    phase:"idle", doubles:0, lastSum:0, auction:false, debt:false, animating:false, code:String(10000+Math.floor(Math.random()*90000)) };
 }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
 G=freshState();
@@ -747,6 +773,236 @@ function groupTiles(g){ var r=[]; TILES.forEach(function(t,i){ if(t.group===g) r
 function stationCount(p){ var n=0; TILES.forEach(function(t,i){ if(t.type==="station"&&G.owners[i]===p) n++; }); return n; }
 function utilityCount(p){ var n=0; TILES.forEach(function(t,i){ if(t.type==="utility"&&G.owners[i]===p) n++; }); return n; }
 function totalHouses(p){ var n=0; ownedTiles(p).forEach(function(i){ n+=G.houses[i]||0; }); return n; }
+/* ================= টাকা তোলা (বন্ধক/লাইনম্যান-বিক্রি) + ঋণ/চাঁদা ড্যাশবোর্ড =================
+   নিলামে দরদাতা আর পরিশোধে আটকে যাওয়া খেলোয়াড় — দুজনেই পপ-আপের ভেতর থেকেই
+   বন্ধক/বিক্রি করে টাকা তুলতে পারবেন; পপ-আপ বন্ধ বা খেলা থামানোর দরকার নেই।
+   হিসাব সবসময় সামনে: হাতে কত, দিতে হবে কত, ঘাটতি কত, কোনটা বন্ধক/বিক্রি
+   করলে কত উঠবে। টাকা মিটলেই পরিশোধ চালু; কোনোভাবে না মিটলেই দেউলিয়া। */
+var DEBT=null;
+function mortgageBlocked(i){ var t=TILES[i]; return !!(t&&t.type==="prop"&&groupTiles(t.group).some(function(x){ return (G.houses[x]||0)>0; })); }
+function mortgageTileFor(pi,i,quiet){
+  var p=G.players[pi], t=TILES[i];
+  if(!p||!t||G.owners[i]!==pi||G.mortgaged[i]) return false;
+  if(mortgageBlocked(i)){ if(!quiet) toast("লাইনম্যান আছে — আগে বিক্রি করুন, তারপর বন্ধক।"); return false; }
+  G.mortgaged[i]=true; p.money+=t.price/2;
+  log(p.name+" "+t.name+" বন্ধক রেখে "+fmt(t.price/2)+" পেলেন।");
+  renderAll(); return true;
+}
+function sellHouseFor(pi,i,quiet){
+  var p=G.players[pi], t=TILES[i];
+  if(!p||!t||t.type!=="prop"||G.owners[i]!==pi) return false;
+  var h=G.houses[i]||0;
+  if(h<=0){ if(!quiet) toast("এখানে লাইনম্যান নেই।"); return false; }
+  var hs=groupTiles(t.group).map(function(x){ return G.houses[x]||0; });
+  if(h<Math.max.apply(null,hs)){ if(!quiet) toast("সমভাবে বিক্রি করুন — আগে বেশিগুলো থেকে।"); return false; }
+  var gain=Math.floor(GROUPS[t.group].house/2);
+  G.houses[i]=h-1; p.money+=gain;
+  log(p.name+" "+t.name+" থেকে লাইনম্যান/প্লাজা বিক্রি করে "+fmt(gain)+" পেলেন।");
+  renderAll(); return true;
+}
+function raiseOptions(pi){
+  var sell=[], mortgage=[], blocked=[], mortgaged=[], total=0;
+  ownedTiles(pi).forEach(function(i){
+    var t=TILES[i], h=G.houses[i]||0;
+    if(h>0){
+      total+=h*Math.floor(GROUPS[t.group].house/2);
+      var hs=groupTiles(t.group).map(function(x){ return G.houses[x]||0; });
+      if(h>=Math.max.apply(null,hs)) sell.push({ i:i, value:Math.floor(GROUPS[t.group].house/2), houses:h });
+    }
+    if(G.mortgaged[i]) mortgaged.push(i);
+    else{
+      total+=t.price/2;
+      if(mortgageBlocked(i)) blocked.push({ i:i, value:t.price/2 });
+      else mortgage.push({ i:i, value:t.price/2 });
+    }
+  });
+  return { sell:sell, mortgage:mortgage, blocked:blocked, mortgaged:mortgaged, total:total };
+}
+function raisableTotal(pi){ return raiseOptions(pi).total; }
+function raiseRowHTML(i, sub, btnHTML){
+  var t=TILES[i];
+  return '<div class="raise-row"><span class="swatch sw-'+(t.group||"none")+'"></span><span class="rname">'+esc(t.name)+'<small>'+sub+'</small></span>'+btnHTML+'</div>';
+}
+function raiseListHTML(pi, context){
+  var o=raiseOptions(pi), html="";
+  if(o.total>0) html+='<p class="small" style="margin:4px 0 2px">সব লাইনম্যান বিক্রি ও সব জায়গা বন্ধক দিলে সর্বোচ্চ আরও <b>'+fmt(o.total)+'</b> উঠবে (হাতে মিলিয়ে '+fmtSigned(G.players[pi].money+o.total)+')।</p>';
+  if(o.sell.length){
+    html+='<h3 class="raise-title">👷 লাইনম্যান বিক্রি করুন</h3>'+o.sell.map(function(x){
+      return raiseRowHTML(x.i, (x.houses===5?"টোল প্লাজা":"লাইনম্যান "+bn(x.houses)+" জন")+" — বিক্রি করলে অর্ধেক দাম ফেরত",
+        '<button data-raise-sell="'+x.i+'" data-context="'+context+'">বিক্রি +'+fmt(x.value)+'</button>');
+    }).join("");
+  }
+  if(o.mortgage.length||o.blocked.length){
+    html+='<h3 class="raise-title">🏦 বন্ধক দিন</h3>'
+      +o.mortgage.map(function(x){
+        return raiseRowHTML(x.i, "ডাক-মূল্য "+fmt(TILES[x.i].price)+" — বন্ধকে অর্ধেক, চাঁদা বন্ধ থাকবে",
+          '<button data-raise-m="'+x.i+'" data-context="'+context+'">বন্ধক +'+fmt(x.value)+'</button>');
+      }).join("")
+      +o.blocked.map(function(x){
+        return raiseRowHTML(x.i, "লাইনম্যান আছে — আগে উপরে বিক্রি করুন, তারপর বন্ধক দেওয়া যাবে",
+          '<button disabled>বন্ধক +'+fmt(x.value)+'</button>');
+      }).join("");
+  }
+  if(!o.sell.length&&!o.mortgage.length&&!o.blocked.length)
+    html+='<p class="small">বন্ধক বা বিক্রি করার মতো কোনো ইজারা/লাইনম্যান নেই।</p>';
+  if(o.mortgaged.length)
+    html+='<p class="small">ইতিমধ্যে বন্ধক: '+o.mortgaged.map(function(i){ return esc(TILES[i].name); }).join(", ")+' — এগুলো থেকে আর টাকা উঠবে না।</p>';
+  return html;
+}
+function cashBoardHTML(cash, dueLabel, due, shortfall, noteHTML){
+  var pct=due>0?Math.max(0,Math.min(100,Math.round(cash/due*100))):100;
+  var bucket=Math.round(pct/10)*10;
+  return '<div class="cash-board"><div class="cash-grid">'
+    +'<div class="cash-cell"><span class="cc-label">💵 হাতে আছে</span><span class="cc-val">'+fmtSigned(cash)+'</span></div>'
+    +'<div class="cash-cell due"><span class="cc-label">'+dueLabel+'</span><span class="cc-val">'+fmt(due)+'</span></div>'
+    +(shortfall>0
+      ? '<div class="cash-cell short"><span class="cc-label">⚠️ ঘাটতি</span><span class="cc-val">'+fmt(shortfall)+'</span></div>'
+      : '<div class="cash-cell ok"><span class="cc-label">✅ অবস্থা</span><span class="cc-val">মিটেছে</span></div>')
+    +'</div><div class="cash-bar"><div class="cash-fill pf'+bucket+'"></div></div>'+(noteHTML||"")+'</div>';
+}
+function bindRaiseButtons(){
+  document.querySelectorAll("#modalRoot [data-raise-m]").forEach(function(b){
+    b.onclick=function(){ doRaise("mortgage", +b.getAttribute("data-raise-m"), b.getAttribute("data-context")); };
+  });
+  document.querySelectorAll("#modalRoot [data-raise-sell]").forEach(function(b){
+    b.onclick=function(){ doRaise("sell", +b.getAttribute("data-raise-sell"), b.getAttribute("data-context")); };
+  });
+}
+function doRaise(kind, i, context){
+  var pi=null;
+  if(context==="auction"){ if(typeof AUC==="undefined"||!AUC||AUC.over) return; pi=AUC.turn; }
+  else if(context==="debt"){ if(!DEBT) return; pi=DEBT.seat; }
+  else return;
+  if(kind==="mortgage") mortgageTileFor(pi,i); else if(kind==="sell") sellHouseFor(pi,i); else return;
+  /* পপ-আপ আবার আঁকা হয় নতুন টাকা দিয়ে — নিলাম/পরিশোধ যেখানে ছিল সেখানেই থাকে */
+  if(context==="auction") showAuction(true); else showDebtDashboard();
+}
+function declareBankrupt(pi){
+  var p=G.players[pi];
+  if(!p||p.bankrupt) return;
+  p.bankrupt=true; p.inJail=false;
+  ownedTiles(pi).forEach(function(i){ delete G.owners[i]; G.houses[i]=0; G.mortgaged[i]=false; });
+  log("💥 "+p.name+" দেউলিয়া হয়ে বাদ পড়লেন! জায়গাগুলো সরকারের খাসে ফিরে গেল।");
+}
+/* টাকা কাটার একমাত্র পথ: হাতে থাকলে সঙ্গে সঙ্গে কাটে; কম থাকলে মানুষের সামনে
+   হিসাব-ড্যাশবোর্ড আসে (টাকা তখনো কাটা হয়নি), বট নিজে বন্ধক/বিক্রি করে মেটায়।
+   onDone(paid) — পরিশোধ হলে true, দেউলিয়া হলে false। */
+function chargePlayer(pi, amount, reason, creditor, onDone){
+  amount=Math.round(amount);
+  var p=G.players[pi];
+  if(!p||amount<=0){ if(onDone) onDone(true); return true; }
+  if(p.money>=amount){
+    p.money-=amount;
+    if(creditor!=null&&G.players[creditor]) G.players[creditor].money+=amount;
+    if(onDone) onDone(true);
+    return true;
+  }
+  if(p.type==="bot"){
+    autoRaise(pi, amount);
+    if(p.money>=amount){
+      p.money-=amount;
+      if(creditor!=null&&G.players[creditor]) G.players[creditor].money+=amount;
+      if(onDone) onDone(true);
+    } else {
+      var paid=Math.max(0,p.money); p.money-=paid;
+      if(creditor!=null&&G.players[creditor]&&paid>0){ G.players[creditor].money+=paid; log(p.name+" শেষ সম্বল "+fmt(paid)+" দিয়ে দিলেন "+G.players[creditor].name+"-কে।"); }
+      declareBankrupt(pi);
+      if(onDone) onDone(false);
+    }
+    renderAll();
+    return false;
+  }
+  DEBT={ seat:pi, amount:amount, reason:reason, creditor:(creditor==null?null:creditor), onDone:onDone||null, mode:"due" };
+  G.phase="debt"; G.debt=true;
+  log("💸 "+p.name+"-এর হাতে "+fmtSigned(p.money)+", দিতে হবে "+fmt(amount)+" — ঘাটতি "+fmt(amount-p.money)+"। বন্ধক/বিক্রি করে টাকা তুলতে হবে।");
+  renderAll();
+  showDebtDashboard();
+  return false;
+}
+function openNegativeDebt(pi){
+  var p=G.players[pi];
+  if(DEBT||!p||p.money>=0||p.bankrupt) return;
+  DEBT={ seat:pi, amount:-p.money, reason:"হাতের টাকা ঋণাত্মক হয়ে গেছে — বকেয়া শোধ করে টাকা শূন্যের উপরে তুলতে হবে।", creditor:null, onDone:null, mode:"negative" };
+  G.phase="debt"; G.debt=true;
+  renderAll();
+  showDebtDashboard();
+}
+function debtShortfall(){
+  if(!DEBT) return 0;
+  var cash=G.players[DEBT.seat].money;
+  return DEBT.mode==="negative" ? Math.max(0,-cash) : Math.max(0,DEBT.amount-cash);
+}
+function showDebtDashboard(){
+  if(!DEBT) return;
+  var prevModal=document.querySelector("#modalRoot .modal"), prevScroll=prevModal?prevModal.scrollTop:0;
+  var d=DEBT, p=G.players[d.seat], cash=p.money, shortfall=debtShortfall();
+  var canPay=shortfall<=0, total=raisableTotal(d.seat);
+  var target=d.mode==="negative"?0:d.amount;
+  var impossible=!canPay&&(cash+total<target);
+  var note = canPay
+    ? '<p class="cash-note good">✅ টাকা মিটেছে — এখন “পরিশোধ করুন” চাপলেই হিসাব শেষ।</p>'
+    : impossible
+      ? '<p class="cash-note bad">⚠️ সব লাইনম্যান বিক্রি ও সব জায়গা বন্ধক দিলেও আরও '+fmt(target-cash-total)+' কম পড়বে — এই পরিশোধ কোনোভাবেই মিটবে না।</p>'
+      : '<p class="cash-note">নিচে বন্ধক/বিক্রি করে অন্তত <b>'+fmt(shortfall)+'</b> তুলুন — হিসাব সঙ্গে সঙ্গে হালনাগাদ হবে, টাকা মিটলেই পরিশোধ বাটন চালু হবে।</p>';
+  var body='<p style="margin-top:0">'+esc(d.reason)+'</p>'
+    +cashBoardHTML(cash, d.mode==="negative"?"🧾 বকেয়া ছিল":"🧾 দিতে হবে", d.amount, shortfall, note)
+    +'<div class="mrow"><button class="primary" id="payDebtBtn" '+(canPay?"":"disabled")+'>'+(d.mode==="negative"?"✅ ঠিক আছে — পালা চালিয়ে যান":"✅ পরিশোধ করুন "+fmt(d.amount))+'</button>'
+    +(impossible?'<button class="danger" id="bankruptDebtBtn">💥 দেউলিয়া স্বীকার করুন</button>':"")
+    +'</div>'
+    +(impossible?'<p class="small">দেউলিয়া স্বীকার করলে যা টাকা তোলা যায় সব তুলে '+(d.creditor!=null?esc(G.players[d.creditor].name)+"-কে দিয়ে":"সরকারকে দিয়ে")+' খেলা থেকে বাদ পড়বেন; জায়গাগুলো সরকারের খাসে ফিরে যাবে।</p>'
+               :'<p class="small">দেউলিয়া হওয়ার দরকার নেই — বন্ধক/বিক্রিতেই টাকা মিটবে। ✕ চাপলেও এই হিসাব ফিরে আসবে, পরিশোধ না করে এগোনো যাবে না।</p>')
+    +raiseListHTML(d.seat, "debt");
+  openModal("💸 টাকা কম — "+esc(p.name)+"-এর হিসাব", body, function(){
+    if(DEBT){ toast("💸 আগে পরিশোধের হিসাব মেটান — বন্ধক/বিক্রি করে টাকা তুলুন।"); setTimeout(showDebtDashboard, 0); }
+  });
+  bindRaiseButtons();
+  var newModal=document.querySelector("#modalRoot .modal"); if(newModal&&prevScroll) newModal.scrollTop=prevScroll;
+  var payBtn=$("payDebtBtn"); if(payBtn) payBtn.onclick=payDebt;
+  var bkBtn=$("bankruptDebtBtn"); if(bkBtn) bkBtn.onclick=settleDebtBankrupt;
+}
+function clearDebtModal(){
+  modalOnClose=null;
+  $("modalRoot").innerHTML="";
+}
+function payDebt(){
+  if(!DEBT) return;
+  if(debtShortfall()>0){ toast("এখনো ঘাটতি আছে — আগে বন্ধক/বিক্রি করে টাকা তুলুন।"); showDebtDashboard(); return; }
+  var d=DEBT, p=G.players[d.seat];
+  if(d.mode!=="negative"){
+    p.money-=d.amount;
+    if(d.creditor!=null&&G.players[d.creditor]) G.players[d.creditor].money+=d.amount;
+    log("✅ "+p.name+" "+fmt(d.amount)+" পরিশোধ করলেন"+(d.creditor!=null?" "+G.players[d.creditor].name+"-কে":"")+"। হাতে রইল "+fmtSigned(p.money)+"।");
+  } else {
+    log("✅ "+p.name+" বকেয়া শোধ করলেন। হাতে এখন "+fmtSigned(p.money)+"।");
+  }
+  DEBT=null; G.debt=false; G.phase="action";
+  clearDebtModal();
+  renderAll();
+  if(d.onDone) d.onDone(true);
+}
+function settleDebtBankrupt(){
+  if(!DEBT) return;
+  var d=DEBT, p=G.players[d.seat];
+  /* যা তোলা যায় সব তুলে পাওনাদারকে দেওয়া হয়, তারপর দেউলিয়া */
+  autoRaise(d.seat, d.mode==="negative"?0:d.amount);
+  if(d.mode!=="negative"){
+    var paid=Math.min(d.amount, Math.max(0,p.money));
+    p.money-=paid;
+    if(d.creditor!=null&&G.players[d.creditor]&&paid>0){ G.players[d.creditor].money+=paid; log(p.name+" শেষ সম্বল "+fmt(paid)+" দিয়ে দিলেন "+G.players[d.creditor].name+"-কে।"); }
+  }
+  DEBT=null; G.debt=false; G.phase="action";
+  clearDebtModal();
+  declareBankrupt(d.seat);
+  renderAll();
+  if(d.onDone) d.onDone(false);
+}
+/* সংযোগ ছুটে আসন বট নিলে আটকে থাকা পরিশোধ বটই মেটায় */
+function botSettleDebt(){
+  if(!DEBT) return;
+  autoRaise(DEBT.seat, DEBT.mode==="negative"?0:DEBT.amount);
+  if(debtShortfall()<=0) payDebt(); else settleDebtBankrupt();
+}
+
 
 function renderTiles(){
   TILES.forEach(function(t,i){
@@ -770,7 +1026,7 @@ function renderPlayers(){
       return '<div class="player-row'+(pi===G.cur?" active":"")+(p.bankrupt?" bankrupt":"")+'">'+
       '<span class="avatar" style="background:'+PCOLORS[pi]+'">'+esc(p.name.charAt(0))+"</span>"+
       '<span class="pinfo"><span class="pname">'+esc(p.name)+(p.type==="bot"?" 🤖":"")+(p.inJail?" 🔒":"")+'</span><br><span class="psub">'+bn(ownedTiles(pi).length)+"টি ইজারা"+(p.getOut?" • মুক্তি কার্ড "+bn(p.getOut):"")+(p.bankrupt?" • দেউলিয়া":"")+'</span></span>'+
-      '<span class="pmoney">'+fmt(p.money)+"</span>"+
+      '<span class="pmoney">'+fmtSigned(p.money)+"</span>"+
       '<button data-view="'+pi+'" style="min-height:2rem;padding:.2rem .55rem">View ›</button></div>';
     }).join("");
     box.querySelectorAll("[data-view]").forEach(function(b){ b.onclick=function(){ showPlayerProps(+b.getAttribute("data-view")); }; });
@@ -783,9 +1039,15 @@ function renderPlayers(){
       : '<p class="small">'+esc(cur().name)+'-এর কোনো ইজারা নেই এখনো।</p>';
     mp.querySelectorAll("[data-tile]").forEach(function(el){ el.onclick=function(){ showTileDetails(+el.getAttribute("data-tile")); }; });
   }
-  var locked=G.auction;
+  /* নিলাম/ঋণের সময় পাশের বাটন বন্ধ — বন্ধক ও লাইনম্যান-বিক্রি তখন পপ-আপের ভেতর থেকেই হবে,
+     যাতে পপ-আপ বন্ধ না করে, খেলা না থামিয়ে টাকা তোলা যায় */
+  var locked=G.auction||G.debt;
   $("buildBtn").disabled=locked||!G.started; $("mortgageBtn").disabled=locked||!G.started; $("tradeBtn").disabled=locked||!G.started;
-  $("auctionLockNote").classList.toggle("hidden", !locked);
+  var lockNote=$("auctionLockNote");
+  lockNote.classList.toggle("hidden", !locked);
+  if(locked) lockNote.textContent = G.debt
+    ? "💸 পরিশোধ বাকি — হিসাবের বাক্স থেকেই বন্ধক/লাইনম্যান বিক্রি করে টাকা তুলে পরিশোধ করুন।"
+    : "🔨 নিলাম চলছে — দরদাতা নিলামের বাক্স থেকেই বন্ধক/লাইনম্যান বিক্রি করে দর দিতে পারবেন। নির্মাণ ও লেনদেন এই সময় বন্ধ।";
   $("roomCode").textContent=bn(G.code);
   /* খেলা শুরু হয়ে গেলে সেটআপের জিনিস আর দেখানোর দরকার নেই — "নতুন খেলা", "খেলা সাজান" ও "একসঙ্গে খেলুন" শুধু খেলা শুরুর আগেই দেখাবে (নমুনা গেমের মতো); খেলা শেষে/রিসেটে started=false হলেই আবার ফিরে আসবে */
   var pgc=$("preGameControls"); if(pgc) pgc.classList.toggle("hidden", !!G.started);
@@ -795,13 +1057,15 @@ function renderCenter(msg){
   var pill=$("turnPill");
   if(G.started){ var p=cur(); pill.innerHTML='<span class="pawn" style="background:'+PCOLORS[G.cur]+'">'+esc(p.name.charAt(0))+"</span><span>"+esc(p.name)+"-এর পালা</span>"; }
   else pill.innerHTML='<span class="pawn" style="background:#999">?</span><span>খেলা শুরু হয়নি</span>';
+  if(typeof DEBT!=="undefined"&&DEBT) msg=G.players[DEBT.seat].name+"-এর টাকা কম — হিসাবের বাক্সে বন্ধক/বিক্রি করে পরিশোধ করুন।";
+  else if(G.debt) msg="পরিশোধ বাকি — হিসাবের বাক্স থেকে টাকা তুলে পরিশোধ করুন।";
   if(msg!=null) $("centerMsg").textContent=msg;
   var p2=G.started?cur():null;
   /* একটাই বাটন: পাশা ফেলার সময় "🎲 Roll dice", চাল শেষ হলে একই বাটন বদলে "➡️ পরের জনের পালা" হয়ে enable হয় */
   var rb=$("rollBtn"), endMode=G.phase==="action";
   rb.textContent = endMode ? "➡️ পরের জনের পালা" : "🎲 Roll dice";
-  rb.disabled = !G.started || (G.phase!=="roll" && G.phase!=="action") || G.auction || G.animating || modalOpen();
-  $("jailPayBtn").classList.toggle("hidden", !(G.started && p2 && p2.inJail && G.phase==="roll" && p2.money>=50));
+  rb.disabled = !G.started || (G.phase!=="roll" && G.phase!=="action") || G.auction || G.debt || G.animating || modalOpen();
+  $("jailPayBtn").classList.toggle("hidden", !(G.started && p2 && p2.inJail && G.phase==="roll"));
   $("jailCardBtn").classList.toggle("hidden", !(G.started && p2 && p2.inJail && G.phase==="roll" && p2.getOut>0));
 }
 function renderAll(msg){ renderTiles(); renderPlayers(); renderCenter(msg); refreshBuyBox(); }
@@ -847,6 +1111,7 @@ function openSetup(){
   };
 }
 function startGame(players){
+  DEBT=null; AUC=null;
   var code=G.code; G=freshState(); G.code=code; G.started=true; G.players=players; G.phase="roll";
   closeModal(); $("gameLog").innerHTML=""; hideBuy();
   log("খেলা শুরু! সবাই "+fmt(1500)+" করে পেলেন। কোড: "+bn(G.code));
@@ -857,7 +1122,11 @@ function startGame(players){
 
 /* ================= পাশা ও চলাচল ================= */
 $("rollBtn").onclick=function(){ if(G.phase==="roll") doRoll(); else if(G.phase==="action") endTurn(); };
-$("jailPayBtn").onclick=function(){ var p=cur(); if(!G.started||!p||!p.inJail||G.phase!=="roll"||p.money<50) return; p.money-=50; p.inJail=false; p.jailTurns=0; log(p.name+" জামিন "+fmt(50)+" দিয়ে ছাড়া পেলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
+$("jailPayBtn").onclick=function(){ var p=cur(); if(!G.started||!p||!p.inJail||G.phase!=="roll"||DEBT) return;
+  chargePlayer(G.cur, 50, p.name+" থানা-হাজত থেকে ছাড়া পেতে জামিন "+fmt(50)+" দেবেন।", null, function(paid){
+    if(paid){ p.inJail=false; p.jailTurns=0; G.phase="roll"; log(p.name+" জামিন "+fmt(50)+" দিয়ে ছাড়া পেলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); }
+    else { G.phase="action"; afterResolve(); }
+  }); };
 $("jailCardBtn").onclick=function(){ var p=cur(); if(!G.started||!p||!p.inJail||G.phase!=="roll"||p.getOut<=0) return; p.getOut--; p.inJail=false; p.jailTurns=0; log(p.name+" জেল-মুক্তি কার্ড ব্যবহার করলেন।"); renderAll(p.name+" — পাশা ফেলুন!"); };
 
 /* পাশা অ্যানিমেশন: আসল 3D কিউব উপরে উঠে গড়িয়ে ঘোরে (দুই পুরো পাক +), শেষে ছোঁড়া সংখ্যার মুখটাই সামনে এসে থামে */
@@ -908,7 +1177,7 @@ function animateDice(d1,d2,done){
   rollCube($("die2"),1,d2, reduceMotion?60:940, fin);
 }
 function doRoll(){
-  if(G.animating) return;
+  if(G.animating||DEBT) return;
   var p=cur();
   var d1=1+Math.floor(Math.random()*6), d2=1+Math.floor(Math.random()*6);
   G.animating=true; renderCenter(p.name+" পাশা ছুঁড়লেন… 🎲");
@@ -917,7 +1186,11 @@ function doRoll(){
     log(p.name+" পাশা পেলেন "+bn(d1)+" + "+bn(d2)+" = "+bn(d1+d2)+(dbl?" (ডাবলস!)":""));
     if(p.inJail){
       if(dbl){ p.inJail=false; p.jailTurns=0; log(p.name+" ডাবলস পেয়ে হাজত থেকে ছাড়া পেলেন!"); moveAndResolve(d1+d2,false); }
-      else{ p.jailTurns++; if(p.jailTurns>=3){ p.money-=50; p.inJail=false; p.jailTurns=0; log(p.name+" তৃতীয়বারে জামিন "+fmt(50)+" দিয়ে বের হলেন।"); moveAndResolve(d1+d2,false); }
+      else{ p.jailTurns++; if(p.jailTurns>=3){ G.animating=false;
+          chargePlayer(G.cur, 50, p.name+" হাজতে তৃতীয়বারও ডাবলস পাননি — জামিন "+fmt(50)+" দিয়ে বের হতে হবে।", null, function(paid){
+            if(paid){ p.inJail=false; p.jailTurns=0; log(p.name+" তৃতীয়বারে জামিন "+fmt(50)+" দিয়ে বের হলেন।"); moveAndResolve(d1+d2,false); }
+            else { G.phase="action"; afterResolve(); }
+          }); }
         else { log(p.name+" হাজতেই থাকলেন ("+bn(p.jailTurns)+"/৩)।"); G.phase="action"; G.doubles=0; G.animating=false; afterResolve(); } }
       return;
     }
@@ -967,16 +1240,28 @@ function calcRent(i, owner){
 function resolveTile(p, dbl){
   var i=p.pos, t=TILES[i];
   G.phase="action";
-  if(t.type==="tax"){ p.money-=t.amount; log(p.name+" "+t.name+" বাবদ "+fmt(t.amount)+" সরকারকে দিলেন।"); }
+  if(t.type==="tax"){
+    chargePlayer(G.cur, t.amount, p.name+" "+t.name+" ঘরে পড়েছেন — সরকারকে কর "+fmt(t.amount)+" দিতে হবে।", null, function(paid){
+      if(paid) log(p.name+" "+t.name+" বাবদ "+fmt(t.amount)+" সরকারকে দিলেন। হাতে রইল "+fmtSigned(p.money)+"।");
+      afterResolve();
+    });
+    return;
+  }
   else if(t.type==="gotojail"){ sendToJail(p); }
-  else if(t.type==="sujog"||t.type==="bhagya"){ drawCard(p, t.type); }
+  else if(t.type==="sujog"||t.type==="bhagya"){ drawCard(p, t.type, function(){ afterResolve(); }); return; }
   else if(t.type==="prop"||t.type==="station"||t.type==="utility"){
     var o=G.owners[i];
     if(o==null){ offerBuy(p,i); return; }
     if(o!==G.cur && !G.mortgaged[i]){
       var owner=G.players[o], rent=calcRent(i,o);
       if(owner.noCollect){ owner.noCollect=false; log(owner.name+"-এর চাঁদা এই চাল বন্ধ ছিল — "+p.name+" কিছু দিলেন না।"); }
-      else{ p.money-=rent; owner.money+=rent; log(p.name+" "+fmt(rent)+" চাঁদা দিলেন "+owner.name+"-কে ("+t.name+")।"); toast(p.name+" → "+owner.name+": "+fmt(rent)); }
+      else{
+        chargePlayer(G.cur, rent, p.name+" "+owner.name+"-এর জায়গা "+t.name+"-এ পড়েছেন — চাঁদা "+fmt(rent)+" দিতে হবে "+owner.name+"-কে।", o, function(paid){
+          if(paid){ log(p.name+" "+fmt(rent)+" চাঁদা দিলেন "+owner.name+"-কে ("+t.name+")। হাতে রইল "+fmtSigned(p.money)+"।"); toast(p.name+" → "+owner.name+": "+fmt(rent)); }
+          afterResolve();
+        });
+        return;
+      }
     } else if(o===G.cur){ log(p.name+" নিজের জায়গা "+t.name+"-এ এলেন।"); }
     else log(t.name+" বন্ধক আছে — চাঁদা নেই।");
   }
@@ -986,8 +1271,10 @@ function resolveTile(p, dbl){
   afterResolve();
 }
 function afterResolve(){
+  if(DEBT){ renderAll(); return; }
   if(G.phase!=="over") G.phase="action";
   checkSolvency(cur());
+  if(DEBT){ renderAll(); return; }
   renderAll(cur().name+" — নির্মাণ/বন্ধক/লেনদেন শেষে পালা শেষ করুন।");
   maybeBotAction();
 }
@@ -1033,10 +1320,14 @@ function offerBuy(p,i){
   renderPlayers(); renderTiles();
 }
 function completesSet(pi,i){ var t=TILES[i]; if(t.type!=="prop") return false; return groupTiles(t.group).every(function(x){ return x===i || G.owners[x]===pi; }); }
-function buyTile(pi,i,price){
-  var p=G.players[pi]; p.money-=price; G.owners[i]=pi;
+function grantTile(pi,i,price){
+  var p=G.players[pi]; G.owners[i]=pi;
   log(p.name+" "+fmt(price)+" দিয়ে "+TILES[i].name+"-এর ইজারা নিলেন। 🎉");
   renderAll();
+}
+function buyTile(pi,i,price){
+  G.players[pi].money-=price;
+  grantTile(pi,i,price);
 }
 var AUC=null;
 function startAuction(i){
@@ -1047,19 +1338,36 @@ function startAuction(i){
   auctionAdvance();
 }
 function auctionActivePlayers(){ return G.players.map(function(p,pi){ return pi; }).filter(function(pi){ return !G.players[pi].bankrupt && !AUC.passed[pi]; }); }
-function showAuction(){
+function showAuction(keepScroll){
   if(!AUC||AUC.over) return;
+  var prevModal=keepScroll?document.querySelector("#modalRoot .modal"):null, prevScroll=prevModal?prevModal.scrollTop:0;
   var i=AUC.tile, t=TILES[i], turnP=G.players[AUC.turn];
-  var rows=auctionActivePlayers().map(function(pi){ var p=G.players[pi]; return "<tr><td>"+(pi===AUC.leader?"🔨 ":"")+esc(p.name)+"</td><td class='r'>"+fmt(p.money)+"</td></tr>"; }).join("");
+  var rows=auctionActivePlayers().map(function(pi){ var p=G.players[pi]; return "<tr><td>"+(pi===AUC.leader?"🔨 ":"")+esc(p.name)+(pi===AUC.turn?" 👈 দর দিচ্ছেন":"")+"</td><td class='r'>"+fmtSigned(p.money)+"</td></tr>"; }).join("");
+  var nextBid=AUC.bid+10, shortfall=Math.max(0,nextBid-turnP.money);
+  var isBot=turnP.type==="bot";
+  var note = isBot
+    ? '<p class="cash-note">🤖 '+esc(turnP.name)+' ভাবছেন…</p>'
+    : shortfall>0
+      ? '<p class="cash-note bad">⚠️ পরের দর দিতে আরও '+fmt(shortfall)+' লাগবে — নিচে বন্ধক/লাইনম্যান বিক্রি করে টাকা তুলুন, নিলাম থামবে না।</p>'
+      : '<p class="cash-note good">✅ দর দেওয়ার মতো টাকা হাতে আছে। চাইলে আরও বড় দরের জন্য নিচে বন্ধক/বিক্রিও করতে পারবেন।</p>';
+  function bidBtn(add){
+    return '<button data-bid="'+add+'" '+(turnP.money<AUC.bid+add?"disabled":"")+'>দর '+fmt(AUC.bid+add)+' (+'+fmt(add)+')</button>';
+  }
   openModal("🔨 নিলাম — "+esc(t.name),
-    '<p class="small" style="margin-top:0">এখন দর দিচ্ছেন: <b>'+esc(turnP.name)+'</b> • সর্বোচ্চ দর: <b>'+(AUC.leader==null?"—":fmt(AUC.bid)+" ("+esc(G.players[AUC.leader].name)+")")+'</b> • ডাক-মূল্য '+fmt(t.price)+'</p>'+
-    '<table class="bal-table"><tr><th>খেলোয়াড়</th><th style="text-align:right">হাতে টাকা</th></tr>'+rows+"</table>"+
-    '<p class="small" style="color:var(--danger);font-weight:700">নিলাম চলাকালে বন্ধক, বিক্রি বা নির্মাণ করা যাবে না। ✕ চাপলে বর্তমান খেলোয়াড় পাস করবেন।</p>'+
-    '<div class="mrow"><button data-bid="10">+৳১০</button><button data-bid="50">+৳৫০</button><button data-bid="100">+৳১০০</button></div>'+
-    '<div class="mrow"><button class="danger" id="aucPass">পাস</button></div>',
+    '<p class="small" style="margin-top:0">এখন দর দিচ্ছেন: <b>'+esc(turnP.name)+'</b> • সর্বোচ্চ দর: <b>'+(AUC.leader==null?"— এখনো কেউ দেননি":fmt(AUC.bid)+" ("+esc(G.players[AUC.leader].name)+")")+'</b> • ডাক-মূল্য '+fmt(t.price)+'</p>'
+    +cashBoardHTML(turnP.money, "🔨 পরের সর্বনিম্ন দর", nextBid, shortfall, note)
+    +'<div class="auc-actions">'+bidBtn(10)+bidBtn(50)+bidBtn(100)+'<button class="danger" id="aucPass">পাস</button></div>'
+    +(isBot?"":'<h3 class="raise-title">💰 দরের জন্য টাকা তুলুন — '+esc(turnP.name)+'</h3>'
+      +'<p class="small" style="margin:2px 0">বন্ধক/বিক্রি এই বাক্স থেকেই হবে, সঙ্গে সঙ্গে হাতের টাকা হালনাগাদ হবে — তারপর দর দিন। নির্মাণ ও লেনদেন নিলামে বন্ধ।</p>'
+      +raiseListHTML(AUC.turn, "auction"))
+    +'<h3 class="raise-title">👥 সবার হাতে টাকা</h3>'
+    +'<table class="bal-table"><tr><th>খেলোয়াড়</th><th style="text-align:right">হাতে টাকা</th></tr>'+rows+"</table>"
+    +'<p class="small">✕ চাপলে বর্তমান দরদাতা পাস করবেন।</p>',
     function(){ if(AUC&&!AUC.over) auctionPass(); });
   var bidTurn=AUC.turn;
   document.querySelectorAll("[data-bid]").forEach(function(b){ b.onclick=function(){ if(!AUC||AUC.over||AUC.turn!==bidTurn) return; auctionBid(+b.getAttribute("data-bid")); }; });
+  bindRaiseButtons();
+  var newModal=document.querySelector("#modalRoot .modal"); if(newModal&&prevScroll) newModal.scrollTop=prevScroll;
   $("aucPass").onclick=function(){ closeModal(); };
 }
 function auctionNext(){
@@ -1071,7 +1379,7 @@ function auctionNext(){
 }
 function auctionBid(add){
   var p=G.players[AUC.turn]; var nb=AUC.bid+add;
-  if(p.money<nb){ toast("হাতে এত টাকা নেই!"); return; }
+  if(p.money<nb){ toast("হাতে এত টাকা নেই — নিচে বন্ধক/লাইনম্যান বিক্রি করে টাকা তুলুন!"); showAuction(); return; }
   AUC.bid=nb; AUC.leader=AUC.turn; log(p.name+" দর দিলেন "+fmt(nb)+" ("+TILES[AUC.tile].name+")");
   auctionNext();
 }
@@ -1101,56 +1409,77 @@ function finishAuction(){
   if(!AUC) return; AUC.over=true;
   var i=AUC.tile, leader=AUC.leader, bid=AUC.bid;
   G.auction=false; AUC=null;
-  closeModal();
+  modalOnClose=null; $("modalRoot").innerHTML="";
+  function done(){
+    G.phase="action";
+    renderAll(cur().name+" — পালা চালিয়ে যান।");
+    maybeBotAction();
+  }
   if(leader!=null){
     var p=G.players[leader];
     var adj=p.auctionMod||0; p.auctionMod=0;
     var pay=Math.max(10, bid+adj);
     if(adj) log("কার্ডের প্রভাবে "+p.name+"-এর দরে "+(adj<0?"ছাড়":"বাড়তি")+" "+fmt(Math.abs(adj))+" — মোট "+fmt(pay));
-    buyTile(leader,i,pay);
-    /* কার্ডের বাড়তি দরে হাতের টাকার বেশি লেগে গেলে ঋণাত্মক হতে পারে — সঙ্গে সঙ্গে সচ্ছলতা যাচাই */
-    checkSolvency(p);
-  } else log("কেউ দর দিলো না — "+TILES[i].name+" সরকারের খাসেই রইল।");
-  G.phase="action";
-  renderAll(cur().name+" — পালা চালিয়ে যান।");
-  maybeBotAction();
+    if(p.money>=pay){ buyTile(leader,i,pay); done(); }
+    else{
+      /* কার্ডের বাড়তি দরে হাতের টাকার বেশি লেগেছে — হিসাব-ড্যাশবোর্ডে বন্ধক/বিক্রি করে মেটাতে হবে */
+      chargePlayer(leader, pay, p.name+" নিলামে "+TILES[i].name+" জিতেছেন "+fmt(pay)+" দরে — পরিশোধ করলেই ইজারা তার নামে যাবে।", null, function(paid){
+        if(paid) grantTile(leader,i,pay);
+        else log(TILES[i].name+" সরকারের খাসেই রইল — বিজয়ী পরিশোধ করতে পারেননি।");
+        done();
+      });
+    }
+  } else { log("কেউ দর দিলো না — "+TILES[i].name+" সরকারের খাসেই রইল।"); done(); }
 }
 
 /* ================= কার্ড ================= */
-function drawCard(p, kind){
+function drawCard(p, kind, onDone){
   var deck = kind==="sujog" ? G.sujogDeck : G.bhagyaDeck;
   if(!deck.length){ var src=kind==="sujog"?SUJOG:BHAGYA; for(var k=0;k<src.length;k++) deck.push(k); shuffle(deck); }
   var card=(kind==="sujog"?SUJOG:BHAGYA)[deck.pop()];
-  var effectTxt=applyCard(p, card);
+  var applied=applyCard(p, card), effectTxt=applied.txt;
   log(p.name+" "+(kind==="sujog"?"সুযোগ":"ভাগ্য")+" কার্ড তুললেন: "+card.t+(effectTxt?" — প্রভাব: "+effectTxt:""));
   /* বোর্ডের ডেকটা আগে উঠে আসে, তারপর কার্ডটা কাগজের মতো উল্টে বের হয় */
   var deckEl=document.querySelector(kind==="sujog"?".deck-sujog":".deck-bhagya");
   if(deckEl){ deckEl.classList.remove("deck-draw"); void deckEl.offsetWidth; deckEl.classList.add("deck-draw"); setTimeout(function(){ deckEl.classList.remove("deck-draw"); },850); }
-  openModal("", '<div class="flip-wrap"><div class="flip-inner"><div class="flip-back '+kind+'"><span class="fb-icon">'+(kind==="sujog"?"❓":"🎁")+'</span><span>'+(kind==="sujog"?"সুযোগ গ্রহণ":"ভাগ্য পরীক্ষা")+'</span></div><div class="draw-card '+kind+'"><div class="dc-t">'+(kind==="sujog"?"❓ সুযোগ গ্রহণ":"🎁 ভাগ্য পরীক্ষা")+'</div><p>'+esc(card.t)+'</p>'+(effectTxt?'<div class="dc-effect">প্রভাব: '+esc(effectTxt)+"</div>":"")+'</div></div></div><div class="mrow"><button class="primary" id="cardOkBtn">ঠিক আছে</button></div>');
+  openModal("", '<div class="flip-wrap"><div class="flip-inner"><div class="flip-back '+kind+'"><span class="fb-icon">'+(kind==="sujog"?"❓":"🎁")+'</span><span>'+(kind==="sujog"?"সুযোগ গ্রহণ":"ভাগ্য পরীক্ষা")+'</span></div><div class="draw-card '+kind+'"><div class="dc-t">'+(kind==="sujog"?"❓ সুযোগ গ্রহণ":"🎁 ভাগ্য পরীক্ষা")+'</div><p>'+esc(card.t)+'</p>'+(effectTxt?'<div class="dc-effect">প্রভাব: '+esc(effectTxt)+"</div>":"")+'</div></div></div><div class="mrow"><button class="primary" id="cardOkBtn">ঠিক আছে</button></div>', function(){ finishCard(); });
   /* বাটন: inline onclick নয় — বাকি সব পপ-আপের মতোই JS দিয়ে হ্যান্ডলার বসানো হয় (inline হ্যান্ডলারই ছিল কাজ না করার কারণ)। ক্লিক করলেই এফেক্ট প্রয়োগ-হওয়া কার্ডের পপ-আপ বন্ধ হয়ে খেলা এগোয় */
-  $("cardOkBtn").onclick=function(){ closeModal(); };
-  if(p.type==="bot") setTimeout(function(){ if(modalOpen()) closeModal(); },1500);
+  var cardFinished=false;
+  function finishCard(){
+    if(cardFinished) return; cardFinished=true;
+    clearDebtModal();
+    if(applied.deferred>0){
+      chargePlayer(G.players.indexOf(p), applied.deferred, p.name+" কার্ডের জরিমানা/খরচ "+fmt(applied.deferred)+" দেবেন।", null, function(){ if(onDone) onDone(); });
+    } else if(onDone) onDone();
+    else { renderAll(); maybeBot(); maybeBotAction(); }
+  }
+  $("cardOkBtn").onclick=finishCard;
+  if(p.type==="bot") setTimeout(function(){ var b=$("cardOkBtn"); if(b) b.click(); },1500);
   renderAll();
 }
 /* প্রতিটা কার্ডেরই বাস্তব এফেক্ট থাকে: e.m হলো নিশ্চিত তাৎক্ষণিক লাভ/জরিমানা, তার ওপর k-ভিত্তিক বিশেষ এফেক্ট।
    ফেরত দেয় মানুষের পড়ার মতো প্রভাব-সারসংক্ষেপ — কার্ডে ও লগে দেখানো হয়, যাতে কী হলো পরিষ্কার বোঝা যায় */
 function applyCard(p, card){
-  var e=card.e, pi=G.players.indexOf(p), before=p.money, notes=[];
-  if(e.m) p.money+=e.m;
-  if(e.k==="money"||e.k==="bonus") p.money+=e.v;
-  else if(e.k==="perProp") p.money+=e.v*ownedTiles(pi).length;
-  else if(e.k==="perHouse") p.money+=e.v*totalHouses(pi);
-  else if(e.k==="perStation") p.money+=e.v*stationCount(pi);
+  var e=card.e, pi=G.players.indexOf(p), notes=[], delta=0;
+  if(e.m) delta+=e.m;
+  if(e.k==="money"||e.k==="bonus") delta+=e.v;
+  else if(e.k==="perProp") delta+=e.v*ownedTiles(pi).length;
+  else if(e.k==="perHouse") delta+=e.v*totalHouses(pi);
+  else if(e.k==="perStation") delta+=e.v*stationCount(pi);
   else if(e.k==="getout"){ p.getOut++; notes.push("জেল-মুক্তি কার্ড পেলেন"); }
   else if(e.k==="skip"){ p.skip=true; notes.push("পরের চাল বসে থাকতে হবে"); }
   else if(e.k==="nocollect"){ p.noCollect=true; notes.push("পরের বার অন্যের কাছ থেকে চাঁদা আদায় বন্ধ থাকবে"); }
   else if(e.k==="jail"){ sendToJail(p); notes.push("থানা-হাজতে যেতে হলো"); }
   else if(e.k==="auctionDiscount"){ p.auctionMod=-50; notes.push("পরের নিলামে জিতলে "+fmt(50)+" ছাড়"); }
   else if(e.k==="auctionUp"){ p.auctionMod=50; notes.push("পরের নিলামে জিতলে বাড়তি "+fmt(50)+" লাগবে"); }
-  var delta=p.money-before;
   if(delta>0) notes.unshift("+"+fmt(delta)+" লাভ হলো");
   else if(delta<0) notes.unshift(fmt(delta)+" জরিমানা/খরচ হলো");
-  return notes.join(" • ");
+  /* হাতে টাকা কম থাকলে জরিমানা এখনই কাটা হয় না — কার্ড দেখার পর হিসাব-ড্যাশবোর্ডে
+     বন্ধক/বিক্রি করে মেটাতে হবে; হাতে থাকলে বা বট হলে সঙ্গে সঙ্গে কাটে */
+  var deferred=0;
+  if(delta<0&&p.type!=="bot"&&p.money<-delta) deferred=-delta;
+  else p.money+=delta;
+  return { txt:notes.join(" • "), deferred:deferred };
 }
 
 /* ================= বিবরণ / প্রোফাইল ================= */
@@ -1180,14 +1509,14 @@ function showPlayerProps(pi){
   var p=G.players[pi]; if(!p) return;
   var tiles=ownedTiles(pi);
   var body='<table class="bal-table"><tr><th>খেলোয়াড়</th><th style="text-align:right">হাতে টাকা</th></tr>'+
-    G.players.map(function(x){ return "<tr><td>"+esc(x.name)+"</td><td class='r'>"+fmt(x.money)+"</td></tr>"; }).join("")+"</table>";
+    G.players.map(function(x){ return "<tr><td>"+esc(x.name)+"</td><td class='r'>"+fmtSigned(x.money)+"</td></tr>"; }).join("")+"</table>";
   body+= tiles.length ? tiles.map(function(i){ var t=TILES[i]; return '<div class="kv"><span>'+esc(t.name)+(G.mortgaged[i]?" (বন্ধক)":"")+'</span><b>'+fmt(t.price)+"</b></div>"; }).join("") : '<p class="small">কোনো ইজারা নেই।</p>';
   openModal("👤 "+esc(p.name), body);
 }
 
 /* ================= নির্মাণ (লাইনম্যান / টোল প্লাজা) ================= */
 $("buildBtn").onclick=function(){
-  if(!G.started||G.auction) return;
+  if(!G.started||G.auction||G.debt) return;
   var p=cur(), pi=G.cur;
   var groups={}; ownedTiles(pi).forEach(function(i){ var t=TILES[i]; if(t.type==="prop"&&ownsGroup(pi,t.group)&&!groupTiles(t.group).some(function(x){ return G.mortgaged[x]; })) groups[t.group]=true; });
   var keys=Object.keys(groups);
@@ -1204,33 +1533,34 @@ $("buildBtn").onclick=function(){
   openModal("🏠 নির্মাণ — "+esc(p.name), body+'<p class="small">নিয়ম: একই এরিয়ায় সমভাবে বসাতে হয়। ৪ জন লাইনম্যানের পরের ধাপই টোল প্লাজা। বিক্রিতে অর্ধেক দাম ফেরত।</p>');
   document.querySelectorAll("[data-b]").forEach(function(b){ b.onclick=function(){ buildChange(+b.getAttribute("data-i"), +b.getAttribute("data-b")); }; });
 };
-function buildChange(i,dir){
-  var p=cur(), pi=G.cur, t=TILES[i];
-  if(!t||t.type!=="prop"||G.owners[i]!==pi||!ownsGroup(pi,t.group)) return;
+function buildChange(i,dir,pi){
+  if(pi==null) pi=G.cur;
+  var p=G.players[pi], t=TILES[i];
+  if(!p||!t||t.type!=="prop"||G.owners[i]!==pi||!ownsGroup(pi,t.group)) return;
   var g=t.group, cost=GROUPS[g].house;
   var tiles=groupTiles(g), h=G.houses[i]||0;
   var hs=tiles.map(function(x){ return G.houses[x]||0; });
   if(dir>0){
+    if(G.auction||DEBT){ toast("নিলাম/পরিশোধের সময় নির্মাণ করা যাবে না — শুধু বন্ধক ও লাইনম্যান-বিক্রি চলবে।"); return; }
     if(tiles.some(function(x){ return G.mortgaged[x]; })){ toast("এরিয়ার কোনো জায়গা বন্ধক থাকলে নির্মাণ করা যাবে না — আগে খালাস করুন।"); return; }
     if(h>=5){ toast("এখানে টোল প্লাজা হয়ে গেছে!"); return; }
     if(h>Math.min.apply(null,hs)){ toast("সমভাবে বসান — আগে বাকিগুলোতে বসান।"); return; }
     if(p.money<cost){ toast("টাকা কম!"); return; }
     p.money-=cost; G.houses[i]=h+1;
     log(p.name+" "+t.name+"-এ "+(h+1===5?"টোল প্লাজা বানালেন":"লাইনম্যান বসালেন ("+bn(h+1)+")")+" — "+fmt(cost));
+    renderAll();
   } else {
-    if(h<=0){ toast("এখানে লাইনম্যান নেই।"); return; }
-    if(h<Math.max.apply(null,hs)){ toast("সমভাবে বিক্রি করুন — আগে বেশিগুলো থেকে।"); return; }
-    G.houses[i]=h-1; p.money+=Math.floor(cost/2);
-    log(p.name+" "+t.name+" থেকে লাইনম্যান/প্লাজা বিক্রি করে "+fmt(Math.floor(cost/2))+" পেলেন।");
+    if(!sellHouseFor(pi,i)) return;
   }
-  renderAll(); $("buildBtn").click();
+  /* স্বাভাবিক নির্মাণ-বাক্সে থাকলেই সেটা আবার আঁকা হয়; নিলাম/ঋণের বাক্স নিজেই আবার আঁকে */
+  if(!G.auction&&!DEBT&&pi===G.cur) $("buildBtn").click();
 }
 
 /* ================= বন্ধক ================= */
 /* খালাসের খরচ = বন্ধক-মূল্যের ১১০% = price*11/20 — price/2*1.1 লিখলে ভগ্নাংশের গোলমালে
    কয়েকটা দামে (১০০/১৮০/২০০/২২০/৪০০) ১ টাকা বেশি কাটত */
 $("mortgageBtn").onclick=function(){
-  if(!G.started||G.auction) return;
+  if(!G.started||G.auction||G.debt) return;
   var p=cur(), pi=G.cur, mine=ownedTiles(pi);
   if(!mine.length){ toast("বন্ধক রাখার মতো ইজারা নেই!"); return; }
   var body=mine.map(function(i){ var t=TILES[i];
@@ -1239,21 +1569,21 @@ $("mortgageBtn").onclick=function(){
     (G.mortgaged[i] ? '<button data-u="'+i+'" style="min-height:2rem;padding:.1rem .6rem">খালাস '+fmt(Math.ceil(t.price*11/20))+"</button>"
                     : '<button data-m="'+i+'" '+(blocked?"disabled":"")+' style="min-height:2rem;padding:.1rem .6rem">বন্ধক '+fmt(t.price/2)+"</button>")+"</div>";
   }).join("");
-  openModal("🏦 বন্ধক — "+esc(p.name), body+'<p class="small">বন্ধক রাখলে অর্ধেক মূল্য পাবেন, কিন্তু ওই জায়গায় চাঁদা বন্ধ থাকবে। খালাসে বন্ধক-মূল্যের ১০% বেশি লাগে।</p>');
-  document.querySelectorAll("[data-m]").forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute("data-m"); if(G.owners[i]!==G.cur||G.mortgaged[i]) return; if(TILES[i].type==="prop"&&groupTiles(TILES[i].group).some(function(x){ return (G.houses[x]||0)>0; })){ toast("লাইনম্যান আছে — আগে বিক্রি করুন।"); return; } G.mortgaged[i]=true; cur().money+=TILES[i].price/2; log(cur().name+" "+TILES[i].name+" বন্ধক রেখে "+fmt(TILES[i].price/2)+" পেলেন।"); renderAll(); $("mortgageBtn").click(); }; });
+  openModal("🏦 বন্ধক — "+esc(p.name), '<p class="small" style="margin-top:0">💵 হাতে আছে: <b>'+fmtSigned(p.money)+'</b></p>'+body+'<p class="small">বন্ধক রাখলে অর্ধেক মূল্য পাবেন, কিন্তু ওই জায়গায় চাঁদা বন্ধ থাকবে। খালাসে বন্ধক-মূল্যের ১০% বেশি লাগে।</p>');
+  document.querySelectorAll("[data-m]").forEach(function(b){ b.onclick=function(){ if(mortgageTileFor(G.cur,+b.getAttribute("data-m"))) $("mortgageBtn").click(); }; });
   document.querySelectorAll("[data-u]").forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute("data-u"); if(G.owners[i]!==G.cur||!G.mortgaged[i]) return; var c=Math.ceil(TILES[i].price*11/20); if(cur().money<c){ toast("খালাসের টাকা নেই!"); return; } cur().money-=c; G.mortgaged[i]=false; log(cur().name+" "+TILES[i].name+" খালাস করলেন ("+fmt(c)+")।"); renderAll(); $("mortgageBtn").click(); }; });
 };
 
 /* ================= লেনদেন ================= */
 $("tradeBtn").onclick=function(){
-  if(!G.started||G.auction) return;
+  if(!G.started||G.auction||G.debt) return;
   var pi=G.cur, p=cur();
   var others=G.players.map(function(x,i){ return i; }).filter(function(i){ return i!==pi&&!G.players[i].bankrupt; });
   if(!others.length){ toast("লেনদেনের মতো অন্য খেলোয়াড় নেই!"); return; }
   function propOptions(owner){
     return '<option value="">— কোনোটা নয় —</option>'+ownedTiles(owner).filter(function(i){ var t=TILES[i]; return !(t.type==="prop" && groupTiles(t.group).some(function(x){ return (G.houses[x]||0)>0; })); }).map(function(i){ return '<option value="'+i+'">'+esc(TILES[i].name)+" ("+fmt(TILES[i].price)+")</option>"; }).join("");
   }
-  var bal='<table class="bal-table"><tr><th>খেলোয়াড়</th><th style="text-align:right">হাতে টাকা</th></tr>'+G.players.map(function(x){ return "<tr><td>"+esc(x.name)+"</td><td class='r'>"+fmt(x.money)+"</td></tr>"; }).join("")+"</table>";
+  var bal='<table class="bal-table"><tr><th>খেলোয়াড়</th><th style="text-align:right">হাতে টাকা</th></tr>'+G.players.map(function(x){ return "<tr><td>"+esc(x.name)+"</td><td class='r'>"+fmtSigned(x.money)+"</td></tr>"; }).join("")+"</table>";
   openModal("🔄 লেনদেন — "+esc(p.name),
     '<p class="small" style="margin-top:0">সবার হাতে কত টাকা আছে দেখে নিন, তারপর অফার ঠিক করুন:</p>'+bal+
     '<label>কার সঙ্গে লেনদেন?</label><select id="trPartner">'+others.map(function(i){ return '<option value="'+i+'">'+esc(G.players[i].name)+"</option>"; }).join("")+"</select>"+
@@ -1321,20 +1651,31 @@ function netWorth(p,pi){
 }
 function checkSolvency(p){
   var pi=G.players.indexOf(p);
-  if(p.money<0){
-    if(p.type==="bot"){ autoRaise(pi); }
-    else toast("⚠️ টাকা ঋণাত্মক! বন্ধক রেখে বা লাইনম্যান বিক্রি করে টাকা তুলুন।");
-  }
-  if(p.money<0 && netWorth(p,pi)<=0 && !p.bankrupt){
-    p.bankrupt=true; p.inJail=false;
-    ownedTiles(pi).forEach(function(i){ delete G.owners[i]; G.houses[i]=0; G.mortgaged[i]=false; });
-    log("💥 "+p.name+" দেউলিয়া হয়ে বাদ পড়লেন! জায়গাগুলো সরকারের খাসে ফিরে গেল।");
+  if(p.money>=0||p.bankrupt||DEBT) return;
+  if(p.type==="bot"){
+    autoRaise(pi, 0);
+    if(p.money<0) declareBankrupt(pi);
+  } else {
+    /* মানুষকে সরাসরি দেউলিয়া না করে আগে হিসাব-ড্যাশবোর্ড: হাতে কত, ঘাটতি কত,
+       কোনটা বন্ধক/বিক্রি করলে কত উঠবে — কোনোভাবে না মিটলেই দেউলিয়া বাটন */
+    openNegativeDebt(pi);
   }
 }
-function autoRaise(pi){
+/* বট/দেউলিয়া-নিষ্পত্তি: লক্ষ্য পর্যন্ত লাইনম্যান বিক্রি, তারপর বন্ধক — বারবার,
+   কারণ লাইনম্যান বিক্রি হলেই বন্ধকের পথ খোলে */
+function autoRaise(pi, target){
   var p=G.players[pi];
-  ownedTiles(pi).forEach(function(i){ if(p.money>=0) return; var t=TILES[i]; if((G.houses[i]||0)>0){ var c=t.group?GROUPS[t.group].house:100; G.houses[i]--; p.money+=Math.floor(c/2); log(p.name+" লাইনম্যান বিক্রি করলেন ("+t.name+")।"); } });
-  ownedTiles(pi).forEach(function(i){ if(p.money>=0) return; var t=TILES[i]; var blocked=t.type==="prop"&&groupTiles(t.group).some(function(x){ return (G.houses[x]||0)>0; }); if(!G.mortgaged[i]&&!blocked){ G.mortgaged[i]=true; p.money+=t.price/2; log(p.name+" "+t.name+" বন্ধক রাখলেন।"); } });
+  if(target==null) target=0;
+  var guard=0;
+  while(p.money<target&&guard++<120){
+    var best=-1, bh=0;
+    ownedTiles(pi).forEach(function(i){ var h=G.houses[i]||0; if(h>bh){ bh=h; best=i; } });
+    if(best>=0&&sellHouseFor(pi,best,true)) continue;
+    var cand=ownedTiles(pi).filter(function(i){ return !G.mortgaged[i]&&!mortgageBlocked(i); })
+      .sort(function(a,b){ return TILES[b].price-TILES[a].price; });
+    if(cand.length&&mortgageTileFor(pi,cand[0],true)) continue;
+    break;
+  }
 }
 function aliveCount(){ return G.players.filter(function(p){ return !p.bankrupt; }).length; }
 function checkWin(){
@@ -1352,8 +1693,9 @@ function checkWin(){
 /* ================= পালা শেষ / বট ================= */
 function endTurn(){
   var p=cur();
+  if(DEBT){ toast("💸 আগে পরিশোধের হিসাব মেটান!"); showDebtDashboard(); return; }
   checkSolvency(p);
-  if(p.money<0 && !p.bankrupt){ toast("আগে ঋণ শোধ করুন — বন্ধক/বিক্রি করুন!"); renderAll(); return; }
+  if(DEBT||(p.money<0 && !p.bankrupt)){ toast("আগে ঋণ শোধ করুন — বন্ধক/বিক্রি করুন!"); renderAll(); return; }
   hideBuy();
   if(checkWin()){ renderAll(); return; }
   if(G.lastDouble && !p.inJail && !p.bankrupt && G.doubles>0 && G.doubles<3){
@@ -1369,11 +1711,14 @@ function endTurn(){
   renderAll(np.name+(np.inJail?" হাজতে আছেন — ডাবলস, জামিন বা কার্ডে ছাড়া পান।":" — পাশা ফেলুন!"));
   maybeBot();
 }
+var botTimer=null, botActionTimer=null;
 function maybeBot(){
   var p=cur();
-  if(!G.started||!p||p.type!=="bot"||G.phase!=="roll"||modalOpen()||G.auction) return;
-  setTimeout(function(){
-    if(!G.started||cur().type!=="bot"||G.phase!=="roll"||modalOpen()) return;
+  if(!G.started||!p||p.type!=="bot"||G.phase!=="roll"||modalOpen()||G.auction||DEBT) return;
+  if(botTimer) clearTimeout(botTimer);
+  botTimer=setTimeout(function(){
+    botTimer=null;
+    if(!G.started||!cur()||cur().type!=="bot"||G.phase!=="roll"||modalOpen()||DEBT) return;
     var p2=cur();
     if(p2.inJail){ if(p2.getOut>0){ p2.getOut--; p2.inJail=false; log(p2.name+" মুক্তি কার্ড ব্যবহার করলেন।"); } else if(p2.money>220){ p2.money-=50; p2.inJail=false; log(p2.name+" জামিন দিয়ে ছাড়া পেলেন।"); renderAll(); } }
     doRoll();
@@ -1381,15 +1726,17 @@ function maybeBot(){
 }
 function maybeBotAction(){
   var p=cur();
-  if(!p||p.type!=="bot"||G.phase!=="action"||G.auction) return;
-  setTimeout(function(){
-    if(!cur()||cur().type!=="bot"||G.phase!=="action"||modalOpen()||G.auction) return;
+  if(!p||p.type!=="bot"||G.phase!=="action"||G.auction||DEBT) return;
+  if(botActionTimer) clearTimeout(botActionTimer);
+  botActionTimer=setTimeout(function(){
+    botActionTimer=null;
+    if(!cur()||cur().type!=="bot"||G.phase!=="action"||modalOpen()||G.auction||DEBT) return;
     var pi=G.cur, p2=cur();
     /* বট: সম্ভব হলে লাইনম্যান বসায় */
     ownedTiles(pi).forEach(function(i){ var t=TILES[i]; if(t.type==="prop"&&ownsGroup(pi,t.group)){ var cost=GROUPS[t.group].house; var h=G.houses[i]||0; var hs=groupTiles(t.group).map(function(x){ return G.houses[x]||0; }); if(h<5&&h<=Math.min.apply(null,hs)&&p2.money>cost+200){ p2.money-=cost; G.houses[i]=h+1; log(p2.name+" "+t.name+"-এ লাইনম্যান/প্লাজা বসালেন।"); } } });
-    if(p2.money<0) autoRaise(pi);
+    if(p2.money<0) autoRaise(pi, 0);
     renderAll();
-    setTimeout(function(){ if(G.phase==="action"&&cur()&&cur().type==="bot"&&!modalOpen()) endTurn(); },700);
+    setTimeout(function(){ if(G.phase==="action"&&cur()&&cur().type==="bot"&&!modalOpen()&&!DEBT) endTurn(); },700);
   },800);
 }
 
@@ -1397,7 +1744,7 @@ function maybeBotAction(){
 $("newGameBtn").onclick=function(){
   if(!G.started){ openSetup(); return; }
   openModal("🔄 নতুন খেলা?", "<p>চলমান খেলা কেটে যাবে। সত্যিই নতুন খেলা শুরু করবেন?</p><div class='mrow'><button class='primary' id='ngYes'>হ্যাঁ, নতুন খেলা</button><button id='ngNo'>না, ফিরে যাই</button></div>");
-  $("ngYes").onclick=function(){ closeModal(); G=freshState(); hideBuy(); $("gameLog").innerHTML=""; renderAll("নতুন খেলার জন্য সাজান।"); openSetup(); };
+  $("ngYes").onclick=function(){ DEBT=null; AUC=null; closeModal(); G=freshState(); hideBuy(); $("gameLog").innerHTML=""; renderAll("নতুন খেলার জন্য সাজান।"); openSetup(); };
   $("ngNo").onclick=function(){ closeModal(); renderAll(); };
 };
 $("setupBtn").onclick=function(){ openSetup(); };
@@ -1452,9 +1799,9 @@ function shareLink(){ return "https://naiem.iam.bd/monopoly?join="+G.code; }
 function paintShareLink(){ var el=document.getElementById("shareLinkInput"); if(el&&el.value!==shareLink()) el.value=shareLink(); }
 /* হোস্টের পাঠানো HTML অতিথির পেজে বসানোর আগে কঠোর allowlist স্যানিটাইজ:
    শুধু নিরাপদ ট্যাগ/অ্যাট্রিবিউট থাকে — কোনো স্ক্রিপ্ট, ইভেন্ট-হ্যান্ডলার বা এমবেড ঢুকতে পারে না */
-var SAN_TAGS={ DIV:1,SPAN:1,P:1,B:1,STRONG:1,I:1,EM:1,U:1,BR:1,BUTTON:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,SMALL:1,SUB:1,SUP:1 };
+var SAN_TAGS={ DIV:1,SPAN:1,P:1,B:1,STRONG:1,I:1,EM:1,U:1,BR:1,BUTTON:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,SMALL:1,SUB:1,SUP:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TD:1,TH:1 };
 var SAN_DROP={ SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,FORM:1,INPUT:1,SELECT:1,TEXTAREA:1,IMG:1,SVG:1,MATH:1,VIDEO:1,AUDIO:1,SOURCE:1 };
-var SAN_ATTRS={ "class":1, "id":1, "data-bid":1, "disabled":1 };
+var SAN_ATTRS={ "class":1, "id":1, "data-bid":1, "disabled":1, "data-raise-m":1, "data-raise-sell":1, "data-context":1 };
 function sanitizeHTML(html){
   if(!html) return "";
   var doc=new DOMParser().parseFromString(String(html), "text/html");
@@ -1670,9 +2017,11 @@ function updateMobileBar(){
   document.body.classList.toggle("pre-game", !G.started);
   document.body.classList.toggle("in-game", !!G.started);
   if(G.started&&G.players.length){
-    var chips='<div class="m-turn">'+esc(cur().name)+"-এর পালা</div>";
+    var turnTxt = G.debt ? "💸 "+esc((typeof DEBT!=="undefined"&&DEBT&&G.players[DEBT.seat])?G.players[DEBT.seat].name+"-এর পরিশোধ বাকি":"পরিশোধ বাকি")
+      : G.auction ? "🔨 নিলাম চলছে" : esc(cur().name)+"-এর পালা";
+    var chips='<div class="m-turn">'+turnTxt+"</div>";
     G.players.forEach(function(p,pi){
-      chips+='<div class="m-chip'+(pi===G.cur?" active":"")+(p.bankrupt?" bankrupt":"")+'"><span class="dot" style="background:'+PCOLORS[pi]+'"></span><span class="m-name">'+esc(p.name)+(p.inJail?" 🔒":"")+'</span><span class="m-money">'+fmt(p.money)+"</span></div>";
+      chips+='<div class="m-chip'+(pi===G.cur?" active":"")+(p.bankrupt?" bankrupt":"")+'"><span class="dot" style="background:'+PCOLORS[pi]+'"></span><span class="m-name">'+esc(p.name)+(p.inJail?" 🔒":"")+'</span><span class="m-money">'+fmtSigned(p.money)+"</span></div>";
     });
     st.innerHTML=chips;
   } else if(NET.role==="guest"){
@@ -1694,6 +2043,7 @@ function updateMobileBar(){
 /* এখন কার সিদ্ধান্তের অপেক্ষা — কেনা/কার্ডে বর্তমান খেলোয়াড়, নিলামে যার দর দেওয়ার পালা,
    লেনদেনে যাকে প্রস্তাব দেওয়া হয়েছে */
 function decisionInfo(){
+  if(typeof DEBT!=="undefined"&&DEBT) return { seat:DEBT.seat, kind:"debt" };
   if(NET.pendingTrade&&document.getElementById("trAccept")) return { seat:NET.pendingTrade.to, kind:"trade" };
   if(typeof AUC!=="undefined"&&AUC&&!AUC.over) return { seat:AUC.turn, kind:"auction" };
   var bb=document.getElementById("buyBox");
@@ -1727,7 +2077,9 @@ function gateControls(){
   var ids=["rollBtn","jailPayBtn","jailCardBtn","buildBtn","mortgageBtn","tradeBtn"];
   var lock=false;
   if(NET.isHost&&cur()&&cur().type==="remote") lock=true;
+  if(NET.isHost&&typeof DEBT!=="undefined"&&DEBT&&G.players[DEBT.seat]&&G.players[DEBT.seat].type==="remote") lock=true;
   if(NET.isGuest&&G.cur!==NET.mySeat) lock=true;
+  if(NET.isGuest&&NET.decisionKind==="debt"&&NET.decisionSeat!==NET.mySeat) lock=true;
   if(lock) ids.forEach(function(id){ var el=document.getElementById(id); if(el) el.disabled=true; });
 }
 function cleanCloneHTML(el){
@@ -1750,6 +2102,7 @@ function snapshotState(){
     buyHTML: cleanCloneHTML(bb), buyShow: bb ? bb.classList.contains("show") : false,
     modalHTML: cleanCloneHTML(mr),
     auction: (typeof AUC!=="undefined"&&AUC) ? { tile:AUC.tile, bid:AUC.bid, leader:AUC.leader, turn:AUC.turn } : null,
+    debt: (typeof DEBT!=="undefined"&&DEBT) ? { seat:DEBT.seat, amount:DEBT.amount, reason:DEBT.reason, creditor:DEBT.creditor, mode:DEBT.mode } : null,
     diceT: [ (document.getElementById("die1")||{}).style ? document.getElementById("die1").style.transform : "", (document.getElementById("die2")||{}).style ? document.getElementById("die2").style.transform : "" ],
     diceFlat: document.querySelector(".dice-row") ? document.querySelector(".dice-row").classList.contains("flat") : true }));
 }
@@ -1777,7 +2130,7 @@ function applyRemoteState(st){
   G.started=st.started; G.players=st.players; G.cur=st.cur; G.owners=st.owners; G.houses=st.houses; G.mortgaged=st.mortgaged; G.phase=st.phase; G.doubles=st.doubles; G.lastSum=st.lastSum; G.code=st.code||code;
   /* হোস্ট খেলা শুরু করলেই অতিথির ড্রয়ার বন্ধ হয়ে বোর্ড পুরোটা সামনে আসে */
   if(st.started&&!wasStarted) closeDrawers();
-  G.auction=!!st.auction;
+  G.auction=!!st.auction; G.debt=!!st.debt;
   renderAll(st.centerMsg || (st.started ? (st.players[st.cur] ? st.players[st.cur].name+"-এর পালা" : "") : "হোস্ট খেলা সাজাচ্ছেন…"));
   if(st.logHTML!=null){
     var lh=sanitizeHTML(st.logHTML), logEl=document.getElementById("gameLog");
@@ -1798,7 +2151,11 @@ function applyRemoteState(st){
     var mine=NET.decisionSeat!=null&&NET.decisionSeat===NET.mySeat;
     if(mine) NET.localModal=false; /* নিজের সিদ্ধান্তের মডাল লোকাল ফর্মের ওপরে আসবে */
     if(!NET.localModal&&mh!==NET.dismissedModal){
-      if(mr.innerHTML!==mh) mr.innerHTML=mh;
+      if(mr.innerHTML!==mh){
+        var prevM=mr.querySelector(".modal"), prevSc=prevM?prevM.scrollTop:0;
+        mr.innerHTML=mh;
+        var newM=mr.querySelector(".modal"); if(newM&&prevSc) newM.scrollTop=prevSc;
+      }
       if(mh&&!mine)
         /* অন্যের সিদ্ধান্ত/তথ্যের মডাল: দেখা যাবে, কিন্তু বাটন চলবে না (✕ দিয়ে নিজের স্ক্রিনে বন্ধ করা যাবে) */
         Array.prototype.slice.call(mr.querySelectorAll("button")).forEach(function(b){ if(b.id!=="modalX") b.disabled=true; });
@@ -1922,9 +2279,19 @@ function hostOnMessage(conn, msg){
   var sInfo=NET.seats[conn.peer];
   if(!sInfo||!sInfo.online||!G.started) return;
   var seat=sInfo.seat, isTurnSeat=seat===G.cur;
-  if(msg.action==="roll"&&isTurnSeat&&G.phase==="roll"&&!modalOpen()) doRoll();
-  else if(msg.action==="endTurn"&&isTurnSeat&&G.phase==="action"&&!modalOpen()) endTurn();
-  else if(msg.action==="tradePropose"&&isTurnSeat&&!G.auction&&msg.trade){
+  if(msg.action==="roll"&&isTurnSeat&&G.phase==="roll"&&!modalOpen()&&!DEBT) doRoll();
+  else if(msg.action==="endTurn"&&isTurnSeat&&G.phase==="action"&&!modalOpen()&&!DEBT) endTurn();
+  /* নিলাম/ঋণের পপ-আপ থেকে বন্ধক/লাইনম্যান-বিক্রি: সিদ্ধান্ত যার (দরদাতা/ঋণী), শুধু তার আসন থেকেই চলবে */
+  else if(msg.action==="raise"){
+    if(msg.context==="auction"&&typeof AUC!=="undefined"&&AUC&&!AUC.over&&AUC.turn===seat) doRaise(msg.kind, +msg.tile, "auction");
+    else if(msg.context==="debt"&&DEBT&&DEBT.seat===seat) doRaise(msg.kind, +msg.tile, "debt");
+  }
+  else if(msg.action==="payDebt"&&DEBT&&DEBT.seat===seat) payDebt();
+  else if(msg.action==="bankruptDebt"&&DEBT&&DEBT.seat===seat){
+    var bkTarget=DEBT.mode==="negative"?0:DEBT.amount;
+    if(debtShortfall()>0&&G.players[seat].money+raisableTotal(seat)<bkTarget) settleDebtBankrupt();
+  }
+  else if(msg.action==="tradePropose"&&isTurnSeat&&!G.auction&&!DEBT&&msg.trade){
     var tr=msg.trade, partner=+tr.to;
     if(partner>=0&&partner<G.players.length&&partner!==seat&&!G.players[partner].bankrupt){
       var trade={ from:seat, to:partner,
@@ -1937,15 +2304,16 @@ function hostOnMessage(conn, msg){
       if(okMoney&&okProps&&!empty) decideTrade(trade);
     }
   }
-  else if(msg.action==="build"&&isTurnSeat&&!G.auction){ buildChange(+msg.tile, +msg.dir); }
-  else if(msg.action==="mortgage"&&isTurnSeat&&!G.auction){
-    var mi=+msg.tile;
-    if(G.owners[mi]===seat&&!G.mortgaged[mi]&&!(TILES[mi].type==="prop"&&groupTiles(TILES[mi].group).some(function(x){ return (G.houses[x]||0)>0; }))){
-      G.mortgaged[mi]=true; G.players[seat].money+=TILES[mi].price/2;
-      log(G.players[seat].name+" "+TILES[mi].name+" বন্ধক রেখে "+fmt(TILES[mi].price/2)+" পেলেন।"); renderAll();
+  else if(msg.action==="build"&&((isTurnSeat&&!G.auction&&!DEBT)||(+msg.dir<0&&((typeof AUC!=="undefined"&&AUC&&AUC.turn===seat)||(DEBT&&DEBT.seat===seat))))){
+    buildChange(+msg.tile, +msg.dir, seat);
+    if(typeof AUC!=="undefined"&&AUC&&!AUC.over) showAuction(true); else if(DEBT) showDebtDashboard();
+  }
+  else if(msg.action==="mortgage"&&((isTurnSeat&&!G.auction&&!DEBT)||(typeof AUC!=="undefined"&&AUC&&AUC.turn===seat)||(DEBT&&DEBT.seat===seat))){
+    if(mortgageTileFor(seat, +msg.tile)){
+      if(typeof AUC!=="undefined"&&AUC&&!AUC.over) showAuction(true); else if(DEBT) showDebtDashboard();
     }
   }
-  else if(msg.action==="unmortgage"&&isTurnSeat&&!G.auction){
+  else if(msg.action==="unmortgage"&&isTurnSeat&&!G.auction&&!DEBT){
     var ui=+msg.tile, cost=Math.ceil(TILES[ui].price*11/20);
     if(G.owners[ui]===seat&&G.mortgaged[ui]&&G.players[seat].money>=cost){
       G.players[seat].money-=cost; G.mortgaged[ui]=false;
@@ -1998,6 +2366,7 @@ function hostOnDisconnect(conn){
 function resumeBotSeat(seat){
   if(!G.started) return;
   var p=G.players[seat]; if(!p||p.type!=="bot") return;
+  if(DEBT&&DEBT.seat===seat){ botSettleDebt(); return; }
   if(typeof AUC!=="undefined"&&AUC&&!AUC.over&&AUC.turn===seat){ auctionAdvance(); return; }
   if(NET.pendingTrade&&NET.pendingTrade.to===seat&&document.getElementById("trAccept")){
     var tr=NET.pendingTrade;
@@ -2015,7 +2384,7 @@ function resumeBotSeat(seat){
     else { log(p.name+" "+t.name+"-এর ডাক নিলেন না — নিলাম হবে!"); startAuction(i); }
     return;
   }
-  if(document.getElementById("cardOkBtn")){ setTimeout(function(){ if(document.getElementById("cardOkBtn")) closeModal(); }, 800); return; }
+  if(document.getElementById("cardOkBtn")){ setTimeout(function(){ var b=document.getElementById("cardOkBtn"); if(b) b.click(); }, 800); return; }
   maybeBot(); maybeBotAction();
 }
 /* অতিথি: কোড বসিয়ে যোগ দেওয়া — হোস্টকে তাৎক্ষণিক না পেলে কয়েকবার retry হয়
@@ -2187,6 +2556,25 @@ function sendAction(action, extra){
     if(b.hasAttribute&&b.hasAttribute("data-view")){ NET.localModal=true; return; }
     var inScope=b.closest("#modalRoot")||b.closest("#buyBox")||b.id==="jailPayBtn"||b.id==="jailCardBtn";
     if(!inScope) return;
+    /* নিলাম/ঋণের বাক্স থেকে বন্ধক/বিক্রি ও পরিশোধ: টাইল-সহ অর্থবহ অ্যাকশন হোস্টে যায়,
+       হোস্ট আসন যাচাই করে কার্যকর করে সবার ফোনে হালনাগাদ অবস্থা পাঠায় */
+    if(b.hasAttribute&&b.hasAttribute("data-raise-m")||b.hasAttribute&&b.hasAttribute("data-raise-sell")){
+      ev.stopImmediatePropagation(); ev.preventDefault();
+      if(b.disabled) return;
+      b.disabled=true;
+      var isMort=b.hasAttribute("data-raise-m");
+      sendAction("raise", { kind:isMort?"mortgage":"sell", tile:+(isMort?b.getAttribute("data-raise-m"):b.getAttribute("data-raise-sell")), context:b.getAttribute("data-context") });
+      toast("⏳ নির্দেশ পাঠানো হয়েছে — টাকা হালনাগাদ হচ্ছে…");
+      return;
+    }
+    if(b.id==="payDebtBtn"||b.id==="bankruptDebtBtn"){
+      ev.stopImmediatePropagation(); ev.preventDefault();
+      if(b.disabled) return;
+      b.disabled=true;
+      sendAction(b.id==="payDebtBtn"?"payDebt":"bankruptDebt");
+      toast("⏳ সিদ্ধান্ত হোস্টের কাছে পাঠানো হয়েছে…");
+      return;
+    }
     /* নিজের লোকাল ফর্মের বাটন: অর্থবহ অ্যাকশন হিসেবে হোস্টে যায় */
     if(NET.localModal&&b.closest("#modalRoot")){
       if(b.id==="modalX") return; /* লোকালেই বন্ধ হবে */
