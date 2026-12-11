@@ -115,15 +115,20 @@
       .center-mid{ position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.45em; padding:6px; text-align:center; }
       .turn-pill{ display:inline-flex; align-items:center; gap:6px; background:rgba(251,245,230,.85); border:1.5px solid rgba(0,0,0,.25); border-radius:999px; padding:2px 12px 2px 4px; font-weight:800; font-size:clamp(10px, 1.45em, 16px); color:#26351f; }
       .turn-pill .pawn{ width:20px; height:20px; min-width:20px; min-height:20px; font-size:11px; }
-      .dice-row{ display:flex; gap:16px; align-items:center; perspective:640px; perspective-origin:50% 38%; min-height:clamp(48px, 6.4em, 72px); }
-      /* আসল 3D ছক্কা: ছয় মুখের কিউব — সামনে ১, পেছনে ৬, ডানে ৩, বামে ৪, উপরে ২, নিচে ৫; বিপরীত জোড়া ১–৬, ২–৫, ৩–৪ (যোগফল ৭) */
-      .die-scene{ --ds:clamp(32px, 4.8em, 54px); width:var(--ds); height:var(--ds); transform-style:preserve-3d; flex:none; }
-      .die-tilt{ width:100%; height:100%; transform-style:preserve-3d; transform:rotateX(-16deg) rotateY(20deg); }
+      .dice-row{ display:flex; gap:18px; align-items:center; perspective:720px; perspective-origin:50% 30%; min-height:clamp(52px, 6.8em, 78px); }
+      /* আসল 3D ছক্কা: ছয় মুখের কিউব — সামনে ১, পেছনে ৬, ডানে ৩, বামে ৪, উপরে ২, নিচে ৫; বিপরীত জোড়া ১–৬, ২–৫, ৩–৪ (যোগফল ৭)।
+         ফলাফল থাকে কিউবের উপরের মুখে (টেবিলে পড়ে থাকা আসল পাশার মতো) আর ক্যামেরা উপর-তির্যক কোণে থাকে, তাই কোন মুখটা ফলাফল পরিষ্কার বোঝা যায় — সামনের/পাশের মুখ ছোট ও হালকা ছায়াময় দেখায়।
+         এজ sharp নয়: প্রতিটা মুখের কোণা কিউবের ~২৪% গোল, ভেতরে নরম bevel-আলো, পেছনে ভরাট প্যানেল (গোল কোণার ফাঁক দিয়ে ভেতর দেখা যায় না) আর নিচে নরম ছায়া। */
+      .die-scene{ --ds:clamp(34px, 5em, 56px); position:relative; width:var(--ds); height:var(--ds); flex:none; }
+      .die-scene::after{ content:""; position:absolute; left:5%; right:5%; bottom:-10px; height:11px; border-radius:50%; background:radial-gradient(ellipse at center, rgba(18,38,18,.5), rgba(18,38,18,0) 68%); }
+      .die-tilt{ position:relative; z-index:1; width:100%; height:100%; transform-style:preserve-3d; transform:rotateX(-26deg) rotateY(24deg); }
       .cube{ position:relative; width:100%; height:100%; transform-style:preserve-3d; will-change:transform; }
-      .cube .face{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:9%; background:linear-gradient(145deg,#ffffff,#e9e6d8); border:1.5px solid #b3b183; border-radius:5px; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:inset 0 0 10px rgba(60,50,10,.14), inset 0 1px 0 #fff; }
-      .cube .face.top{ background:linear-gradient(145deg,#ffffff,#f2f0e4); }
-      .cube .face.bottom{ background:linear-gradient(145deg,#d8d5c6,#c4c1b2); }
-      .cube .face.left,.cube .face.right{ background:linear-gradient(145deg,#f4f2e8,#dbd8ca); }
+      .cube::before{ content:""; position:absolute; inset:1px; background:#e7e4d3; border-radius:calc(var(--ds)*.24); transform:translateZ(calc(var(--ds)/-2 + 1px)); }
+      .cube .face{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:10%; background:linear-gradient(145deg,#ffffff,#eae7da); border:1px solid rgba(110,105,70,.35); border-radius:calc(var(--ds)*.24); backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:inset 0 0 0 2px rgba(255,255,255,.45), inset 0 7px 10px rgba(255,255,255,.65), inset 0 -8px 12px rgba(60,50,10,.13); }
+      .cube .face.top{ background:linear-gradient(145deg,#ffffff,#f4f1e6); }
+      .cube .face.bottom{ background:linear-gradient(145deg,#d6d3c3,#bfbcab); }
+      .cube .face.left,.cube .face.right{ background:linear-gradient(145deg,#f6f4ea,#dcd9c9); }
+      .cube .face.back{ background:linear-gradient(145deg,#efede1,#d8d5c6); }
       .cube .face.front{ transform:rotateY(0deg) translateZ(calc(var(--ds)/2)); }
       .cube .face.back{ transform:rotateY(180deg) translateZ(calc(var(--ds)/2)); }
       .cube .face.right{ transform:rotateY(90deg) translateZ(calc(var(--ds)/2)); }
@@ -132,7 +137,7 @@
       .cube .face.bottom{ transform:rotateX(-90deg) translateZ(calc(var(--ds)/2)); }
       /* পাশা ছোঁড়া: কিউবের ঘূর্ণন JS (Web Animations) দিয়ে হয় — rollCube দেখুন */
       .cube .face i{ display:flex; align-items:center; justify-content:center; }
-      .cube .face i::after{ content:""; width:62%; height:62%; border-radius:50%; background:radial-gradient(circle at 35% 30%, #555, #141414 70%); opacity:0; box-shadow:inset 0 1px 3px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.5); }
+      .cube .face i::after{ content:""; width:66%; height:66%; border-radius:50%; background:radial-gradient(circle at 35% 30%, #555, #141414 70%); opacity:0; box-shadow:inset 0 1px 3px rgba(0,0,0,.65), 0 1px 0 rgba(255,255,255,.5); }
       .cube .face i.on::after{ opacity:1; }
       .cube .face[data-v="1"] i.on::after{ width:84%; height:84%; }
       .cmsg{ font-size:clamp(9.5px, 1.35em, 15px); font-weight:700; color:#20381f; min-height:2.1em; line-height:1.35; max-width:34em; text-shadow:0 1px 0 rgba(255,255,255,.4); }
@@ -224,7 +229,9 @@
       .modal .mrow{ display:flex; gap:7px; flex-wrap:wrap; margin-top:12px; }
       .modal .mrow button{ flex:1; min-width:110px; }
       /* ভাগ্য/সুযোগ কার্ড: কাগজ উল্টে আসার মতো ফ্লিপ — প্রথমে কার্ডের পিঠ, তারপর ঘুরে মুখ */
-      .flip-wrap{ perspective:900px; }
+      .flip-wrap{ perspective:900px; pointer-events:none; }
+      .modal .mrow{ position:relative; z-index:3; }
+      .draw-card .dc-effect{ margin-top:10px; display:inline-block; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.5); border-radius:999px; padding:3px 13px; font-weight:800; font-size:.92rem; line-height:1.5; }
       .flip-inner{ position:relative; transform-style:preserve-3d; animation:cardFlip .72s cubic-bezier(.25,.75,.3,1) both; }
       @keyframes cardFlip{
         0%{ transform:rotateY(180deg) rotateZ(-4deg) scale(.82) translateY(14px); opacity:.35; }
@@ -405,40 +412,40 @@ var SUJOG = [
   {t:"“খুচরা নেই” বলে ১০ টাকা বেশি নিলেন — কেউ টের পেল না।", e:{k:"money", v:10}},
   {t:"গরুর হাটে ভিড়! বড় বড় ষাঁড় আসছে দলে দলে।", e:{k:"money", v:100}},
   {t:"লাইনম্যানের বুদ্ধি! সে জানাল কোন বাসটা কখন আসবে।", e:{k:"money", v:100}},
-  {t:"সাংবাদিক এলো, ক্যামেরা দেখে সবাই সাধু সেজে গেল — জরিমানা এড়ালেন!", e:{k:"money", v:0}},
-  {t:"ডাকের খবর! পরের নিলামে আপনার পরিচিত লোক আছে — দরে ছাড় পাবেন।", e:{k:"auctionDiscount"}},
+  {t:"সাংবাদিক এলো, ক্যামেরা দেখে সবাই সাধু সেজে গেল — জরিমানা এড়ালেন, হাসিলও আদায় হলো!", e:{k:"money", v:100}},
+  {t:"ডাকের খবর! পরের নিলামে আপনার পরিচিত লোক আছে — দরে ছাড় পাবেন, আগাম বায়নাও পেলেন।", e:{k:"auctionDiscount", m:50}},
   {t:"ট্রাকের বহর এলো! ঘাটে একসঙ্গে ১০ ট্রাক।", e:{k:"money", v:200}},
   {t:"হকারদের স্মার্ট কার্ড দিলেন — মাসের ফি জমা পড়ল।", e:{k:"money", v:100}},
   {t:"বাসের বহর! টার্মিনালে একদিনে ২৪০ বাস।", e:{k:"money", v:150}},
   {t:"সেতুতে যানজট! পদ্মা সেতুতে গাড়ির লাইন লেগেছে।", e:{k:"bonus", v:100}},
-  {t:"জেল-মুক্তির কার্ড — থানার বড়বাবু চেনা লোক!", e:{k:"getout"}},
+  {t:"জেল-মুক্তির কার্ড — থানার বড়বাবু চেনা লোক! সঙ্গে বকশিশ বাবদ কিছু টাকাও মিলল।", e:{k:"getout", m:50}},
   {t:"মাছের মৌসুম! জলমহাল ভরে গেছে মাছে।", e:{k:"money", v:120}},
   {t:"চা-দোকানে আড্ডা — লাইনম্যানদের সব খবর পেলেন।", e:{k:"bonus", v:80}},
   {t:"নবায়ন ছাড়! এই বছর ইজারা নবায়ন ফি মওকুফ।", e:{k:"money", v:100}},
   {t:"বড় গরু এলো হাটে! হাসিল বাবদ বাড়তি পেলেন।", e:{k:"money", v:80}},
-  {t:"রাস্তায় জ্যাম! বাসগুলো ঘণ্টার পর ঘণ্টা দাঁড়িয়ে আছে।", e:{k:"perStation", v:100}}
+  {t:"রাস্তায় জ্যাম! বাসগুলো ঘণ্টার পর ঘণ্টা দাঁড়িয়ে আছে — অপেক্ষার ভাড়া আদায় হলো।", e:{k:"perStation", v:50, m:50}}
 ];
 var BHAGYA = [
   {t:"ভ্রাম্যমাণ আদালত হাজির! অতিরিক্ত হাসিলের জন্য জরিমানা।", e:{k:"money", v:-100}},
-  {t:"ফেরি ১৮ ঘণ্টা বন্ধ! ঘাটের আয় বন্ধ — সবাই আটকে আছে।", e:{k:"skip"}},
+  {t:"ফেরি ১৮ ঘণ্টা বন্ধ! ঘাটের আয় বন্ধ — সবাই আটকে আছে, লোকসানও হলো।", e:{k:"skip", m:-50}},
   {t:"পলো শিকারিরা বিলে নেমেছে! জলমহালের মাছ লুট হয়ে গেল।", e:{k:"money", v:-200}},
-  {t:"লাইনম্যান ধর্মঘট! কেউ চাঁদা তুলতে এলো না।", e:{k:"nocollect"}},
-  {t:"বৃষ্টি! হাট ভেসে গেল — ক্রেতা-বিক্রেতা সব পালাল।", e:{k:"nocollect"}},
+  {t:"লাইনম্যান ধর্মঘট! কেউ চাঁদা তুলতে এলো না — বকেয়া বেতনও গুনতে হলো।", e:{k:"nocollect", m:-40}},
+  {t:"বৃষ্টি! হাট ভেসে গেল — ক্রেতা-বিক্রেতা সব পালাল, মালামালও নষ্ট হলো।", e:{k:"nocollect", m:-40}},
   {t:"উচ্ছেদ অভিযান! ফুটপাতের দোকান তুলে দেওয়া হলো।", e:{k:"money", v:-60}},
   {t:"গরু পারের টোল ১১০-র বদলে ১,৭০০ চাইলেন! ক্রেতা পালিয়ে গেল, উল্টো জরিমানা।", e:{k:"money", v:-50}},
   {t:"ট্রাক আটকে গেল ঘাটে — চালককে চা খাওয়াতে হলো।", e:{k:"money", v:-20}},
-  {t:"ইজারা নবায়ন! প্রতিটি ইজারা-জায়গায় ৳১০ করে ফি দিতে হবে।", e:{k:"perProp", v:-10}},
-  {t:"লাইনম্যানের বেতন দিন — ওদেরও তো সংসার আছে! প্রতিটি লাইনম্যানের জন্য ৳২৫।", e:{k:"perHouse", v:-25}},
+  {t:"ইজারা নবায়ন! প্রতিটি ইজারা-জায়গায় ৳১০ করে ফি, সঙ্গে স্থির ফি ৳৩০ দিতে হবে।", e:{k:"perProp", v:-10, m:-30}},
+  {t:"লাইনম্যানের বেতন দিন — ওদেরও তো সংসার আছে! প্রতিটি লাইনম্যানের জন্য ৳২৫, সঙ্গে বোনাস ৳৩০।", e:{k:"perHouse", v:-25, m:-30}},
   {t:"বিল শুকিয়ে মাছ ধরলেন! পরিবেশ অধিদপ্তরের নোটিশ এলো।", e:{k:"money", v:-150}},
-  {t:"ভ্রাম্যমাণ আদালতে যান! হাসিলের হিসাব মেলেনি।", e:{k:"jail"}},
+  {t:"ভ্রাম্যমাণ আদালতে যান! হাসিলের হিসাব মেলেনি — জরিমানাও গুনতে হলো।", e:{k:"jail", m:-50}},
   {t:"রসিদের বই শেষ! নতুন বই কিনতে হবে।", e:{k:"money", v:-30}},
-  {t:"ডাকের প্রতিদ্বন্দ্বী! পরের নিলামে কঠিন লড়াই হবে — দর বেশি পড়বে।", e:{k:"auctionUp"}},
+  {t:"ডাকের প্রতিদ্বন্দ্বী! পরের নিলামে কঠিন লড়াই হবে — দর বেশি পড়বে, জামানতও জমা দিতে হলো।", e:{k:"auctionUp", m:-50}},
   {t:"সাংবাদিকের ক্যামেরা! খবর হয়ে গেল — সবাই দেখে ফেলেছে।", e:{k:"money", v:-80}},
-  {t:"হাটে মারামারি! হাসিল বন্ধ হয়ে গেল।", e:{k:"nocollect"}},
+  {t:"হাটে মারামারি! হাসিল বন্ধ হয়ে গেল — ভাঙচুরের খরচও এলো।", e:{k:"nocollect", m:-40}},
   {t:"পন্টুন ভেঙে গেল! ঘাট মেরামত করতে হবে।", e:{k:"money", v:-120}},
   {t:"ঈদের পর হাট ফাঁকা! ক্রেতা নেই, বিক্রেতা নেই।", e:{k:"money", v:-50}},
   {t:"পুলিশের চেকপোস্ট! কাগজপত্র দেখাতে হলো।", e:{k:"money", v:-40}},
-  {t:"বাস ধর্মঘট! টার্মিনাল ফাঁকা পড়ে আছে।", e:{k:"nocollect"}}
+  {t:"বাস ধর্মঘট! টার্মিনাল ফাঁকা পড়ে আছে — রক্ষণাবেক্ষণের খরচ তবু গুনতে হলো।", e:{k:"nocollect", m:-40}}
 ];
 </script>
 <script>
@@ -508,12 +515,13 @@ function buildCube(el){
     return '<div class="face '+f[0]+'" data-v="'+f[1]+'">'+cells+"</div>";
   }).join("");
 }
-/* কোন সংখ্যা সামনে আনতে কিউবকে কতটা ঘোরাতে হবে (rotateX, rotateY ডিগ্রি) */
+/* FACE_ROT: কোন সংখ্যা সামনে আনতে কিউবকে কতটা ঘোরাতে হবে (rotateX, rotateY ডিগ্রি)।
+   ফলাফল সামনে নয় — উপরে থাকে: cubeTransform-এ বাড়তি rotateX(+90°) যোগ করে সামনের মুখটাকে উপরে তোলা হয়, তাই থামার পর উপরের মুখের পিপই ফলাফল (আসল পাশা যেভাবে পড়ে থাকে) */
 var FACE_ROT={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]};
 var cubeSpin=[{x:0,y:0},{x:0,y:0}];
 function cubeTransform(idx,val){
   var r=FACE_ROT[val], s=cubeSpin[idx];
-  return "translateY(0px) scale(1) rotateX("+(s.x+r[0])+"deg) rotateY("+(s.y+r[1])+"deg)";
+  return "translateY(0px) scale(1) rotateX("+(s.x+r[0]+90)+"deg) rotateY("+(s.y+r[1])+"deg)";
 }
 buildCube($("die1")); buildCube($("die2"));
 $("die1").style.transform=cubeTransform(0,5);
@@ -633,11 +641,13 @@ function rollCube(el, idx, val, dur, done){
   var from=el.style.transform||cubeTransform(idx,1);
   s.x+=720; s.y+=720;
   var to=cubeTransform(idx,val);
+  /* মাঝের ফ্রেমগুলোও চূড়ান্ত ঘূর্ণন (TX,TY) থেকেই হিসাব হয়, যাতে শেষে হঠাৎ লাফ না দিয়ে কিউবটা ঠিক উপরের-মুখ অবস্থানে এসে থামে */
+  var r=FACE_ROT[val], TX=s.x+r[0]+90, TY=s.y+r[1];
   var anim=el.animate([
     { transform:from },
-    { transform:"translateY(-30px) scale(1.13) rotateX("+(s.x-430)+"deg) rotateY("+(s.y-280)+"deg)", offset:.32 },
-    { transform:"translateY(-9px) scale(1.04) rotateX("+(s.x-150)+"deg) rotateY("+(s.y-120)+"deg)", offset:.64 },
-    { transform:"translateY(2px) scale(.98) rotateX("+(s.x-22)+"deg) rotateY("+(s.y-16)+"deg)", offset:.86 },
+    { transform:"translateY(-30px) scale(1.13) rotateX("+(TX-430)+"deg) rotateY("+(TY-280)+"deg)", offset:.32 },
+    { transform:"translateY(-9px) scale(1.04) rotateX("+(TX-150)+"deg) rotateY("+(TY-120)+"deg)", offset:.64 },
+    { transform:"translateY(2px) scale(.98) rotateX("+(TX-22)+"deg) rotateY("+(TY-16)+"deg)", offset:.86 },
     { transform:to }
   ],{ duration:dur, easing:"cubic-bezier(.22,.9,.32,1)", fill:"forwards" });
   anim.onfinish=function(){ el.style.transform=to; anim.cancel(); done(); };
@@ -845,27 +855,36 @@ function drawCard(p, kind){
   var deck = kind==="sujog" ? G.sujogDeck : G.bhagyaDeck;
   if(!deck.length){ var src=kind==="sujog"?SUJOG:BHAGYA; for(var k=0;k<src.length;k++) deck.push(k); shuffle(deck); }
   var card=(kind==="sujog"?SUJOG:BHAGYA)[deck.pop()];
-  applyCard(p, card);
-  log(p.name+" "+(kind==="sujog"?"সুযোগ":"ভাগ্য")+" কার্ড তুললেন: "+card.t);
+  var effectTxt=applyCard(p, card);
+  log(p.name+" "+(kind==="sujog"?"সুযোগ":"ভাগ্য")+" কার্ড তুললেন: "+card.t+(effectTxt?" — প্রভাব: "+effectTxt:""));
   /* বোর্ডের ডেকটা আগে উঠে আসে, তারপর কার্ডটা কাগজের মতো উল্টে বের হয় */
   var deckEl=document.querySelector(kind==="sujog"?".deck-sujog":".deck-bhagya");
   if(deckEl){ deckEl.classList.remove("deck-draw"); void deckEl.offsetWidth; deckEl.classList.add("deck-draw"); setTimeout(function(){ deckEl.classList.remove("deck-draw"); },850); }
-  openModal("", '<div class="flip-wrap"><div class="flip-inner"><div class="flip-back '+kind+'"><span class="fb-icon">'+(kind==="sujog"?"❓":"🎁")+'</span><span>'+(kind==="sujog"?"সুযোগ গ্রহণ":"ভাগ্য পরীক্ষা")+'</span></div><div class="draw-card '+kind+'"><div class="dc-t">'+(kind==="sujog"?"❓ সুযোগ গ্রহণ":"🎁 ভাগ্য পরীক্ষা")+'</div><p>'+esc(card.t)+'</p></div></div></div><div class="mrow"><button class="primary" onclick="document.getElementById(\'modalX\').click()">ঠিক আছে</button></div>');
-  if(p.type==="bot") setTimeout(function(){ if(modalOpen()) closeModal(); },1000);
+  openModal("", '<div class="flip-wrap"><div class="flip-inner"><div class="flip-back '+kind+'"><span class="fb-icon">'+(kind==="sujog"?"❓":"🎁")+'</span><span>'+(kind==="sujog"?"সুযোগ গ্রহণ":"ভাগ্য পরীক্ষা")+'</span></div><div class="draw-card '+kind+'"><div class="dc-t">'+(kind==="sujog"?"❓ সুযোগ গ্রহণ":"🎁 ভাগ্য পরীক্ষা")+'</div><p>'+esc(card.t)+'</p>'+(effectTxt?'<div class="dc-effect">প্রভাব: '+esc(effectTxt)+"</div>":"")+'</div></div></div><div class="mrow"><button class="primary" id="cardOkBtn">ঠিক আছে</button></div>');
+  /* বাটন: inline onclick নয় — বাকি সব পপ-আপের মতোই JS দিয়ে হ্যান্ডলার বসানো হয় (inline হ্যান্ডলারই ছিল কাজ না করার কারণ)। ক্লিক করলেই এফেক্ট প্রয়োগ-হওয়া কার্ডের পপ-আপ বন্ধ হয়ে খেলা এগোয় */
+  $("cardOkBtn").onclick=function(){ closeModal(); };
+  if(p.type==="bot") setTimeout(function(){ if(modalOpen()) closeModal(); },1500);
   renderAll();
 }
+/* প্রতিটা কার্ডেরই বাস্তব এফেক্ট থাকে: e.m হলো নিশ্চিত তাৎক্ষণিক লাভ/জরিমানা, তার ওপর k-ভিত্তিক বিশেষ এফেক্ট।
+   ফেরত দেয় মানুষের পড়ার মতো প্রভাব-সারসংক্ষেপ — কার্ডে ও লগে দেখানো হয়, যাতে কী হলো পরিষ্কার বোঝা যায় */
 function applyCard(p, card){
-  var e=card.e, pi=G.players.indexOf(p);
+  var e=card.e, pi=G.players.indexOf(p), before=p.money, notes=[];
+  if(e.m) p.money+=e.m;
   if(e.k==="money"||e.k==="bonus") p.money+=e.v;
   else if(e.k==="perProp") p.money+=e.v*ownedTiles(pi).length;
   else if(e.k==="perHouse") p.money+=e.v*totalHouses(pi);
   else if(e.k==="perStation") p.money+=e.v*stationCount(pi);
-  else if(e.k==="getout") p.getOut++;
-  else if(e.k==="skip") p.skip=true;
-  else if(e.k==="nocollect") p.noCollect=true;
-  else if(e.k==="jail") sendToJail(p);
-  else if(e.k==="auctionDiscount") p.auctionMod=-50;
-  else if(e.k==="auctionUp") p.auctionMod=50;
+  else if(e.k==="getout"){ p.getOut++; notes.push("জেল-মুক্তি কার্ড পেলেন"); }
+  else if(e.k==="skip"){ p.skip=true; notes.push("পরের চাল বসে থাকতে হবে"); }
+  else if(e.k==="nocollect"){ p.noCollect=true; notes.push("পরের বার অন্যের কাছ থেকে চাঁদা আদায় বন্ধ থাকবে"); }
+  else if(e.k==="jail"){ sendToJail(p); notes.push("থানা-হাজতে যেতে হলো"); }
+  else if(e.k==="auctionDiscount"){ p.auctionMod=-50; notes.push("পরের নিলামে জিতলে "+fmt(50)+" ছাড়"); }
+  else if(e.k==="auctionUp"){ p.auctionMod=50; notes.push("পরের নিলামে জিতলে বাড়তি "+fmt(50)+" লাগবে"); }
+  var delta=p.money-before;
+  if(delta>0) notes.unshift("+"+fmt(delta)+" লাভ হলো");
+  else if(delta<0) notes.unshift(fmt(delta)+" জরিমানা/খরচ হলো");
+  return notes.join(" • ");
 }
 
 /* ================= বিবরণ / প্রোফাইল ================= */
