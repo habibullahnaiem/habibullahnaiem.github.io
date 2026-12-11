@@ -111,7 +111,12 @@
       /* ---------- Board centre (নমুনা গেমের মতো: তির্যক ব্যানার + তির্যক ডেক + মাঝখানে পাশা) ---------- */
       .center{ grid-column:2/11; grid-row:2/11; position:relative; background:var(--cell); overflow:hidden; }
       .board-banner{ position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; z-index:0; overflow:hidden; }
-      .board-banner span{ transform:rotate(-45deg); font-family:"Tiro Bangla","Noto Serif Bengali",Georgia,serif; font-weight:800; font-size:3.1em; letter-spacing:.04em; white-space:nowrap; color:rgba(27,80,40,.34); text-shadow:0 1px 0 rgba(255,255,255,.35); }
+      /* নমুনা ১: টাকার নোটের খোদাই ফ্রেম — হালকা সবুজ-ক্রিম প্লেট, দ্বৈত গাঢ় সবুজ বর্ডার,
+         বাইরে ফাঁক রেখে পাতলা আউটলাইন, ভিতরে আরেকটা পাতলা সবুজ রেখা (inset ছায়া) */
+      .board-banner span{ transform:rotate(-45deg); font-family:"Tiro Bangla","Noto Serif Bengali",Georgia,serif; font-weight:800; font-size:2.9em; line-height:1.3; letter-spacing:.04em; white-space:nowrap; color:#14532d; text-shadow:0 1px 0 rgba(255,255,255,.55);
+        background:#e8f5d8; padding:.34em .78em .44em; border:.13em double #14532d; border-radius:.14em;
+        outline:1.5px solid rgba(20,83,45,.72); outline-offset:.13em;
+        box-shadow:inset 0 0 0 .08em #e8f5d8, inset 0 0 0 .12em rgba(20,83,45,.5), 0 .12em .3em rgba(20,60,30,.28); }
       .deck-card{ position:absolute; width:27%; aspect-ratio:1.6; padding:4px; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,.45); color:#fff; font-family:"Tiro Bangla","Noto Serif Bengali",Georgia,serif; font-weight:800; z-index:0; pointer-events:none; }
       .deck-card .dc-in{ height:100%; border:1.5px solid rgba(255,255,255,.78); border-radius:3px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:2px; }
       .deck-card .dc-icon{ font-size:1.6em; line-height:1.3; }
@@ -330,7 +335,7 @@
         .tile .houses{ font-size:clamp(5.8px,.78em,10px); }
         .tile .tokens{ bottom:11px; }
         .pawn{ min-width:15px; min-height:15px; }
-        .board-banner span{ font-size:2.7em; }
+        .board-banner span{ font-size:2.45em; padding:.32em .66em .42em; }
         .deck-card{ width:25%; }
         .deck-card .dc-icon{ font-size:1.45em; }
         .deck-card .dc-name{ font-size:clamp(8px,1.35em,16px); }
