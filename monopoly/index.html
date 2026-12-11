@@ -994,63 +994,84 @@
 </script>
 <script>
 "use strict";
-/* ================= ডেটা: বোর্ডের ৪০ ঘর (বিভাগ-ভিত্তিক চার পাশ, দাম ৳৬০ → ৳৪০০) =================
-   নিচে রংপুর · বামে রাজশাহী · উপরে চট্টগ্রাম · ডানে ঢাকা; প্রত্যেক পাশের টোল সেই বিভাগের সেতু/টানেল */
+/* ================= ডেটা: বোর্ডের ৪০ ঘর (দাম ৳৬০ → ৳৪০০) =================
+   ২২টি ইজারা-ঘরে কমন নাম — নাম দেখেই সবাই নিজের এলাকার বাজার মনে করবে;
+   সঙ্গে চাঁদা-আলোচিত বিখ্যাত নাম (বুড়িরহাট, গুলিস্তান, আমিনবাজার, শনির আখড়া)।
+   এরিয়া রঙ দিয়ে চেনা যায়; প্রত্যেক পাশের টোল সেতুতে। */
 var GROUPS = {
-  brown:{name:"রংপুর", color:"#8d5a2b", house:50},
-  lblue:{name:"রংপুর", color:"#7ec3e8", house:50},
-  pink:{name:"রাজশাহী", color:"#d93a96", house:100},
-  orange:{name:"রাজশাহী", color:"#f28c13", house:100},
-  red:{name:"চট্টগ্রাম", color:"#e53935", house:150},
-  yellow:{name:"চট্টগ্রাম", color:"#f2c618", house:150},
-  green:{name:"ঢাকা", color:"#2e9e4f", house:200},
-  purple:{name:"ঢাকা", color:"#5e35b1", house:200}
+  brown:{name:"বাদামি", color:"#8d5a2b", house:50},
+  lblue:{name:"আকাশি", color:"#7ec3e8", house:50},
+  pink:{name:"গোলাপি", color:"#d93a96", house:100},
+  orange:{name:"কমলা", color:"#f28c13", house:100},
+  red:{name:"লাল", color:"#e53935", house:150},
+  yellow:{name:"হলুদ", color:"#f2c618", house:150},
+  green:{name:"সবুজ", color:"#2e9e4f", house:200},
+  purple:{name:"বেগুনি", color:"#5e35b1", house:200}
 };
 /* rents: [মূল, লাইনম্যান ১, ২, ৩, ৪, টোল প্লাজা] */
 function T(o){ return o; }
 var TILES = [
   T({type:"go", name:"ইজারা অফিস", icon:"🏛️"}),
-  T({type:"prop", name:"বুড়িরহাট", group:"brown", price:60, rents:[2,10,30,90,160,250], fact:"রংপুরের বিখ্যাত গরুর হাট; সরকারি হাসিল: গরু ৳৬০০, ছাগল ৳২০০ (শুধু ক্রেতা)"}),
+  T({type:"prop", name:"বুড়িরহাট", group:"brown", price:60, rents:[2,10,30,90,160,250], fact:"রংপুরের বিখ্যাত গরুর হাট; সরকারি হাসিল: গরু ৳৬০০, ছাগল ৳২০০ (শুধু ক্রেতা) — হাসিল বেশি আদায়ে জরিমানার খবরও এসেছে"}),
   T({type:"bhagya", name:"ভাগ্য পরীক্ষা", icon:"🎁"}),
-  T({type:"prop", name:"ধাপেরহাট", group:"brown", price:60, rents:[4,20,60,180,320,450], fact:"উত্তরাঞ্চলের জলপাইয়ের বড় পাইকারি বাজার"}),
+  T({type:"prop", name:"হাটখোলা", group:"brown", price:60, rents:[4,20,60,180,320,450], fact:"হাট বসার খোলা মাঠ — প্রায় প্রতিটি শহরেই একটা হাটখোলা আছে"}),
   T({type:"tax", name:"রাজস্ব-কর", icon:"🧾", amount:200}),
   T({type:"station", name:"তিস্তা সেতু টোল", price:200, fact:"চাঁদা নিয়ম — ১টি টোল-ঘর: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০"}),
-  T({type:"prop", name:"রাণীরবন্দর হাট", group:"lblue", price:100, rents:[6,30,90,270,400,550], fact:"দিনাজপুর; উত্তরবঙ্গের সবচেয়ে বড় পশুর হাটগুলোর একটি"}),
+  T({type:"prop", name:"স্টেশন বাজার", group:"lblue", price:100, rents:[6,30,90,270,400,550], fact:"রেলস্টেশনের পাশের বাজার — ট্রেন থামলেই গাড়ি আর যাত্রীর ভিড়"}),
   T({type:"sujog", name:"সুযোগ গ্রহণ", icon:"❓"}),
-  T({type:"prop", name:"নীলফামারী বড় বাজার", group:"lblue", price:100, rents:[6,30,90,270,400,550], fact:"নীলফামারী জেলার প্রধান বাজার"}),
-  T({type:"prop", name:"কুড়িগ্রাম বাজার", group:"lblue", price:120, rents:[8,40,100,300,450,600], fact:"কুড়িগ্রাম জেলার প্রধান বাজার"}),
+  T({type:"prop", name:"আনন্দ বাজার", group:"lblue", price:100, rents:[6,30,90,270,400,550], fact:"নামে আনন্দ — প্রায় সব এলাকাতেই এমন নামের বাজার মেলে"}),
+  T({type:"prop", name:"সিটি হাট", group:"lblue", price:120, rents:[8,40,100,300,450,600], fact:"শহরের আধুনিক হাট — নামটা এখন সব জায়গাতেই চেনা"}),
   T({type:"jail", name:"থানা-হাজত", sub:"পরিদর্শক", icon:"🔒"}),
-  T({type:"prop", name:"সাহেব বাজার", group:"pink", price:140, rents:[10,50,150,450,625,750], fact:"রাজশাহী শহরের প্রধান বাজার"}),
+  T({type:"prop", name:"রাজাবাজার", group:"pink", price:140, rents:[10,50,150,450,625,750], fact:"রাজা-নামের বাজার — দেশের নানা শহরেই আছে"}),
   T({type:"utility", name:"নেসকো", price:150, fact:"রাতের দোকানে অবৈধ বিদ্যুৎ সংযোগের অভিযোগ থেকে"}),
-  T({type:"prop", name:"মহাস্থান পশুর হাট", group:"pink", price:140, rents:[10,50,150,450,625,750], fact:"বগুড়ার বিখ্যাত পশুর হাট; সরকারি হাসিল: বড় গরু ৳৮০০, ছোট ৳৬০০ (শুধু ক্রেতা)"}),
-  T({type:"prop", name:"কানসাট আমের বাজার", group:"pink", price:160, rents:[12,60,180,500,700,900], fact:"চাঁপাইনবাবগঞ্জ; জেলার বৃহত্তম আমের বাজার"}),
+  T({type:"prop", name:"রাজারহাট", group:"pink", price:140, rents:[10,50,150,450,625,750], fact:"রাজার হাট — উত্তরবঙ্গসহ নানা এলাকায় পরিচিত নাম"}),
+  T({type:"prop", name:"আলমডাঙ্গা হাট", group:"pink", price:160, rents:[12,60,180,500,700,900], fact:"চুয়াডাঙ্গার আলমডাঙ্গার পরিচিত হাট"}),
   T({type:"station", name:"লালন শাহ সেতু টোল", price:200, fact:"চাঁদা নিয়ম — ১টি টোল-ঘর: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০"}),
-  T({type:"prop", name:"সাতমাথা বাজার", group:"orange", price:180, rents:[14,70,200,550,750,950], fact:"বগুড়া শহরের কেন্দ্রীয় মোড়-বাজার"}),
+  T({type:"prop", name:"গাংনী বাজার", group:"orange", price:180, rents:[14,70,200,550,750,950], fact:"মেহেরপুরের গাংনীর প্রধান বাজার"}),
   T({type:"bhagya", name:"ভাগ্য পরীক্ষা", icon:"🎁"}),
-  T({type:"prop", name:"পাবনা বড় বাজার", group:"orange", price:180, rents:[14,70,200,550,750,950], fact:"পাবনা জেলার প্রধান বাজার"}),
-  T({type:"prop", name:"সিরাজগঞ্জ বড় বাজার", group:"orange", price:200, rents:[16,80,220,600,800,1000], fact:"সিরাজগঞ্জ জেলার প্রধান বাজার"}),
+  T({type:"prop", name:"ফিশারি ঘাট", group:"orange", price:180, rents:[14,70,200,550,750,950], fact:"মাছের ঘাট — ভোরে মাছের ট্রাক আর বরফের গাড়ির ভিড়"}),
+  T({type:"prop", name:"বন্দরবাজার", group:"orange", price:200, rents:[16,80,220,600,800,1000], fact:"সিলেটের প্রধান বাণিজ্যকেন্দ্র — নামটা সারা দেশেই চেনা"}),
   T({type:"rest", name:"চা-দোকান", sub:"বিশ্রাম", icon:"☕"}),
-  T({type:"prop", name:"খাতুনগঞ্জ", group:"red", price:220, rents:[18,90,250,700,875,1050], fact:"চট্টগ্রামের পাইকারি মোকাম; দেশের মুদি মালের সবচেয়ে বড় পাইকারি বাজার"}),
+  T({type:"prop", name:"পুরান বাজার", group:"red", price:220, rents:[18,90,250,700,875,1050], fact:"পুরনো শহরের বাজার — প্রায় সব জেলাতেই একটা করে আছে"}),
   T({type:"sujog", name:"সুযোগ গ্রহণ", icon:"❓"}),
-  T({type:"prop", name:"রিয়াজউদ্দিন বাজার", group:"red", price:220, rents:[18,90,250,700,875,1050], fact:"চট্টগ্রাম শহরের বড় বাজার"}),
-  T({type:"prop", name:"কুমিল্লা বড় বাজার", group:"red", price:240, rents:[20,100,300,750,925,1100], fact:"কুমিল্লা জেলার প্রধান বাজার"}),
+  T({type:"prop", name:"চকবাজার", group:"red", price:220, rents:[18,90,250,700,875,1050], fact:"পুরান ঢাকার বিখ্যাত বাজার; চকবাজার নামটা অন্য শহরেও মেলে"}),
+  T({type:"prop", name:"আতাইকুলা হাট", group:"red", price:240, rents:[20,100,300,750,925,1100], fact:"পাবনার আতাইকুলার পরিচিত হাট"}),
   T({type:"station", name:"শাহ আমানত সেতু টোল", price:200, fact:"চাঁদা নিয়ম — ১টি টোল-ঘর: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০"}),
-  T({type:"prop", name:"মাইজদী বাজার", group:"yellow", price:260, rents:[22,110,330,800,975,1150], fact:"নোয়াখালীর প্রধান বাজার"}),
-  T({type:"prop", name:"কক্সবাজার বাজার", group:"yellow", price:260, rents:[22,110,330,800,975,1150], fact:"কক্সবাজার জেলার প্রধান বাজার"}),
+  T({type:"prop", name:"বড় বাজার", group:"yellow", price:260, rents:[22,110,330,800,975,1150], fact:"নামেই বড় — দেশের অন্তত আট জেলায় হুবহু এই নামের বাজার আছে"}),
+  T({type:"prop", name:"সাহেব বাজার", group:"yellow", price:260, rents:[22,110,330,800,975,1150], fact:"রাজশাহী শহরের প্রধান বাজার"}),
   T({type:"utility", name:"ওয়াসা", price:150}),
-  T({type:"prop", name:"চাঁদপুর বড় বাজার", group:"yellow", price:280, rents:[24,120,360,850,1025,1200], fact:"চাঁদপুর জেলার প্রধান বাজার"}),
+  T({type:"prop", name:"মহাস্থান হাট", group:"yellow", price:280, rents:[24,120,360,850,1025,1200], fact:"বগুড়ার মহাস্থানের বিখ্যাত হাট; সরকারি হাসিল: বড় গরু ৳৮০০, ছোট ৳৬০০ (শুধু ক্রেতা)"}),
   T({type:"gotojail", name:"ভ্রাম্যমাণ আদালতে যাও", icon:"⚖️"}),
-  T({type:"prop", name:"কারওয়ান বাজার", group:"green", price:300, rents:[26,130,390,900,1100,1275], fact:"ঢাকার সবচেয়ে বড় কাঁচাবাজার"}),
-  T({type:"prop", name:"বাবুরহাট", group:"green", price:300, rents:[26,130,390,900,1100,1275], fact:"নরসিংদীর বিখ্যাত কাপড়ের হাট"}),
+  T({type:"prop", name:"আমিনবাজার", group:"green", price:300, rents:[26,130,390,900,1100,1275], fact:"ঢাকায় ঢোকার পশ্চিম মুখ; পশুবাহী ট্রাক থামিয়ে টাকা নেওয়ার অভিযোগ খবরে এসেছে"}),
+  T({type:"prop", name:"শনির আখড়া", group:"green", price:300, rents:[26,130,390,900,1100,1275], fact:"ঢাকার দক্ষিণ প্রবেশমুখ; গাড়ি আটকে টোলের নামে চাঁদা আদায়ের প্রতিবেদন খবরে এসেছে"}),
   T({type:"bhagya", name:"ভাগ্য পরীক্ষা", icon:"🎁"}),
-  T({type:"prop", name:"করটিয়া হাট", group:"green", price:320, rents:[28,150,450,1000,1200,1400], fact:"টাঙ্গাইলের বিখ্যাত হাট; টাঙ্গাইল শাড়ির জন্য পরিচিত"}),
+  T({type:"prop", name:"নিউমার্কেট", group:"green", price:320, rents:[28,150,450,1000,1200,1400], fact:"ঢাকার বিখ্যাত নিউমার্কেট — প্রতিটি বড় শহরেই এমন নাম আছে"}),
   T({type:"station", name:"পদ্মা সেতু টোল", price:200, fact:"চাঁদা নিয়ম — ১টি টোল-ঘর: ৳২৫, ২টি: ৳৫০, ৩টি: ৳১০০, ৪টি: ৳২০০"}),
   T({type:"sujog", name:"সুযোগ গ্রহণ", icon:"❓"}),
-  T({type:"prop", name:"বনানী", group:"purple", price:350, rents:[35,175,500,1100,1300,1500], fact:"ঢাকার অভিজাত এলাকা"}),
+  T({type:"prop", name:"গুলিস্তান", group:"purple", price:350, rents:[35,175,500,1100,1300,1500], fact:"ঢাকার প্রাণকেন্দ্র; রসিদ দিয়ে গাড়ি থেকে টোল আদায় নিয়ে খবরে বিতর্ক হয়েছে"}),
   T({type:"tax", name:"বিলাস-কর", icon:"💎", amount:100}),
-  T({type:"prop", name:"গুলশান", group:"purple", price:400, rents:[50,200,600,1400,1700,2000], fact:"ঢাকার সবচেয়ে অভিজাত এলাকা — বোর্ডের সবচেয়ে দামি জায়গা"})
+  T({type:"prop", name:"কারওয়ান বাজার", group:"purple", price:400, rents:[50,200,600,1400,1700,2000], fact:"ঢাকার সবচেয়ে বড় কাঁচাবাজার — বোর্ডের সবচেয়ে দামি জায়গা"})
 ];
 
+
+/* পুরনো নামের বোর্ডে সেভ করা খেলা/লগ লোড হলে নামগুলো নতুন নামে বদলে যায় —
+   মালিকানা/বন্ধক ঘরের অবস্থান (index) দিয়ে থাকে, তাই অবস্থা অক্ষত থাকে।
+   একবারে (single-pass) বদলানো হয়, যাতে এক ঘরের নতুন নাম আরেক ঘরের
+   পুরনো নামের সঙ্গে মিললেও জোড়া গুলিয়ে না যায়। */
+var OLD_TILE_NAMES = {
+  "ধাপেরহাট":"হাটখোলা", "রাণীরবন্দর হাট":"স্টেশন বাজার", "নীলফামারী বড় বাজার":"আনন্দ বাজার",
+  "কুড়িগ্রাম বাজার":"সিটি হাট", "সাহেব বাজার":"রাজাবাজার", "মহাস্থান পশুর হাট":"রাজারহাট",
+  "কানসাট আমের বাজার":"আলমডাঙ্গা হাট", "সাতমাথা বাজার":"গাংনী বাজার", "পাবনা বড় বাজার":"ফিশারি ঘাট",
+  "সিরাজগঞ্জ বড় বাজার":"বন্দরবাজার", "খাতুনগঞ্জ":"পুরান বাজার", "রিয়াজউদ্দিন বাজার":"চকবাজার",
+  "কুমিল্লা বড় বাজার":"আতাইকুলা হাট", "মাইজদী বাজার":"বড় বাজার", "কক্সবাজার বাজার":"সাহেব বাজার",
+  "চাঁদপুর বড় বাজার":"মহাস্থান হাট", "কারওয়ান বাজার":"আমিনবাজার", "বাবুরহাট":"শনির আখড়া",
+  "করটিয়া হাট":"নিউমার্কেট", "বনানী":"গুলিস্তান", "গুলশান":"কারওয়ান বাজার"
+};
+var _oldNameRe = new RegExp(Object.keys(OLD_TILE_NAMES).sort(function(a,b){ return b.length-a.length; }).join("|"), "g");
+function renameOldNames(txt){
+  if(!txt || typeof txt!=="string") return txt;
+  return txt.replace(_oldNameRe, function(m){ return OLD_TILE_NAMES[m]; });
+}
 /* ================= কার্ড: সুযোগ গ্রহণ ২০ + ভাগ্য পরীক্ষা ২০ ================= */
 var SUJOG = [
   {t:"ঈদ এলো! গরুবোঝাই ট্রাকের লাইন বাজারের গেটে — প্রতিটি গাড়ি থেকেই বৈধ কর আদায়!", e:{k:"bonus", v:200}},
@@ -2974,6 +2995,9 @@ function continueSaved(mode){
    সিদ্ধান্ত (কেনা/নিলাম/ঋণ) আবার সামনে আসে */
 function loadGameState(s, opts){
   opts=opts||{};
+  /* পুরনো বোর্ডের সেভ হলে লগ/বার্তা/ঋণের কারণে পুরনো নাম নতুন নামে বদলে নেওয়া হয় */
+  s.logHTML=renameOldNames(s.logHTML); s.centerMsg=renameOldNames(s.centerMsg);
+  if(s.debt) s.debt.reason=renameOldNames(s.debt.reason);
   var mySeat=(opts.mySeat!=null?opts.mySeat:(s.mySeat!=null?s.mySeat:0));
   DEBT=null; AUC=null; pendingBuyTile=null; NET.pendingTrade=null;
   NET.prevDecision=null; NET.dismissedModal=null; NET.localModal=false; NET.migrateSave=null;
@@ -3245,6 +3269,10 @@ function scheduleBroadcast(){
 setInterval(function(){ if(NET.isHost) broadcastState(); }, 1500);
 function applyRemoteState(st){
   NET.mode="online"; hideHome();
+  st.logHTML=renameOldNames(st.logHTML); st.centerMsg=renameOldNames(st.centerMsg);
+  st.buyHTML=renameOldNames(st.buyHTML); st.modalHTML=renameOldNames(st.modalHTML);
+  if(st.debt) st.debt.reason=renameOldNames(st.debt.reason);
+  if(st.decision){ st.decision.title=renameOldNames(st.decision.title); st.decision.detail=renameOldNames(st.decision.detail); }
   NET.lastStateAt=Date.now(); NET.hostLostWarned=false; NET.connLost=false; NET.bannerText=null;
   if(st.lobby) NET.lobby=st.lobby;
   var di=st.decision||(st.decisionSeat!=null?{ seat:st.decisionSeat, kind:st.decisionKind, title:"", detail:"", note:"" }:null);
