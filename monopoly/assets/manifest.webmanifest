@@ -1,0 +1,38 @@
+{
+ "background_color": "#0e1017",
+ "categories": [
+  "games",
+  "entertainment"
+ ],
+ "description": "বাজারের ইজারা, গেটে টোল আর পাশার মজার খেলা — হোম স্ক্রিনে যোগ করলে ডেটা ছাড়াই খেলা যায়।",
+ "dir": "ltr",
+ "display": "standalone",
+ "icons": [
+  {
+   "purpose": "any",
+   "sizes": "192x192",
+   "src": "icon-192.png",
+   "type": "image/png"
+  },
+  {
+   "purpose": "any",
+   "sizes": "512x512",
+   "src": "icon-512.png",
+   "type": "image/png"
+  },
+  {
+   "purpose": "maskable",
+   "sizes": "512x512",
+   "src": "icon-maskable-512.png",
+   "type": "image/png"
+  }
+ ],
+ "id": "../",
+ "lang": "bn",
+ "name": "চাঁদা নেওয়ার মজার খেলা",
+ "orientation": "any",
+ "scope": "../",
+ "short_name": "চাঁদা খেলা",
+ "start_url": "../",
+ "theme_color": "#0e1017"
+}
