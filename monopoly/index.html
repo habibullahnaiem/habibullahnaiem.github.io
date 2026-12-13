@@ -633,6 +633,16 @@
       @media (prefers-reduced-motion:reduce){ .quick-spin{ animation:none; } }
       .quick-count{ font-size:1.15rem; font-weight:800; margin:10px 0 2px; }
       .quick-sub{ color:var(--muted); font-size:.94rem; line-height:1.6; margin:0; }
+      /* 🤖 Quick Play বট টগল */
+      .quick-bot-toggle{ width:100%; display:flex; align-items:center; gap:12px; text-align:left; margin-top:12px; padding:.7rem .8rem; border-radius:12px; min-height:3.4rem; }
+      .quick-bot-toggle .qbt-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+      .quick-bot-toggle .qbt-txt b{ font-size:1rem; }
+      .quick-bot-toggle .qbt-txt small{ font-size:.84rem; font-weight:400; color:var(--muted); line-height:1.45; }
+      .qbt-switch{ flex:none; width:52px; height:30px; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid var(--edge); position:relative; transition:background .2s ease; }
+      .qbt-knob{ position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#cfcbd8; transition:left .2s ease, background .2s ease; }
+      .quick-bot-toggle.on .qbt-switch{ background:linear-gradient(135deg,#f2b544,#f29b2c); }
+      .quick-bot-toggle.on .qbt-knob{ left:25px; background:#fff; }
+      @media (prefers-reduced-motion:reduce){ .qbt-switch,.qbt-knob{ transition:none; } }
       .offline-guide{ margin:0 0 10px; padding:10px 12px; border:1px solid rgba(229,72,77,.5); border-radius:12px; background:rgba(229,72,77,.1); font-size:.9rem; line-height:1.6; }
       /* 📶 একই Wi-Fi / হটস্পট: ধাপের তালিকা + হোস্ট/অতিথি বড় বাটন;
          রুম-কার্ডে এই মোডে QR ও কোড বড় — পাশের ফোন থেকে স্ক্যান সহজ */
@@ -758,7 +768,7 @@
               <span class="mode-ico quick" aria-hidden="true">⚡</span>
               <span class="mode-txt">
                 <span class="mode-name">Quick Play — র‍্যান্ডম খেলোয়াড়</span>
-                <span class="mode-desc">এক চাপেই অচেনা খেলোয়াড়দের সঙ্গে ম্যাচ — লোক না জুটলে বট ভরে খেলা শুরু। ইন্টারনেট লাগবে।</span>
+                <span class="mode-desc">এক চাপেই অচেনা খেলোয়াড়দের সঙ্গে ম্যাচ — বট নেওয়ার অপশন চালু থাকলে লোক না জুটলে বট ভরে খেলা শুরু হবে। ইন্টারনেট লাগবে।</span>
               </span>
               <span class="mode-go" aria-hidden="true">›</span>
             </button>
@@ -916,7 +926,11 @@
             <div id="quickForm">
               <label for="quickNameInput">আপনার নাম</label>
               <input id="quickNameInput" maxlength="14" value="নাঈম" placeholder="যে নামে খেলায় দেখা যাবে" />
-              <p class="lan-note">💡 Quick Play-তে <b>ইন্টারনেট লাগবে</b>, আর <b>অচেনা খেলোয়াড়</b> আসতে পারে — শুধু নামটাই দেখা যাবে, চ্যাট নেই। লোক না জুটলে বট ভরে খেলা শুরু হয়ে যাবে।</p>
+              <p class="lan-note">💡 Quick Play-তে <b>ইন্টারনেট লাগবে</b>, আর <b>অচেনা খেলোয়াড়</b> আসতে পারে — শুধু নামটাই দেখা যাবে, চ্যাট নেই।</p>
+              <button type="button" class="quick-bot-toggle on" id="quickBotToggle" role="switch" aria-checked="true" aria-label="বট নিতে চাই">
+                <span class="qbt-txt"><b>🤖 বট নিতে চাই</b><small id="quickBotDesc">৩০ সেকেন্ডে আসল খেলোয়াড় না পেলে বট দিয়ে খেলা শুরু হবে।</small></span>
+                <span class="qbt-switch" aria-hidden="true"><span class="qbt-knob"></span></span>
+              </button>
               <button type="button" class="primary home-start" id="quickStartBtn">⚡ খেলোয়াড় খুঁজুন</button>
             </div>
             <div id="quickWait" class="hidden">
@@ -925,6 +939,10 @@
                 <p class="quick-count" id="quickWaitTitle">খেলোয়াড় খোঁজা হচ্ছে…</p>
                 <p class="quick-sub" id="quickWaitSub">লাইনে দাঁড়িয়েছেন — কেউ এলেই ম্যাচ হয়ে যাবে।</p>
               </div>
+              <button type="button" class="quick-bot-toggle on" id="quickBotToggleWait" role="switch" aria-checked="true" aria-label="বট নিতে চাই">
+                <span class="qbt-txt"><b>🤖 বট নিতে চাই</b><small id="quickBotDescWait">৩০ সেকেন্ডে আসল খেলোয়াড় না পেলে বট দিয়ে খেলা শুরু হবে।</small></span>
+                <span class="qbt-switch" aria-hidden="true"><span class="qbt-knob"></span></span>
+              </button>
               <div class="lan-choices">
                 <button type="button" class="danger" id="quickCancelBtn">✕ বাতিল করুন</button>
               </div>
@@ -3093,8 +3111,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 "use strict";
-/* ================= অনলাইন: WebRTC ফোন-টু-ফোন (PeerJS সিগন্যালিং, হোস্ট অথরিটেটিভ) =================
-   হোস্ট Peer id = "chanda-majar-khela-"+কোড। অতিথি ওই id-তে কানেক্ট করে।
+/* ================= অনলাইন: নিজের WebSocket রিলে (হোস্ট অথরিটেটিভ) =================
+   হোস্ট কোড দিয়ে রিলে সার্ভারে রুম খোলে, অতিথি একই কোডে যোগ দেয় —
+   বার্তা সার্ভার হয়ে যায়, তাই মোবাইল নেটওয়ার্কেও হোস্ট/অতিথি পরস্পরকে পায়।
    সিঙ্কের নিয়ম: হোস্টের প্রতিটি অবস্থা-বদল (লগ, রেন্ডার, মডাল, ক্রয়-বাক্স) সঙ্গে সঙ্গে
    ব্রডকাস্ট হয় + দেড় সেকেন্ডের হার্টবিট — তাই পালার মাঝখানের ঘটনাও (পাশা, ঘুটির ধাপ,
    কেনা, নিলাম, কার্ড, লেনদেন) অতিথির ফোনে পৌঁছায়, শুধু পালা-বদল নয়।
@@ -3112,7 +3131,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
    (পুরো অবস্থা হস্তান্তর হয়), বাকিরা নিজে নিজে আবার যোগ দেয়।
    সেভ: পুরো অবস্থা এই ডিভাইসে (localStorage) সেভ হয় — পেজ খুললেই
    "সেভ করা খেলা চালিয়ে যান" (Continue) অপশন আসে।
-   সংযোগ ছুটা ধরা হয় তিন পথে: DataConnection close, ICE state, আর ping হার্টবিট —
+   সংযোগ ছুটা ধরা হয় সকেট close, সার্ভারের guest-leave/host-gone, আর ping হার্টবিটে —
    ছুটলেই লগে লেখা ওঠে, আসন মিডিয়াম বট নেয়, আটকে থাকা সিদ্ধান্ত বটই শেষ করে। */
 var NET={ peer:null, conns:{}, isHost:false, isGuest:false, hostConn:null, mySeat:-1, myName:"", guestSeq:0, seats:{}, hostCode:null, joining:false,
   pendingTrade:null, decisionSeat:null, decisionKind:null, localModal:false, dismissedModal:null, pingTimer:null, lastStateAt:0, hostLostWarned:false,
@@ -3123,18 +3142,22 @@ var NET={ peer:null, conns:{}, isHost:false, isGuest:false, hostConn:null, mySea
      পেজ খুললেই অনলাইন ধরে নেওয়া হয় না। rejoinCode/Name: লিভের পর হোম থেকে
      একই কোডে ফেরার শর্টকাটের জন্য। */
   mode:"home", rejoinCode:"", rejoinName:"",
-  /* lan: 📶 একই Wi-Fi/হটস্পট মোডে ঢোকা হয়েছে — ইঞ্জিন অনলাইন রুমেরই (PeerJS),
+  /* lan: 📶 একই Wi-Fi/হটস্পট মোডে ঢোকা হয়েছে — ইঞ্জিন অনলাইন রুমেরই (রিলে),
      শুধু UI-তে বড় QR/কোড ও হটস্পট-নির্দেশনা আসে; rejoin/দর্শক-ভিউ/লিভ/সেভ অক্ষত */
   lan:false,
-  /* offline: 📴 ডেটা ছাড়া মোড — পরিবহন PeerJS নয়, QR-বিনিময়ে কাঁচা RTCDataChannel;
+  /* offline: 📴 ডেটা ছাড়া মোড — পরিবহন রিলে নয়, QR-বিনিময়ে কাঁচা RTCDataChannel;
      ইঞ্জিন/সিঙ্ক/দর্শক-ভিউ একই অনলাইন পথে চলে (mode:"online")। quick: ⚡ Quick Play ম্যাচের তথ্য */
   offline:false, quick:null, rejoinOffline:false,
   /* hostSeat: হোস্ট কোন আসনে খেলছেন (হোস্ট বদলালে ০ নাও হতে পারে); gateway: ফিরে আসার প্যানেলের তথ্য;
      showRoom: খেলার মাঝে রুম-কার্ড (কোড/QR) দেখানো; migrating: একই কোডে রুম আবার খোলার বাকি চেষ্টা */
   hostSeat:0, gateway:null, showRoom:false, migrating:0, lastCode:"", autoRejoin:0, leftRoom:false,
   migrateSave:null, prevDecision:null, lastToastLog:"", saveOff:false,
-  remotePendingBuy:null, remoteAuction:null, remoteDebt:null, peerGen:0, resetting:false };
-var PEER_PREFIX="chanda-majar-khela-";
+  remotePendingBuy:null, remoteAuction:null, remoteDebt:null, peerGen:0, resetting:false,
+  /* রিলে: guestId অতিথির স্থায়ী আইডি; hostBlocked/hostReclaimTried একই কোডে
+     দ্বিতীয় হোস্ট এলে দখলের লড়াই ঠেকায়; replaced অন্য ডিভাইসে আসন গেলে */
+  guestId:"", hostBlocked:false, hostReclaimTried:false, hostNotice:"", replaced:false };
+var RELAY_URL="wss://chada-quickplay.habibullahnaiem.workers.dev/room/";
+var RELAY_CHUNK=40000;
 function netSetHostStatus(html){ var el=document.getElementById("hostStatus"); if(el) el.innerHTML=html; }
 function netSetJoinStatus(html){ var el=document.getElementById("joinStatus"); if(el) el.innerHTML=html; }
 function setRoomLive(on){ var c=document.getElementById("togetherCard"); if(c) c.classList.toggle("room-live", !!on); }
@@ -3394,6 +3417,7 @@ function resetToLobby(prefillCode, prefillName, message){
   NET.connLost=false; NET.hostLostWarned=false; NET.gateway=null; NET.showRoom=false;
   NET.hostSeat=0; NET.seats={}; NET.conns={}; NET.pendingTrade=null; NET.migrateSave=null;
   NET.prevDecision=null; NET.dismissedModal=null; NET.localModal=false; NET.autoRejoin=0; NET.leftRoom=false; NET.migrating=0;
+  NET.hostBlocked=false; NET.hostReclaimTried=false; NET.hostNotice=""; NET.replaced=false;
   NET.role="host";
   /* লিভ/রিসেটের পর হোস্ট লবিতে নয় — মোড-বাছাই হোমে ফেরা হয়। ফেরার কোড
      থাকলে হোমেই শর্টকাট থাকে, এক চাপে অতিথি হয়ে নিজের আসনে ফেরা যায়। */
@@ -3564,7 +3588,7 @@ function autoRejoinNow(){
 }
 function scheduleAutoRejoin(){
   if(NET.offline) return; /* QR স্ক্যান ছাড়া অফলাইনে নিজে নিজে ফেরা যায় না */
-  if(NET.leftRoom||NET.autoRejoin>=2) return;
+  if(NET.leftRoom||NET.replaced||NET.autoRejoin>=2) return;
   NET.autoRejoin++;
   setTimeout(function(){
     if(NET.isGuest&&NET.connLost&&!NET.leftRoom&&!NET.joining&&!NET.gateway) autoRejoinNow();
@@ -3598,7 +3622,7 @@ function claimSeat(name){
   var nameInp=document.getElementById("guestNameInput"); if(nameInp) nameInp.value=name;
   NET.gateway=null;
   netSetJoinStatus("🔁 "+esc(name)+" হিসেবে নিজের আসনে ফেরা হচ্ছে…");
-  if(NET.hostConn&&NET.hostConn.open){ try{ NET.hostConn.send({ type:"hello", name:name, claim:true }); }catch(e){} }
+  if(NET.hostConn){ try{ NET.hostConn.send({ type:"hello", name:name, claim:true }); }catch(e){} }
   renderRoleUI();
 }
 /* ================= সেভ / Continue =================
@@ -4108,10 +4132,415 @@ function applyRemoteState(st){
   gateControls();
   scheduleAutosave();
 }
-/* হোস্ট: রুম খোলা — কোড বদলালে (নতুন খেলা) peer-ও নতুন কোডে আবার রেজিস্টার হয়,
-   সিগন্যালিং সকেট ছুটলে reconnect হয়, যাতে অতিথি সবসময় হোস্টকে খুঁজে পায় */
+/* ================= অনলাইন পরিবহন: নিজের WebSocket রিলে =================
+   আগে অনলাইন মোড PeerJS ক্লাউড ব্রোকার + WebRTC ICE/TURN-এর ওপর ছিল —
+   মোবাইল নেটওয়ার্কে ICE/TURN ব্যর্থ হলে হোস্ট/অতিথি কেউ কাউকে পেত না।
+   এখন অনলাইন বার্তা নিজের রিলে সার্ভার দিয়ে যায়:
+     হোস্ট:  wss://…/room/<কোড>?role=host
+     অতিথি: wss://…/room/<কোড>?role=guest&id=<স্থায়ী র‍্যান্ডম আইডি>
+   সার্ভার হোস্টকে guest-join/guest-leave/msg, অতিথিকে open(hostPresent)/
+   msg/no-host/host-gone পাঠায়। conn অবজেক্টের আকার আগের মতোই
+   ({ peer, open, send(msg), close() }) — তাই seats/hello/welcome/state/
+   ping/দর্শক-ভিউ/গেটওয়ে/লিভের বাকি লজিক অপরিবর্তিত। NET.peer এখন
+   রিলে সেশনের হ্যান্ডল ({ destroy(), reconnect(), destroyed, disconnected })
+   — পুরনো destroy() কলগুলোই সেশন বন্ধ করে, পুনঃসংযোগও থামে।
+   📴 অফলাইন QR মোড এই পরিবহন ব্যবহার করে না — আগের মতোই সরাসরি
+   RTCDataChannel। Quick Play একই অনলাইন রুম-ইঞ্জিনেই চলে বলে সেও রিলে পায়।
+   বড় অবস্থা-বার্তা টুকরো করে পাঠানো হয়, ওপাশে জোড়া লাগে।
+   একই কোডে দ্বিতীয় হোস্ট এলে সার্ভার পুরনোকে 4001 "replaced" দিয়ে বন্ধ
+   করে (হোস্ট-বদলে এটাই কাজে লাগে); একই আইডির দ্বিতীয় অতিথিও তাই।
+   replaced হলে নিজে নিজে ফিরে দখলের লড়াই করা হয় না — কারণসহ বার্তা
+   আর হাতে চাপার "আবার চেষ্টা করুন" বোতাম আসে। */
+var relaySeq=0;
+function relayGuestId(){
+  if(NET.guestId) return NET.guestId;
+  var id="";
+  try{ id=localStorage.getItem("chanda-majar-khela-guest-id")||""; }catch(e){}
+  if(!/^[A-Za-z0-9-]{6,64}$/.test(id)){
+    id="g-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*1e12).toString(36);
+    try{ localStorage.setItem("chanda-majar-khela-guest-id", id); }catch(e){}
+  }
+  NET.guestId=id;
+  return id;
+}
+function relayChunkSend(sess, toId, msg){
+  if(!sess||!sess.ws||sess.ws.readyState!==1) return false;
+  var text;
+  try{ text=JSON.stringify(msg); }catch(e){ return false; }
+  try{
+    if(text.length<=RELAY_CHUNK){
+      sess.ws.send(JSON.stringify(toId?{ to:toId, msg:msg }:{ msg:msg }));
+    } else {
+      var id="c"+(++relaySeq)+"-"+Math.floor(Math.random()*1e9).toString(36);
+      var n=Math.ceil(text.length/RELAY_CHUNK);
+      for(var i=0;i<n;i++){
+        var part={ __rc:id, i:i, n:n, d:text.slice(i*RELAY_CHUNK,(i+1)*RELAY_CHUNK) };
+        sess.ws.send(JSON.stringify(toId?{ to:toId, msg:part }:{ msg:part }));
+      }
+    }
+    return true;
+  }catch(e){ return false; }
+}
+function relayUnwrap(conn, msg){
+  if(!msg||!msg.__rc) return msg;
+  var bag=conn._parts[msg.__rc]||(conn._parts[msg.__rc]={ n:msg.n, got:0, chunks:[] });
+  if(bag.chunks[msg.i]==null){ bag.chunks[msg.i]=msg.d; bag.got++; }
+  if(bag.got<bag.n) return null;
+  delete conn._parts[msg.__rc];
+  try{ return JSON.parse(bag.chunks.join("")); }catch(e){ return null; }
+}
+function makeRelaySession(role, code){
+  var sess={ role:role, code:code, ws:null, destroyed:false, disconnected:true, open:false,
+    retry:0, retryTimer:null, keepTimer:null, queue:[] };
+  sess.destroy=function(){ destroyRelaySession(sess); };
+  sess.reconnect=function(){ kickRelaySession(sess); };
+  return sess;
+}
+function destroyRelaySession(sess){
+  if(!sess) return;
+  if(sess.retryTimer){ clearTimeout(sess.retryTimer); sess.retryTimer=null; }
+  if(sess.keepTimer){ clearInterval(sess.keepTimer); sess.keepTimer=null; }
+  var ws=sess.ws; sess.ws=null;
+  sess.destroyed=true; sess.open=false; sess.disconnected=true; sess.queue=[];
+  if(ws){
+    try{ ws.onopen=ws.onmessage=ws.onclose=ws.onerror=null; }catch(e){}
+    try{ ws.close(); }catch(e){}
+  }
+  if(NET.peer===sess) NET.peer=null;
+}
+function kickRelaySession(sess){
+  if(!sess||sess.destroyed) return;
+  /* সকেট CLOSING-এ আটকে থাকলে onclose নাও আসতে পারে — বন্ধ ধরে এগোনো হয় */
+  if(sess.ws&&sess.ws.readyState>=2){
+    if(sess.role==="host") hostRelaySocketClosed(sess, sess.ws, 0);
+    else guestRelaySocketClosed(sess, sess.ws, 0);
+  }
+  if(sess.open) return;
+  if(sess.retryTimer){ clearTimeout(sess.retryTimer); sess.retryTimer=null; }
+  if(sess.role==="host") connectRelayHost(sess);
+  else if(JOIN.done&&NET.isGuest) connectRelayGuest(sess, true);
+}
+function scheduleRelayReconnect(sess){
+  if(sess.destroyed||sess.retryTimer) return;
+  sess.retry++;
+  var delay=Math.min(1000*Math.pow(2,Math.min(sess.retry-1,3)), 8000);
+  sess.retryTimer=setTimeout(function(){
+    sess.retryTimer=null;
+    if(sess.destroyed||NET.peer!==sess) return;
+    if(sess.role==="host") connectRelayHost(sess);
+    else connectRelayGuest(sess, true);
+  }, delay);
+}
+function flushRelayQueue(sess){
+  var q=sess.queue; sess.queue=[];
+  q.forEach(function(item){ relayChunkSend(sess, item.to||null, item.msg); });
+}
+function setHostStatusWithRetry(html){
+  netSetHostStatus(html+'<br><button type="button" class="primary" id="hostRetryBtn" style="margin-top:7px">🔄 আবার চেষ্টা করুন</button>');
+  var b=document.getElementById("hostRetryBtn");
+  if(b) b.onclick=function(){
+    NET.hostBlocked=false; NET.hostReclaimTried=false;
+    if(NET.peer&&!NET.peer.destroyed&&NET.peer.role==="host"&&NET.peer.code===G.code) kickRelaySession(NET.peer);
+    else initHostPeer();
+  };
+}
+function setJoinStatusWithRetry(html, onRetry){
+  netSetJoinStatus(html+'<br><button type="button" class="primary" id="joinRetryBtn" style="margin-top:7px">🔄 আবার চেষ্টা করুন</button>');
+  var b=document.getElementById("joinRetryBtn");
+  if(b) b.onclick=onRetry||function(){ joinRoom(); };
+}
+/* হোস্টের দিকে অতিথির shim: send রিলে দিয়ে ওই অতিথিকেই যায়;
+   close() শুধু shim বন্ধ করে — হোস্টের সকেট বন্ধ হলে সবাই ছুটে যেত */
+function hostGuestShim(sess, guestId){
+  var conn=NET.conns[guestId];
+  if(conn&&conn._relayGuestId===guestId){ conn.open=true; conn._closed=false; return conn; }
+  conn={ peer:guestId, open:true, _relayGuestId:guestId, _parts:{}, _closed:false };
+  conn.send=function(msg){
+    if(conn._closed) return;
+    if(sess.open&&sess.ws&&sess.ws.readyState===1) relayChunkSend(sess, guestId, msg);
+    else if(msg&&msg.type!=="state"){
+      sess.queue.push({ to:guestId, msg:msg });
+      if(sess.queue.length>30) sess.queue.shift();
+    }
+  };
+  conn.close=function(){ conn._closed=true; conn.open=false; };
+  NET.conns[guestId]=conn;
+  return conn;
+}
+/* অতিথির দিকে হোস্টের shim: close() মানেই রুম ছাড়া — সেশনই বন্ধ */
+function makeGuestShim(sess){
+  var conn={ peer:"host", open:false, _parts:{}, _closed:false };
+  conn.send=function(msg){
+    if(conn._closed) return;
+    if(sess.open&&sess.ws&&sess.ws.readyState===1) relayChunkSend(sess, null, msg);
+    else if(msg&&msg.type==="hello") sess.queue.push({ msg:msg });
+  };
+  conn.close=function(){
+    if(conn._closed) return;
+    conn._closed=true; conn.open=false;
+    destroyRelaySession(sess);
+  };
+  return conn;
+}
+/* অতিথি রুমে আছেন অথচ হোস্টের কাছে তার আসন অনলাইন নয় (হোস্ট বদল/
+   হোস্টের পুনঃসংযোগ/অতিথি আগেই এসে বসে ছিলেন) — একটু অপেক্ষা করে
+   hello আবার চাওয়া হয়; নতুন অতিথি ততক্ষণে hello দিয়ে বসে গেলে
+   আর চাওয়া হয় না */
+function scheduleRehello(sess, guestId){
+  setTimeout(function(){
+    if(sess.destroyed||!sess.open||NET.peer!==sess) return;
+    var conn=NET.conns[guestId];
+    if(!conn||!conn.open) return;
+    var seat=NET.seats[guestId];
+    if(seat&&seat.online) return;
+    try{ conn.send({ type:"rehello" }); }catch(e){}
+  }, 1200);
+}
+function hostRelayOpened(sess, guests){
+  sess.open=true; sess.disconnected=false; sess.retry=0;
+  NET.isHost=true; NET.migrating=0; NET.hostBlocked=false; setRoomLive(true);
+  flushRelayQueue(sess);
+  var present={}, stateMsg={ type:"state", state:snapshotState() };
+  (guests||[]).forEach(function(g){
+    var id=String(g&&g.id?g.id:g||"");
+    if(!id) return;
+    present[id]=true;
+    var conn=hostGuestShim(sess, id);
+    try{ conn.send(stateMsg); }catch(e){}
+    scheduleRehello(sess, id);
+  });
+  /* হোস্ট ছুটে থাকার মধ্যে যারা চলে গেছেন, তাদের আসন বটের কাছে যাবে */
+  Object.keys(NET.conns).forEach(function(cid){
+    var c=NET.conns[cid];
+    if(c&&c._relayGuestId&&!present[cid]) hostOnDisconnect(c);
+  });
+  if(NET.hostNotice){
+    netSetHostStatus(NET.hostNotice);
+    NET.hostNotice="";
+  } else {
+    netSetHostStatus('<span class="ok">✅ রুম খোলা আছে</span> — কোড <b>'+bn(G.code)+'</b>, QR বা লিংক বন্ধুদের দিন। তারা “যোগ দিন” চাপলেই এখানে নাম দেখা যাবে।');
+  }
+  drawQR(); renderRoomList();
+  if(sess.keepTimer) clearInterval(sess.keepTimer);
+  sess.keepTimer=setInterval(function(){
+    if(sess.open&&sess.ws&&sess.ws.readyState===1) relayChunkSend(sess, null, { type:"ping" });
+  }, 25000);
+}
+function hostRelayReplaced(sess){
+  sess.open=false; sess.disconnected=true;
+  NET.isHost=false; NET.migrating=0; setRoomLive(false);
+  if(sess.keepTimer){ clearInterval(sess.keepTimer); sess.keepTimer=null; }
+  /* লবিতে কেউ বসেননি আর Quick Play-ও নয়: কোডের সংঘর্ষ ধরে নতুন
+     কোডে রুম খোলা হয় — দখলের লড়াই নয়, পরিষ্কার নতুন কোড */
+  if(!G.started&&!onlineGuests().length&&!NET.quick&&NET.role==="host"&&!NET.isGuest){
+    destroyRelaySession(sess);
+    G.code=String(10000+Math.floor(Math.random()*90000));
+    NET.hostNotice='<span class="ok">✅ রুম খোলা আছে</span> — আগের কোডে অন্য একটি রুম খুলে গিয়েছিল বলে <b>নতুন কোড '+bn(G.code)+'</b> দেওয়া হলো। এই কোড/QR-ই বন্ধুদের দিন।';
+    var rc=document.getElementById("roomCode"); if(rc) rc.textContent=bn(G.code);
+    drawQR(); initHostPeer();
+    return;
+  }
+  if(!NET.hostReclaimTried&&NET.role==="host"&&!NET.isGuest){
+    NET.hostReclaimTried=true;
+    netSetHostStatus("⏳ একই কোডে আরেকটি সংযোগ হোস্ট হয়ে গেছে — একই কোডে ("+bn(sess.code)+") রুম ফিরিয়ে আনা হচ্ছে… অন্য ট্যাব/ডিভাইসে এই রুম খোলা থাকলে সেটি বন্ধ করুন।");
+    renderRoomList();
+    setTimeout(function(){
+      if(NET.peer===sess&&NET.role==="host"&&!NET.isGuest&&!NET.resetting){
+        destroyRelaySession(sess);
+        initHostPeer();
+      }
+    }, 2000);
+    return;
+  }
+  NET.hostBlocked=true;
+  setHostStatusWithRetry('<span class="warn-t">⚠️ একই কোডে আরেকটি ডিভাইস/ট্যাব হোস্ট হয়ে গেছে</span> বলে এই রুমটি বন্ধ হয়ে গেছে — খেলা ও আসন এই ফোনেই আছে। অন্য ট্যাবটি বন্ধ করে <b>“আবার চেষ্টা করুন”</b> চাপলে একই কোডে ('+bn(sess.code)+') রুম ফিরিয়ে আনা হবে।');
+  renderRoomList();
+}
+function connectRelayHost(sess){
+  if(sess.destroyed||NET.peer!==sess) return;
+  if(sess.ws&&(sess.ws.readyState===0||sess.ws.readyState===1)) return;
+  var ws;
+  try{ ws=new WebSocket(RELAY_URL+encodeURIComponent(sess.code)+"?role=host"); }
+  catch(e){ scheduleRelayReconnect(sess); return; }
+  sess.ws=ws; sess.open=false; sess.disconnected=true;
+  ws.onmessage=function(ev){
+    if(sess.destroyed||sess.ws!==ws) return;
+    var data;
+    try{ data=JSON.parse(ev.data); }catch(e){ return; }
+    if(!data) return;
+    if(data.relay==="open") hostRelayOpened(sess, data.guests||[]);
+    else if(data.relay==="guest-join"&&data.from){
+      var conn=hostGuestShim(sess, String(data.from));
+      try{ conn.send({ type:"state", state:snapshotState() }); }catch(e){}
+      scheduleRehello(sess, String(data.from));
+    }
+    else if(data.relay==="guest-leave"&&data.from){
+      var c=NET.conns[String(data.from)];
+      if(c&&c._relayGuestId) hostOnDisconnect(c);
+    }
+    else if(data.relay==="msg"&&data.from){
+      var conn2=hostGuestShim(sess, String(data.from));
+      var msg=relayUnwrap(conn2, data.msg);
+      if(msg) hostOnMessage(conn2, msg);
+    }
+  };
+  ws.onclose=function(ev){ hostRelaySocketClosed(sess, ws, ev&&ev.code); };
+  ws.onerror=function(){};
+}
+function hostRelaySocketClosed(sess, ws, code){
+    if(sess.destroyed||sess.ws!==ws) return;
+    sess.ws=null; sess.open=false; sess.disconnected=true;
+    if(sess.keepTimer){ clearInterval(sess.keepTimer); sess.keepTimer=null; }
+    if(code===4001){ hostRelayReplaced(sess); return; }
+    NET.isHost=false; setRoomLive(false);
+    setHostStatusWithRetry("⏳ সংযোগ ছুটে গেছে — নিজে নিজে আবার জোড়া লাগানো হচ্ছে… কোড <b>"+bn(sess.code)+"</b> একই থাকবে; অতিথি এলে/ফিরলে নাম মিলিয়ে নিজের আসনেই বসবেন। তাড়া থাকলে “আবার চেষ্টা করুন” চাপুন।");
+    renderRoomList();
+    scheduleRelayReconnect(sess);
+}
+/* অতিথি: হোস্ট না পেলে কয়েকবার নিজে নিজে আবার চেষ্টা (হোস্ট একটু
+   পরে রুম খুললে ধরা পড়বে), তারপর কারণসহ বার্তা + হাতে চাপার বোতাম */
+function guestNoHostRetry(){
+  if(JOIN.done) return;
+  if(JOIN.timer){ clearTimeout(JOIN.timer); JOIN.timer=null; }
+  if(JOIN.attempt>=JOIN.max){
+    joinFail('<span class="warn-t">⚠️ এই কোডে হোস্টের রুম খোলা পাওয়া যায়নি</span> — কোড ঠিক আছে কিনা দেখুন, হোস্টকে রুম খুলে রাখতে বলুন (হোস্টের ফোনে “✅ রুম খোলা আছে” দেখাচ্ছে কিনা যাচাই করুন)। তারপর “আবার চেষ্টা করুন” চাপুন।');
+    return;
+  }
+  netSetJoinStatus("⏳ এই কোডে হোস্টের রুম এখনো খোলা পাওয়া যাচ্ছে না — আবার চেষ্টা হচ্ছে ("+bn(JOIN.attempt+1)+"/"+bn(JOIN.max)+")… হোস্ট রুম খুললেই নিজে নিজে ঢুকে যাবেন। কোডটি মিলিয়ে নিন: <b>"+bn(JOIN.code)+"</b>");
+  JOIN.timer=setTimeout(tryConnectHost, 2200);
+}
+function guestRelayNoHost(sess, ws, reconnecting){
+  if(sess.ws===ws) sess.ws=null;
+  sess.open=false; sess.disconnected=true;
+  try{ ws.onmessage=ws.onclose=ws.onerror=null; ws.close(); }catch(e){}
+  if(NET.hostConn) NET.hostConn.open=false;
+  if(reconnecting||JOIN.done){
+    NET.connLost=true;
+    NET.bannerText="🏠 হোস্টের রুম পাওয়া যাচ্ছে না — আবার চেষ্টা হচ্ছে…";
+    netSetJoinStatus('<span class="warn-t">⚠️ এই কোডে হোস্টের রুম খোলা পাওয়া যায়নি</span> — কোড ঠিক আছে কিনা দেখুন, হোস্টকে রুম খুলে রাখতে বলুন। নিজে নিজে আবার চেষ্টা হচ্ছে; হোস্ট ফিরলেই একই নামে নিজের আসনে ঢুকে যাবেন।');
+    renderRoleUI();
+    scheduleRelayReconnect(sess);
+    return;
+  }
+  guestNoHostRetry();
+}
+function guestRelayHostGone(sess, ws){
+  if(!JOIN.done){ guestRelayNoHost(sess, ws, false); return; }
+  if(sess.ws===ws) sess.ws=null;
+  sess.open=false; sess.disconnected=true;
+  try{ ws.onmessage=ws.onclose=ws.onerror=null; ws.close(); }catch(e){}
+  if(NET.hostConn) NET.hostConn.open=false;
+  stopPing();
+  NET.connLost=true;
+  NET.bannerText="🏠 হোস্ট চলে গেছেন — আবার যোগ দেওয়ার চেষ্টা হচ্ছে…";
+  netSetJoinStatus("🏠 <b>হোস্ট চলে গেছেন</b> — নতুন হোস্ট একই কোডে ("+bn(JOIN.code||NET.lastCode||"")+") রুম খুললে নিজে নিজে আবার যোগ দেওয়া হবে, আসন একই থাকবে। না হলে উপরের ব্যানার থেকে সেভ করে রাখুন বা খেলা ছাড়ুন।");
+  renderRoleUI();
+  scheduleRelayReconnect(sess);
+}
+function guestRelayReplaced(sess){
+  NET.replaced=true;
+  stopPing();
+  if(NET.hostConn) NET.hostConn.open=false;
+  if(!JOIN.done){
+    joinFail('<span class="warn-t">⚠️ অন্য ডিভাইস/ট্যাব থেকে একই আসনে ঢোকা হয়েছে</span> বলে এই সংযোগ বন্ধ হয়ে গেছে — অন্য ট্যাবটি বন্ধ করে “আবার চেষ্টা করুন” চাপুন।');
+    return;
+  }
+  NET.connLost=true;
+  NET.bannerText="📱 অন্য ডিভাইসে একই আসনে ঢোকা হয়েছে";
+  setJoinStatusWithRetry('<span class="warn-t">📱 অন্য ডিভাইস/ট্যাব থেকে একই আসনে ঢোকা হয়েছে</span> বলে এই ফোনের সংযোগ বন্ধ হয়ে গেছে — আসনটি ওই ডিভাইসেই চলছে। এই ফোনেই ফিরতে চাইলে অন্য ট্যাব বন্ধ করে “আবার চেষ্টা করুন” চাপুন।',
+    function(){ NET.replaced=false; NET.autoRejoin=0; autoRejoinNow(); });
+  renderRoleUI();
+}
+function guestRelayReopened(sess){
+  var conn=NET.hostConn;
+  if(conn) conn.open=true;
+  NET.bannerText="🔁 আবার যোগ দেওয়া হচ্ছে…";
+  try{ if(conn) conn.send({ type:"hello", name:NET.myName }); }catch(e){}
+  startPing();
+  netSetJoinStatus("🔁 হোস্টের রুমে আবার যোগ দেওয়া হচ্ছে — একই নামে নিজের আসন ফিরে পাবেন…");
+  renderRoleUI();
+}
+function connectRelayGuest(sess, reconnecting){
+  if(sess.destroyed||NET.peer!==sess) return;
+  if(sess.ws&&(sess.ws.readyState===0||sess.ws.readyState===1)) return;
+  var ws;
+  try{ ws=new WebSocket(RELAY_URL+encodeURIComponent(JOIN.code)+"?role=guest&id="+encodeURIComponent(relayGuestId())); }
+  catch(e){
+    if(reconnecting) scheduleRelayReconnect(sess);
+    else joinRetry("সংযোগ তৈরিতে সমস্যা হয়েছে — ইন্টারনেট যাচাই করুন।");
+    return;
+  }
+  sess.ws=ws; sess.open=false; sess.disconnected=true;
+  var relayOpened=false, noHostHandled=false;
+  if(!reconnecting){
+    JOIN.timer=setTimeout(function(){
+      if(!relayOpened&&sess.ws===ws&&!sess.destroyed){
+        sess.ws=null;
+        try{ ws.onmessage=ws.onclose=ws.onerror=null; ws.close(); }catch(e){}
+        joinRetry("নির্ধারিত সময়ে সার্ভারের সাড়া মেলেনি — ইন্টারনেট সংযোগ যাচাই করুন।");
+      }
+    }, 8000);
+  }
+  ws.onmessage=function(ev){
+    if(sess.destroyed||sess.ws!==ws) return;
+    var data;
+    try{ data=JSON.parse(ev.data); }catch(e){ return; }
+    if(!data) return;
+    if(data.relay==="open"){
+      relayOpened=true;
+      if(JOIN.timer){ clearTimeout(JOIN.timer); JOIN.timer=null; }
+      if(data.hostPresent){
+        sess.open=true; sess.disconnected=false; sess.retry=0;
+        flushRelayQueue(sess);
+        if(reconnecting||JOIN.done) guestRelayReopened(sess);
+        else guestConnOpened(NET.hostConn);
+      } else if(!noHostHandled){
+        noHostHandled=true;
+        guestRelayNoHost(sess, ws, reconnecting);
+      }
+    }
+    else if(data.relay==="no-host"){
+      if(!relayOpened&&!noHostHandled){
+        noHostHandled=true;
+        if(JOIN.timer){ clearTimeout(JOIN.timer); JOIN.timer=null; }
+        guestRelayNoHost(sess, ws, reconnecting);
+      } else if(relayOpened&&JOIN.done){
+        guestRelayHostGone(sess, ws);
+      }
+    }
+    else if(data.relay==="host-gone") guestRelayHostGone(sess, ws);
+    else if(data.relay==="msg"&&NET.hostConn){
+      var msg=relayUnwrap(NET.hostConn, data.msg);
+      if(msg) guestOnMessage(NET.hostConn, msg);
+    }
+  };
+  ws.onclose=function(ev){ guestRelaySocketClosed(sess, ws, ev&&ev.code); };
+  ws.onerror=function(){};
+}
+function guestRelaySocketClosed(sess, ws, code){
+    if(sess.destroyed||sess.ws!==ws) return;
+    sess.ws=null; sess.open=false; sess.disconnected=true;
+    if(NET.hostConn) NET.hostConn.open=false;
+    if(code===4001){ guestRelayReplaced(sess); return; }
+    if(!JOIN.done){ joinRetry("সার্ভারের সঙ্গে সংযোগ ছুটে গেছে — ইন্টারনেট সংযোগ যাচাই করুন।"); return; }
+    if(NET.isGuest&&!NET.leftRoom){
+      guestConnClosed(NET.hostConn);
+      scheduleRelayReconnect(sess);
+    }
+}
+/* স্ক্রিন লক খুললে/নেট ফিরলে অপেক্ষা না করে সঙ্গে সঙ্গে পুনঃসংযোগ */
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden&&NET.peer&&!NET.offline) kickRelaySession(NET.peer);
+});
+window.addEventListener("online", function(){
+  if(NET.peer&&!NET.offline) kickRelaySession(NET.peer);
+});
+/* হোস্ট: রুম খোলা — কোড বদলালে (নতুন খেলা) রিলে সেশনও নতুন কোডে
+   খোলে; সকেট ছুটলে নিজে নিজে reconnect হয়, যাতে অতিথি সবসময়
+   হোস্টকে খুঁজে পায়। একই কোডে রুম ইতিমধ্যে খোলা/খুলছে থাকলে
+   আবার খোলা হয় না — অতিথিদের সংযোগ অকারণে নাড়া খাবে না। */
 function initHostPeer(){
-  /* 📴 অফলাইন হোস্ট: কোনো সিগন্যালিং সার্ভার নয় — রুম সঙ্গে সঙ্গে খোলা,
+  /* 📴 অফলাইন হোস্ট: কোনো সার্ভার নয় — রুম সঙ্গে সঙ্গে খোলা,
      অতিথি আসবেন QR-বিনিময়ে সরাসরি data channel-এ */
   if(NET.offline){
     if(NET.peer){ try{ NET.peer.destroy(); }catch(e){} NET.peer=null; }
@@ -4120,78 +4549,35 @@ function initHostPeer(){
     renderRoomList();
     return;
   }
-  if(typeof Peer==="undefined"){ netSetHostStatus('<span class="warn-t">⚠️ অনলাইন লাইব্রেরি লোড হয়নি</span> — ইন্টারনেট চেক করে পেজ রিফ্রেশ করুন। অফলাইনে pass-and-play চলবে।'); return; }
+  if(typeof WebSocket==="undefined"){
+    netSetHostStatus('<span class="warn-t">⚠️ এই ব্রাউজারে অনলাইন সংযোগ চলছে না</span> — ব্রাউজার হালনাগাদ করুন, নয়তো 📴 ডেটা ছাড়া মোডে QR বিনিময়ে খেলুন।');
+    return;
+  }
+  var cur=NET.peer;
+  if(cur&&!cur.destroyed&&cur.role==="host"&&cur.code===G.code&&!NET.hostBlocked){
+    NET.hostCode=G.code;
+    if(cur.open){ NET.isHost=true; setRoomLive(true); drawQR(); renderRoomList(); }
+    else kickRelaySession(cur);
+    return;
+  }
+  NET.hostBlocked=false;
   if(NET.peer){ try{ NET.peer.destroy(); }catch(e){} NET.peer=null; }
   NET.isHost=false; NET.hostCode=G.code; setRoomLive(false);
-  /* প্রজন্ম-গার্ড: রিসেট/হোস্ট-বদলের রেসে পুরনো peer orphan হয়ে থাকলেও তার
-     ইভেন্ট (কানেকশন/hello) আর খেলায় ঢুকতে পারবে না */
-  var gen=++NET.peerGen;
-  try{ NET.peer=new Peer(PEER_PREFIX+G.code); }catch(e){ netSetHostStatus("⚠️ রুম খুলতে সমস্যা হয়েছে — পেজ রিফ্রেশ করুন।"); return; }
-  NET.peer.on("open", function(){
-    if(gen!==NET.peerGen) return;
-    NET.isHost=true; NET.migrating=0; setRoomLive(true);
-    netSetHostStatus('<span class="ok">✅ রুম খোলা আছে</span> — কোড <b>'+bn(G.code)+'</b>, QR বা লিংক বন্ধুদের দিন। তারা “যোগ দিন” চাপলেই এখানে নাম দেখা যাবে।');
-    drawQR(); renderRoomList();
-  });
-  NET.peer.on("connection", function(conn){
-    if(gen!==NET.peerGen){ try{ conn.close(); }catch(e){} return; }
-    conn.on("open", function(){
-      NET.conns[conn.peer]=conn;
-      conn.on("data", function(msg){ hostOnMessage(conn, msg); });
-      conn.on("close", function(){ hostOnDisconnect(conn); });
-      conn.on("error", function(){ hostOnDisconnect(conn); });
-      /* ট্যাব বন্ধ হলে close ইভেন্ট সবসময় আসে না — ICE state দিয়েও ধরা হয় */
-      try{
-        var pc=conn.peerConnection;
-        if(pc) pc.oniceconnectionstatechange=function(){
-          var s=pc.iceConnectionState;
-          if(s==="failed"||s==="closed") hostOnDisconnect(conn);
-          else if(s==="disconnected") setTimeout(function(){ if(pc.iceConnectionState==="disconnected"||pc.iceConnectionState==="failed") hostOnDisconnect(conn); }, 6000);
-        };
-      }catch(e){}
-      conn.send({ type:"state", state:snapshotState() });
-    });
-  });
-  NET.peer.on("disconnected", function(){
-    if(gen!==NET.peerGen) return;
-    /* স্ক্রিন লক/নেট বদলালে সকেট ছুটে যায় — reconnect না করলে হোস্ট সার্ভার থেকে হারিয়ে যায় */
-    setRoomLive(false);
-    netSetHostStatus("⏳ সংযোগ ছুটে গেছে — আবার জোড়া লাগানো হচ্ছে…");
-    try{ NET.peer.reconnect(); }catch(e){}
-  });
-  NET.peer.on("error", function(err){
-    if(gen!==NET.peerGen) return;
-    var t=err&&err.type;
-    if(t==="unavailable-id"&&NET.migrating>0){
-      /* হোস্ট-বদল: পুরনো হোস্টের peer ছাড়তে একটু সময় লাগতে পারে — একই কোডেই আবার চেষ্টা,
-         যাতে বাকিরা একই কোডে ফিরতে পারে; শেষমেশ না পারলে নতুন কোড */
-      NET.migrating--;
-      netSetHostStatus("⏳ একই কোডে ("+bn(G.code)+") রুম খোলা হচ্ছে…");
-      setTimeout(function(){ if(NET.role==="host"&&!NET.isGuest) initHostPeer(); }, 1500);
-    }
-    else if(t==="unavailable-id"){
-      /* একই কোডে পৃথিবীর অন্য কোথাও রুম চলছে — নতুন কোড নিয়ে আবার রেজিস্টার */
-      G.code=String(10000+Math.floor(Math.random()*90000));
-      var rc=document.getElementById("roomCode"); if(rc) rc.textContent=bn(G.code);
-      netSetHostStatus("⏳ কোড বদলে নতুন রুম খোলা হচ্ছে…");
-      drawQR(); initHostPeer();
-    }
-    else if(t==="network"||t==="server-error"||t==="socket-error"||t==="socket-closed"){
-      setTimeout(function(){ if(NET.isHost||NET.hostCode===G.code){ try{ if(NET.peer&&NET.peer.disconnected) NET.peer.reconnect(); }catch(e){} } }, 3000);
-      if(!NET.isGuest) netSetHostStatus("⏳ সংযোগে সমস্যা ("+esc(String(t||"network"))+") — আবার চেষ্টা হচ্ছে…");
-    }
-  });
+  var sess=makeRelaySession("host", G.code);
+  NET.peer=sess;
+  netSetHostStatus("⏳ রুম খোলা হচ্ছে… কোড <b>"+bn(G.code)+"</b> — কয়েক সেকেন্ডে সক্রিয় হবে, তারপর QR/লিংক বন্ধুদের দিন।");
+  connectRelayHost(sess);
 }
-/* কোড বদলেছে অথচ peer পুরনো কোডে থাকলে নতুন কোডে রুম আবার খোলা (নতুন খেলার পর জয়েন না-হওয়ার মূল ফিক্স) */
+/* কোড বদলেছে অথচ রুম পুরনো কোডে থাকলে নতুন কোডে রুম আবার খোলা */
 function syncHostPeer(){
-  /* হোস্ট রুম শুধু অনলাইন মোডে — হোম/একা/এক-ফোনে peer খুলবেই না */
+  /* হোস্ট রুম শুধু অনলাইন মোডে — হোম/একা/এক-ফোনে সকেট খুলবেই না */
   if(NET.offline) return;
-  if(NET.mode!=="online"||NET.role!=="host"||NET.isGuest||NET.joining||NET.migrating>0||NET.resetting) return;
-  if(typeof Peer==="undefined") return;
-  if(!NET.peer||NET.peer.destroyed||NET.hostCode!==G.code) initHostPeer();
+  if(NET.mode!=="online"||NET.role!=="host"||NET.isGuest||NET.joining||NET.migrating>0||NET.resetting||NET.hostBlocked) return;
+  if(!NET.peer||NET.peer.destroyed||NET.peer.role!=="host"||NET.hostCode!==G.code) initHostPeer();
+  else if(NET.peer.disconnected&&!NET.peer.retryTimer&&!NET.peer.ws) kickRelaySession(NET.peer);
 }
-/* ওয়াচডগ: হোস্ট peer সিগন্যালিং থেকে ছুটে থাকলে টেনে ফেরত আনা;
-   অতিথির ping ১০ সেকেন্ড না এলে তাকে অফলাইন ধরে বটকে আসন দেওয়া */
+/* ওয়াচডগ: অতিথির ping ১০ সেকেন্ড না এলে তাকে অফলাইন ধরে বটকে
+   আসন দেওয়া; হোস্ট রুম ছুটে থাকলে টেনে ফেরত আনা */
 setInterval(function(){
   if(NET.isHost){
     var now=Date.now();
@@ -4200,14 +4586,22 @@ setInterval(function(){
       if(s.online&&s.lastSeen&&now-s.lastSeen>10000&&NET.conns[cid]) hostOnDisconnect(NET.conns[cid]);
     });
   }
-  if(NET.role!=="host"||NET.isGuest||NET.joining) return;
-  if(NET.peer&&!NET.peer.destroyed&&NET.peer.disconnected){ try{ NET.peer.reconnect(); }catch(e){} }
-  else syncHostPeer();
+  var hs=NET.peer;
+  if(hs&&hs.role==="host"&&hs.ws&&hs.ws.readyState>=2) hostRelaySocketClosed(hs, hs.ws, 0);
+  syncHostPeer();
 }, 4000);
 /* ---- পুনরায় ঢোকার গেটওয়ে (হোস্টের দিক) ----
    আসনের রেকর্ড নাম+আসন ধরে থাকে; একই নামে ফিরলেই পুরনো আসন ফেরত,
    নাম না মিললে গেটওয়ে প্যানেলে ছেড়ে-যাওয়া নামগুলো দেখানো হয় */
-function normName(n){ return String(n||"").replace(/\s+/g," ").trim().slice(0,14); }
+function normName(n){
+  var s=String(n||"").replace(/\s+/g," ").trim();
+  /* অক্ষর গুনে কাটা হয়, কোড-ইউনিট গুনে নয় — নইলে "অতিথি খেলোয়াড়"-এর
+     মতো নাম মাঝপথে কেটে যেত, আর একই নামে ফিরলেও আসন মিলত না */
+  try{
+    var seg=new Intl.Segmenter("bn",{ granularity:"grapheme" });
+    return Array.from(seg.segment(s)).slice(0,14).map(function(x){ return x.segment; }).join("");
+  }catch(e){ return s.slice(0,14); }
+}
 function seatRecordByName(nm){
   var found=null;
   Object.keys(NET.seats).forEach(function(cid){ if(NET.seats[cid].name===nm) found={ cid:cid, rec:NET.seats[cid] }; });
@@ -4267,7 +4661,25 @@ function hostOnMessage(conn, msg){
   if(msg.type==="ping") return;
   if(msg.type==="leave"){ hostOnDisconnect(conn, true); return; }
   if(msg.type==="hello"){
-    if(known&&known.online){ conn.send({ type:"welcome", name:known.name, seat:known.seat, hostName:hostDisplayName(), started:G.started }); conn.send({ type:"state", state:snapshotState() }); return; }
+    if(known&&known.online){ conn.send({ type:"welcome", name:known.name, seat:known.seat, hostName:hostDisplayName(), rejoin:true, started:G.started }); conn.send({ type:"state", state:snapshotState() }); return; }
+    if(known&&!known.online){
+      /* একই স্থায়ী আইডি নিয়ে ফিরেছেন (রিলে পুনঃসংযোগ/পেজ রিলোড) —
+         গেটওয়ে নয়, সরাসরি নিজের আসন ফেরত, বট সরে যায় */
+      known.online=true; known.lastSeen=Date.now();
+      NET.conns[conn.peer]=conn;
+      if(G.started){
+        var pl0=G.players[known.seat];
+        if(pl0){ pl0.type="remote"; pl0.name=known.name; }
+        log("🔁 "+known.name+" আবার যোগ দিলেন — আসন "+bn(known.seat+1)+" ফিরে পেলেন, বট সরে গেল।");
+        toast(known.name+" আবার যোগ দিলেন 🔁");
+      }
+      renderRoomList(); renderRoleUI();
+      conn.send({ type:"welcome", name:known.name, seat:known.seat, hostName:hostDisplayName(), rejoin:true, started:G.started });
+      conn.send({ type:"state", state:snapshotState() });
+      if(G.started) resumeHumanSeat(known.seat);
+      broadcastState();
+      return;
+    }
     var nm=normName(msg.name)||"অতিথি";
     var match=seatRecordByName(nm);
     if(match&&match.cid!==conn.peer){
@@ -4447,13 +4859,16 @@ function resumeBotSeat(seat){
   if(document.getElementById("cardOkBtn")){ setTimeout(function(){ var b=document.getElementById("cardOkBtn"); if(b&&G.players[seat]&&isBotControlled(G.players[seat])) b.click(); }, 800); return; }
   maybeBot(); maybeBotAction();
 }
-/* অতিথি: কোড বসিয়ে যোগ দেওয়া — হোস্টকে তাৎক্ষণিক না পেলে কয়েকবার retry হয়
-   (হোস্টের peer তখনো রেজিস্টার/reconnect হচ্ছে হতে পারে), সব ব্যর্থ হলে তবেই “পাওয়া যাচ্ছে না” */
+/* অতিথি: কোড বসিয়ে যোগ দেওয়া — হোস্টকে তাৎক্ষণিক না পেলে কয়েকবার
+   নিজে নিজে আবার চেষ্টা হয় (হোস্ট একটু পরে রুম খুললে ধরা পড়বে),
+   সব ব্যর্থ হলে তবেই কারণসহ “পাওয়া যায়নি” + “আবার চেষ্টা করুন” বোতাম */
 var JOIN={ code:"", attempt:0, max:5, timer:null, done:false };
 function stopPing(){ if(NET.pingTimer){ clearInterval(NET.pingTimer); NET.pingTimer=null; } }
 function startPing(){
   stopPing();
   NET.pingTimer=setInterval(function(){
+    var gs=NET.peer;
+    if(gs&&gs.role==="guest"&&gs.ws&&gs.ws.readyState>=2&&!NET.offline){ guestRelaySocketClosed(gs, gs.ws, 0); return; }
     if(NET.isGuest&&NET.hostConn&&NET.hostConn.open){ try{ NET.hostConn.send({ type:"ping" }); }catch(e){} }
     if(NET.isGuest&&NET.lastStateAt&&Date.now()-NET.lastStateAt>12000&&!NET.hostLostWarned){
       NET.hostLostWarned=true; NET.connLost=true;
@@ -4470,7 +4885,7 @@ function joinFail(msg){
   JOIN.done=true; NET.joining=false; NET.isGuest=false; NET.hostConn=null; NET.mySeat=-1; NET.lobby=null; NET.gateway=null;
   NET.connLost=!!G.started; NET.autoRejoin=0; stopPing();
   if(JOIN.timer){ clearTimeout(JOIN.timer); JOIN.timer=null; }
-  netSetJoinStatus(msg);
+  setJoinStatusWithRetry(msg);
   /* ব্যর্থ হলেও অতিথি UI-তেই থাকা হয় — আবার চেষ্টা করা যাবে, বা ট্যাব বদলে নিজে হোস্ট হওয়া যাবে */
   NET.role="guest";
   if(NET.peer){ try{ NET.peer.destroy(); }catch(e){} NET.peer=null; }
@@ -4480,28 +4895,22 @@ function joinRetry(reason){
   if(JOIN.done) return;
   if(JOIN.timer){ clearTimeout(JOIN.timer); JOIN.timer=null; }
   if(JOIN.attempt>=JOIN.max){
-    joinFail('<span class="warn-t">⚠️ হোস্টকে পাওয়া যাচ্ছে না</span> — '+reason+' হোস্টের ফোনে পেজটি খোলা আছে ও রুমে “✅ রুম খোলা আছে” দেখাচ্ছে কিনা যাচাই করুন; কোড মিলিয়ে আবার “যোগ দিন” চাপুন।');
+    joinFail('<span class="warn-t">⚠️ হোস্টের রুমে যোগ দেওয়া যায়নি</span> — '+reason+' হোস্টের ফোনে পেজটি খোলা আছে ও রুমে “✅ রুম খোলা আছে” দেখাচ্ছে কিনা যাচাই করুন, কোড মিলিয়ে নিন, তারপর “আবার চেষ্টা করুন” চাপুন।');
     return;
   }
-  netSetJoinStatus("⏳ হোস্টকে এখনো পাওয়া যাচ্ছে না — আবার চেষ্টা হচ্ছে ("+bn(JOIN.attempt+1)+"/"+bn(JOIN.max)+")…");
-  JOIN.timer=setTimeout(tryConnectHost, 1600);
+  netSetJoinStatus("⏳ এখনো যোগ দেওয়া যায়নি — আবার চেষ্টা হচ্ছে ("+bn(JOIN.attempt+1)+"/"+bn(JOIN.max)+")… ইন্টারনেট সংযোগ যাচাই করুন।");
+  JOIN.timer=setTimeout(tryConnectHost, 2000);
 }
 function tryConnectHost(){
   if(JOIN.done||!NET.peer||NET.peer.destroyed) return;
   JOIN.attempt++;
-  var conn;
-  try{ conn=NET.peer.connect(PEER_PREFIX+JOIN.code, { reliable:true }); }catch(e){ joinRetry("সংযোগ তৈরিতে সমস্যা হয়েছে।"); return; }
-  NET.hostConn=conn;
-  var opened=false;
-  JOIN.timer=setTimeout(function(){ if(!opened) joinRetry("নির্ধারিত সময়ে সাড়া মেলেনি।"); }, 8000);
-  conn.on("open", function(){ opened=true; guestConnOpened(conn); });
-  conn.on("data", function(msg){ guestOnMessage(conn, msg); });
-  conn.on("close", function(){ guestConnClosed(conn); });
+  connectRelayGuest(NET.peer, false);
 }
-/* অতিথি সংযোগ চালু: অনলাইন (PeerJS), অফলাইন (QR data channel) ও Quick Play —
+/* অতিথি সংযোগ চালু: অনলাইন (রিলে), অফলাইন (QR data channel) ও Quick Play —
    তিন পথেই একই hello/পিং/অবস্থা-সিঙ্ক */
 function guestConnOpened(conn){
     JOIN.done=true; NET.joining=false; NET.isGuest=true; NET.role="guest"; NET.connLost=false; NET.lastStateAt=Date.now();
+    conn.open=true;
     if(JOIN.timer){ clearTimeout(JOIN.timer); JOIN.timer=null; }
     conn.send({ type:"hello", name:NET.myName });
     startPing();
@@ -4514,6 +4923,10 @@ function guestConnOpened(conn){
 function guestOnMessage(conn, msg){
     if(!msg||NET.hostConn!==conn) return;
     if(msg.type==="state"){ applyRemoteState(msg.state); }
+    if(msg.type==="rehello"){
+      /* হোস্ট বদলেছে/ফিরে এসেছে — hello আবার পাঠালে নাম মিলিয়ে নিজের আসন ফেরত */
+      if(NET.isGuest&&NET.hostConn){ try{ NET.hostConn.send({ type:"hello", name:NET.myName }); }catch(e){} }
+    }
     if(msg.type==="welcome"){
       NET.mySeat=msg.seat; NET.gateway=null; NET.connLost=false; NET.bannerText=null; NET.autoRejoin=0; NET.leftRoom=false;
       NET.lastCode=JOIN.code||G.code; NET.myName=msg.name;
@@ -4606,7 +5019,8 @@ function guestConnClosed(conn){
         ? '<span class="warn-t">📴 হোস্টের সঙ্গে সংযোগ ছুটে গেছে</span> — উপরের ব্যানার থেকে “আবার যোগ দিন” চেপে হোস্টের নতুন QR স্ক্যান করলেই নিজের আসনে ফিরবেন। সেভ করে রাখতেও পারবেন।'
         : '<span class="warn-t">📴 হোস্টের সঙ্গে সংযোগ ছুটে গেছে</span> — নিজে নিজে আবার যোগ দেওয়ার চেষ্টা হচ্ছে। না পারলে উপরের ব্যানার থেকে “আবার যোগ দিন” চাপুন, সেভ করুন, বা খেলা ছাড়ুন।');
       renderRoleUI();
-      if(!NET.offline) scheduleAutoRejoin();
+      /* অনলাইনে রিলে সেশন নিজে নিজে reconnect করে (connectRelayGuest);
+         অফলাইনে QR স্ক্যান ছাড়া ফেরা যায় না — ব্যানারের বোতামই পথ */
     }
 }
 function joinRoom(maxAttempts){
@@ -4617,30 +5031,25 @@ function joinRoom(maxAttempts){
   if(!/^[0-9]{5}$/.test(code)){ NET.role="guest"; renderRoleUI(); netSetJoinStatus('<span class="warn-t">⚠️ ঠিক ৫ সংখ্যার কোড বসান</span> — হোস্টের কার্ডে যে কোড/QR আছে, সেটাই বসাতে হবে।'); inp.focus(); return; }
   if(code===G.code&&NET.isHost){ NET.role="guest"; renderRoleUI(); netSetJoinStatus('<span class="warn-t">⚠️ এটা আপনার নিজের রুমের কোড</span> — অন্য ডিভাইস থেকে বন্ধুর (হোস্টের) কোড বসান। নিজে হোস্ট থাকতে চাইলে উপরে “আমি হোস্ট” ট্যাবে ফিরুন।'); return; }
   if(onlineGuests().length&&!NET.isGuest){ toast("🙋 আপনার রুমে অতিথি বসে আছেন — আগে খেলা শুরু করুন, তারপর অন্য রুমে যাওয়া যাবে।"); return; }
-  if(typeof Peer==="undefined"){ NET.role="guest"; renderRoleUI(); netSetJoinStatus('<span class="warn-t">⚠️ অনলাইন লাইব্রেরি লোড হয়নি</span> — ইন্টারনেট চেক করে রিফ্রেশ করুন।'); return; }
+  if(typeof WebSocket==="undefined"){ NET.role="guest"; renderRoleUI(); netSetJoinStatus('<span class="warn-t">⚠️ এই ব্রাউজারে অনলাইন সংযোগ চলছে না</span> — ব্রাউজার হালনাগাদ করুন, নয়তো 📴 ডেটা ছাড়া মোডে QR বিনিময়ে খেলুন।'); return; }
   NET.myName=guestDisplayName();
   NET.role="guest"; NET.connLost=false; NET.mySeat=-1; NET.lobby=null; NET.gateway=null; NET.leftRoom=false; NET.lastCode=code; NET.bannerText=null;
+  NET.replaced=false; NET.hostBlocked=false;
   netSetJoinStatus("⏳ হোস্টের রুমে ("+bn(code)+") যোগ দেওয়া হচ্ছে…");
-  /* নিজের হোস্ট-peer থাকলে সেটা বন্ধ করে তবেই অতিথি-peer —
-     isHost ফ্ল্যাগ যাই থাকুক, পুরনো peer সবসময় destroy হয় */
+  /* নিজের হোস্ট সেশন থাকলে সেটা বন্ধ করে তবেই অতিথি সেশন —
+     isHost ফ্ল্যাগ যাই থাকুক, পুরনো সেশন সবসময় destroy হয় */
   if(NET.peer){ try{ NET.peer.destroy(); }catch(e){} NET.peer=null; }
   NET.isHost=false; NET.isGuest=false; NET.joining=true; NET.conns={}; NET.seats={}; setRoomLive(false);
   renderRoleUI();
   JOIN={ code:code, attempt:0, max:(typeof maxAttempts==="number"?maxAttempts:5), timer:null, done:false };
-  try{ NET.peer=new Peer(); }catch(e){ joinFail("⚠️ সংযোগ তৈরি হয়নি — আবার চেষ্টা করুন।"); return; }
-  NET.peer.on("open", function(){ tryConnectHost(); });
-  NET.peer.on("disconnected", function(){ try{ NET.peer.reconnect(); }catch(e){} });
-  NET.peer.on("error", function(err){
-    var t=err&&err.type;
-    if(JOIN.done) return;
-    if(t==="peer-unavailable"){ joinRetry("এই কোডে কোনো হোস্ট রুম খোলা পাওয়া যায়নি — কোডটি ভুল হতে পারে, অথবা হোস্টের রুম এখনো তৈরি হয়নি।"); }
-    else if(t==="network"||t==="server-error"||t==="socket-error"||t==="socket-closed"){ joinRetry("সিগন্যালিং সার্ভারে পৌঁছানো যাচ্ছে না — ইন্টারনেট সংযোগ যাচাই করুন।"); }
-    else joinFail('<span class="warn-t">⚠️ যোগ দেওয়া যায়নি</span> ('+esc(String(t||"error"))+") — কোড ও ইন্টারনেট যাচাই করে আবার চেষ্টা করুন।");
-  });
+  var sess=makeRelaySession("guest", code);
+  NET.peer=sess;
+  NET.hostConn=makeGuestShim(sess);
+  tryConnectHost();
 }
 function guestDisplayName(){
   var el=document.getElementById("guestNameInput");
-  return (el&&el.value ? el.value.trim().slice(0,14) : "") || "অতিথি খেলোয়াড়";
+  return (el&&el.value ? el.value.trim() : "") || "অতিথি খেলোয়াড়";
 }
 function sendAction(action, extra){
   if(NET.isGuest&&NET.hostConn&&NET.hostConn.open){ var m={ type:"action", action:action }; if(extra) for(var k in extra) m[k]=extra[k]; try{ NET.hostConn.send(m); return true; }catch(e){} }
@@ -5478,13 +5887,42 @@ function registerOfflineCache(){
 }
 /* ================= ⚡ Quick Play ================= */
 var QUICK_API="https://chada-quickplay.habibullahnaiem.workers.dev";
-var QP={ ticket:null, pollTimer:null, tickTimer:null, startedAt:0, rejoined:false, failCount:0, waiting:false };
+/* 🤖 বট টগল: অন থাকলে ৩০ সেকেন্ডে আসল খেলোয়াড় না পেলে বটসহ শুরু;
+   অফ থাকলে বট আসবে না — সার্ভারের solo (বট) ম্যাচও নেওয়া হবে না,
+   আসল খেলোয়াড় না মেলা পর্যন্ত খোঁজা চলবে। পছন্দ মনে থাকে, ডিফল্ট অন। */
+var QUICK_BOT_WAIT=30000;
+var QP={ ticket:null, pollTimer:null, tickTimer:null, startedAt:0, searchStartedAt:0,
+  rejoined:false, failCount:0, waiting:false, lastData:null, botChecking:false,
+  botWanted:(function(){ try{ return localStorage.getItem("chanda-majar-khela-quick-bot")!=="0"; }catch(e){ return true; } })() };
+function paintQuickBotToggle(){
+  var desc=QP.botWanted
+    ? "চালু আছে — ৩০ সেকেন্ডে আসল খেলোয়াড় না পেলে বট দিয়ে খেলা শুরু হবে।"
+    : "বন্ধ আছে — বট আসবে না, আসল খেলোয়াড় না মেলা পর্যন্ত খোঁজা চলবে।";
+  [["quickBotToggle","quickBotDesc"],["quickBotToggleWait","quickBotDescWait"]].forEach(function(pair){
+    var b=offEl(pair[0]), d=offEl(pair[1]);
+    if(b){ b.classList.toggle("on", QP.botWanted); b.setAttribute("aria-checked", QP.botWanted?"true":"false"); }
+    if(d) d.textContent=desc;
+  });
+}
+function toggleQuickBot(){
+  QP.botWanted=!QP.botWanted;
+  try{ localStorage.setItem("chanda-majar-khela-quick-bot", QP.botWanted?"1":"0"); }catch(e){}
+  paintQuickBotToggle();
+  if(QP.waiting){
+    quickWaitUI(QP.lastData);
+    toast(QP.botWanted
+      ? "🤖 বট চালু — ৩০ সেকেন্ডে আসল খেলোয়াড় না পেলে বটসহ শুরু হবে।"
+      : "🤖 বট বন্ধ — আসল খেলোয়াড় না মেলা পর্যন্ত খোঁজা চলবে।");
+    quickBotDeadlineCheck();
+  }
+}
 function enterQuickPanel(){
   var hs=document.getElementById("homeScreen");
   if(hs) hs.classList.remove("hidden");
   document.body.classList.add("home-open");
   ["homeMain","soloPanel","lanPanel","offlinePanel","installPanel"].forEach(function(id){ document.getElementById(id).classList.add("hidden"); });
   document.getElementById("quickPanel").classList.remove("hidden");
+  paintQuickBotToggle();
   if(hs) hs.scrollTop=0;
 }
 function quickShowForm(){
@@ -5497,31 +5935,37 @@ function quickShowForm(){
 }
 function quickWaitUI(data){
   var title=offEl("quickWaitTitle"), sub=offEl("quickWaitSub");
-  var secs=Math.max(0, Math.floor((Date.now()-QP.startedAt)/1000));
-  if(data&&typeof data.waitedSeconds==="number") secs=Math.max(secs, data.waitedSeconds);
+  var secs=Math.max(0, Math.floor((Date.now()-(QP.searchStartedAt||QP.startedAt))/1000));
   var count=data&&data.waitingCount?data.waitingCount:1;
   if(title) title.textContent="খেলোয়াড় খোঁজা হচ্ছে… ("+bn(secs)+" সেকেন্ড)";
   if(sub){
     var names=data&&data.players&&data.players.length?data.players.join(", "):"";
-    sub.innerHTML="লাইনে এখন <b>"+bn(count)+" জন</b>"+(names?" — "+esc(names):"")
-      +"<br>আরেকজন এলেই ম্যাচ হবে; কেউ না এলে বট ভরে খেলা শুরু হয়ে যাবে।";
+    var line="লাইনে এখন <b>"+bn(count)+" জন</b>"+(names?" — "+esc(names):"");
+    if(QP.botWanted){
+      var remain=Math.max(0, Math.ceil((QUICK_BOT_WAIT-(Date.now()-QP.searchStartedAt))/1000));
+      sub.innerHTML=line+"<br>আরেকজন এলেই ম্যাচ হবে। আসল খেলোয়াড়ের অপেক্ষা আর <b>"+bn(remain)+" সেকেন্ড</b> — এর মধ্যে কেউ না এলে 🤖 বট দিয়ে খেলা শুরু হবে।";
+    } else {
+      sub.innerHTML=line+"<br>🤖 বট বন্ধ আছে — আসল খেলোয়াড় না মেলা পর্যন্ত খোঁজা চলবে, যতক্ষণই লাগুক। থামাতে চাইলে “বাতিল করুন” চাপুন।";
+    }
   }
 }
 function quickStart(){
   var nameInp=offEl("quickNameInput");
   var nm=(nameInp&&nameInp.value.trim().slice(0,14))||DEFAULT_NAMES[0];
   NET.myName=nm;
-  QP.rejoined=false; QP.failCount=0; QP.ticket=null;
+  QP.rejoined=false; QP.failCount=0; QP.ticket=null; QP.lastData=null; QP.botChecking=false;
+  QP.searchStartedAt=Date.now();
   quickJoin(nm);
 }
-function quickJoin(nm){
+function quickJoin(nm, keepSearch){
   QP.waiting=true; QP.startedAt=Date.now();
+  if(!keepSearch||!QP.searchStartedAt) QP.searchStartedAt=Date.now();
   var f=offEl("quickForm"), w=offEl("quickWait");
   if(f) f.classList.add("hidden");
   if(w) w.classList.remove("hidden");
   quickWaitUI(null);
   if(QP.tickTimer) clearInterval(QP.tickTimer);
-  QP.tickTimer=setInterval(function(){ if(QP.waiting) quickWaitUI(QP.lastData); }, 1000);
+  QP.tickTimer=setInterval(function(){ if(QP.waiting){ quickWaitUI(QP.lastData); quickBotDeadlineCheck(); } }, 1000);
   fetch(QUICK_API+"/queue", {
     method:"POST", headers:{ "Content-Type":"application/json" },
     body:JSON.stringify({ name:nm })
@@ -5533,7 +5977,7 @@ function quickJoin(nm){
     if(!QP.waiting) { /* বাতিল হয়ে গেছে — টিকিট ছেড়ে দেওয়া */ if(data.ticket) fetch(QUICK_API+"/queue/"+data.ticket+"/leave",{method:"POST"}).catch(function(){}); return; }
     QP.ticket=data.ticket; QP.lastData=data;
     quickWaitUI(data);
-    if(data.status==="matched"){ quickMatched(data); return; }
+    if(data.status==="matched"){ quickHandleMatched(data); return; }
     if(QP.pollTimer) clearInterval(QP.pollTimer);
     QP.pollTimer=setInterval(quickPoll, 2000);
   }).catch(function(err){
@@ -5552,7 +5996,7 @@ function quickPoll(){
   }).then(function(data){
     if(!QP.waiting) return;
     QP.failCount=0; QP.lastData=data;
-    if(data.status==="matched"){ quickMatched(data); return; }
+    if(data.status==="matched"){ quickHandleMatched(data); return; }
     quickWaitUI(data);
   }).catch(function(err){
     if(!QP.waiting) return;
@@ -5560,7 +6004,7 @@ function quickPoll(){
       if(!QP.rejoined){
         QP.rejoined=true;
         if(QP.pollTimer){ clearInterval(QP.pollTimer); QP.pollTimer=null; }
-        quickJoin(NET.myName||DEFAULT_NAMES[0]);
+        quickJoin(NET.myName||DEFAULT_NAMES[0], true);
       } else {
         quickShowForm();
         toast("⚠️ লাইন থেকে ছিটকে গেছেন — আবার “খেলোয়াড় খুঁজুন” চাপুন।");
@@ -5580,6 +6024,63 @@ function quickCancel(goHome){
   quickShowForm();
   if(ticket) fetch(QUICK_API+"/queue/"+ticket+"/leave", { method:"POST", keepalive:true }).catch(function(){});
   if(goHome) showHome();
+}
+/* টগল অন + ৩০ সেকেন্ড পেরোলেই বটসহ শুরু — তার আগে একবার শেষ যাচাই,
+   ঠিক ওই মুহূর্তে আসল ম্যাচ হয়ে থাকলে সেটাই নেওয়া হবে */
+function quickBotDeadlineCheck(){
+  if(!QP.waiting||!QP.botWanted||QP.botChecking) return;
+  if(Date.now()-QP.searchStartedAt<QUICK_BOT_WAIT) return;
+  QP.botChecking=true;
+  var ticket=QP.ticket;
+  function go(){
+    QP.botChecking=false;
+    if(QP.waiting&&QP.botWanted) quickBotStart();
+  }
+  if(!ticket){ go(); return; }
+  fetch(QUICK_API+"/queue/"+ticket).then(function(r){
+    if(!r.ok) throw new Error("http-"+r.status);
+    return r.json();
+  }).then(function(data){
+    QP.botChecking=false;
+    if(!QP.waiting) return;
+    if(data.status==="matched"&&data.players&&data.players.length>1){ quickMatched(data); return; }
+    if(QP.botWanted) quickBotStart();
+  }).catch(go);
+}
+function quickBotStart(){
+  if(!QP.waiting) return;
+  var ticket=QP.ticket;
+  QP.ticket=null; QP.waiting=false;
+  if(QP.pollTimer){ clearInterval(QP.pollTimer); QP.pollTimer=null; }
+  if(QP.tickTimer){ clearInterval(QP.tickTimer); QP.tickTimer=null; }
+  if(ticket) fetch(QUICK_API+"/queue/"+ticket+"/leave", { method:"POST", keepalive:true }).catch(function(){});
+  NET.quick={ role:"host", players:[NET.myName], renamed:false, timer:null, matchedAt:Date.now(), botStart:true };
+  NET.offline=false; NET.lan=false;
+  var hn=document.getElementById("hostNameInput");
+  if(hn) hn.value=NET.myName;
+  NET.mode="online"; NET.role="host"; NET.isGuest=false; NET.joining=false;
+  NET.gateway=null; NET.connLost=false; NET.leftRoom=false;
+  G.code=String(10000+Math.floor(Math.random()*90000));
+  hideHome(); closeDrawers();
+  initHostPeer(); drawQR(); renderRoomList(); renderRoleUI();
+  toast("🤖 ৩০ সেকেন্ডে আসল খেলোয়াড় মেলেনি — বট দিয়ে খেলা শুরু হচ্ছে!");
+  log("⚡ Quick Play: ৩০ সেকেন্ডে আসল খেলোয়াড় মেলেনি — বট ভরে খেলা শুরু হলো। কোড "+bn(G.code)+" দিয়ে বন্ধু চাইলে চলমান খেলায়ও যোগ দিতে পারবেন।");
+  quickStartGame();
+}
+/* সার্ভারের ম্যাচ: আসল খেলোয়াড় থাকলে সবসময় নেওয়া হয়; একা (solo/বট)
+   ম্যাচ টগল অফ থাকলে ফিরিয়ে আবার কিউতে যাওয়া হয় — খোঁজা চলতেই থাকে */
+function quickHandleMatched(data){
+  var players=data.players&&data.players.length?data.players:[];
+  if(players.length>1||QP.botWanted){ quickMatched(data); return; }
+  var ticket=QP.ticket||data.ticket;
+  QP.ticket=null; QP.lastData=null;
+  if(QP.pollTimer){ clearInterval(QP.pollTimer); QP.pollTimer=null; }
+  if(ticket) fetch(QUICK_API+"/queue/"+ticket+"/leave", { method:"POST", keepalive:true }).catch(function(){});
+  var sub=offEl("quickWaitSub");
+  if(sub) sub.innerHTML="🤖 বটের ম্যাচ এসেছিল, কিন্তু বট বন্ধ আছে বলে নেওয়া হয়নি — আসল খেলোয়াড়ের জন্য আবার খোঁজা হচ্ছে…";
+  setTimeout(function(){
+    if(QP.waiting) quickJoin(NET.myName||DEFAULT_NAMES[0], true);
+  }, 1500);
 }
 function quickMatched(data){
   QP.waiting=false;
@@ -5652,6 +6153,9 @@ function quickStartGame(){
   document.getElementById("modeQuickBtn").onclick=enterQuickPanel;
   document.getElementById("quickBackBtn").onclick=function(){ if(QP.waiting) quickCancel(true); else showHome(); };
   document.getElementById("quickStartBtn").onclick=quickStart;
+  document.getElementById("quickBotToggle").onclick=toggleQuickBot;
+  document.getElementById("quickBotToggleWait").onclick=toggleQuickBot;
+  paintQuickBotToggle();
   document.getElementById("quickCancelBtn").onclick=function(){ quickCancel(true); toast("⚡ লাইন ছেড়ে হোমে ফিরলেন।"); };
   var qn=offEl("quickNameInput");
   if(qn) qn.addEventListener("keydown", function(ev){ if(ev.key==="Enter") quickStart(); });
@@ -5900,7 +6404,7 @@ function injectBotModeModalToggle(){
     var nameInp=document.getElementById("guestNameInput"); if(nameInp) nameInp.value=nm;
     NET.gateway=null;
     netSetJoinStatus("➕ নতুন খেলোয়াড় হিসেবে বটের আসনে বসা হচ্ছে…");
-    if(NET.hostConn&&NET.hostConn.open){ try{ NET.hostConn.send({ type:"hello", name:nm, asNew:true }); }catch(e){} }
+    if(NET.hostConn){ try{ NET.hostConn.send({ type:"hello", name:nm, asNew:true }); }catch(e){} }
     renderRoleUI();
   };
   document.getElementById("gatewayBackBtn").onclick=function(){
